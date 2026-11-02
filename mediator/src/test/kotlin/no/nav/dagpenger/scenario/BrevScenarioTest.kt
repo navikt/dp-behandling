@@ -15,7 +15,7 @@ import no.nav.dagpenger.mediator.juni
 import no.nav.dagpenger.mediator.objectMapper
 import no.nav.dagpenger.opplysning.Gyldighetsperiode
 import no.nav.dagpenger.regel.brev.DagpengerBrevmal
-import no.nav.dagpenger.regel.fastsetting.DagpengenesStørrelse.antallBarn
+import no.nav.dagpenger.regel.regelsett.fastsetting.DagpengenesStørrelse.antallBarn
 import no.nav.dagpenger.scenario.SimulertDagpengerSystem.Companion.nyttScenario
 import org.junit.jupiter.api.Test
 import tools.jackson.databind.JsonNode
