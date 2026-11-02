@@ -4,9 +4,11 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.collections.shouldNotContain
+import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import no.nav.dagpenger.api.behandling.models.OpprinnelseDTO
+import no.nav.dagpenger.brev.TypstRenderer
 import no.nav.dagpenger.mediator.asUUID
 import no.nav.dagpenger.mediator.august
 import no.nav.dagpenger.mediator.juli
@@ -23,6 +25,7 @@ import no.nav.dagpenger.regel.regelsett.vilkår.Opphold
 import no.nav.dagpenger.regel.regelsett.vilkår.RegistrertArbeidssøker
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.prøvingsdato
 import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid.kravPåLønn
+import no.nav.dagpenger.scenario.BrevScenarioTest.Companion.byggBrev
 import no.nav.dagpenger.scenario.SimulertDagpengerSystem.Companion.nyttScenario
 import no.nav.dagpenger.scenario.assertions.BehandlingsresultatAssertions
 import org.junit.jupiter.api.Test
@@ -81,6 +84,12 @@ class ArbeidssøkerTest {
                 }
                 rettighetsperioder.map { it.opprinnelse } shouldBe listOf(OpprinnelseDTO.ARVET, OpprinnelseDTO.NY)
             }
+
+            val resultatJson = behovsløsere.sisteBehandlingsresultatForslag().second
+            val brev = byggBrev(resultatJson)
+            brev.shouldNotBeNull()
+            val message = TypstRenderer.render(brev)
+            println(message)
         }
     }
 
@@ -139,6 +148,11 @@ class ArbeidssøkerTest {
 
                 førteTil shouldBe Avgjørelse.Stans.toString()
             }
+
+            val resultatJson = behovsløsere.sisteBehandlingsresultat().second
+            val brev = byggBrev(resultatJson)
+            brev.shouldNotBeNull()
+            println(TypstRenderer.render(brev))
         }
     }
 
@@ -213,6 +227,11 @@ class ArbeidssøkerTest {
                     fra(16.juli(2018)) harRett false
                 }
             }
+
+            val resultatJson = behovsløsere.sisteBehandlingsresultat().second
+            val brev = byggBrev(resultatJson)
+            brev.shouldNotBeNull()
+            println(TypstRenderer.render(brev))
         }
     }
 
