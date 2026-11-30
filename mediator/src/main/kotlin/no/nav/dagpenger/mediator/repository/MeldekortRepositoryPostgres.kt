@@ -5,8 +5,6 @@ import kotliquery.Session
 import kotliquery.queryOf
 import no.nav.dagpenger.dato.finnFørsteArbeidsdag
 import no.nav.dagpenger.mediator.db.DatabaseSession
-import no.nav.dagpenger.mediator.repository.MeldekortRepository.Meldekortkø
-import no.nav.dagpenger.mediator.repository.MeldekortRepository.Meldekortstatus
 import no.nav.dagpenger.modell.BehandlingObservatør
 import no.nav.dagpenger.modell.PersonObservatør
 import no.nav.dagpenger.modell.hendelser.AktivitetType
@@ -39,56 +37,64 @@ class MeldekortRepositoryPostgres(
         }
     }
 
-    override fun hentMeldekortkø(kjøringsdato: LocalDate): Meldekortkø {
+    override fun hentBehandlingsklare(kjøringsdato: LocalDate): List<Meldekort> {
         val førsteVirkedag = finnFørsteArbeidsdag(kjøringsdato)
 
-        val meldekort =
-            dbSession.session { session ->
-                val meldekortUtenDager =
-                    session.run(
-                        queryOf(
-                            //language=PostgreSQL
-                            """
-                            SELECT DISTINCT ON (ident) *
-                            FROM meldekort
-                            WHERE behandling_ferdig IS NULL
-                              AND korrigert_av_meldekort_id IS NULL
-                              AND satt_på_vent IS NULL
-                              AND CASE
-                                      -- Meldekortet er innsendt etter tilOgMed (altså forsinket) - da skal det behandles umiddelbart
-                                      WHEN meldedato > tom THEN TRUE 
-                                      -- Første virkedag etter innsending har inntruffet (eller er i dag)
-                                      ELSE meldedato <= :kjoringsdato AND :forsteVirkedag <= :kjoringsdato 
-                                END IS TRUE
-                            ORDER BY ident, fom, løpenummer DESC
-                            LIMIT 1000
-                            """.trimIndent(),
-                            mapOf(
-                                "forsteVirkedag" to førsteVirkedag,
-                                "kjoringsdato" to kjøringsdato,
-                            ),
-                        ).map { row ->
-                            Triple(
-                                row.meldekort(),
-                                row.localDateTimeOrNull("behandling_startet"),
-                                row.localDateTimeOrNull("behandling_ferdig"),
-                            )
-                        }.asList,
-                    )
-                session
-                    .medDager(meldekortUtenDager.map { it.first })
-                    .mapIndexed { index, it ->
-                        Meldekortstatus(
-                            meldekort = it,
-                            påbegynt = meldekortUtenDager[index].second,
-                            ferdig = meldekortUtenDager[index].third,
-                        )
-                    }
-            }
-
-        val (påbegynt, behandlingsklar) = meldekort.partition { it.erPåbegynt }
-        return Meldekortkø(behandlingsklar, påbegynt)
+        return dbSession.session { session ->
+            val meldekortUtenDager =
+                session.run(
+                    queryOf(
+                        //language=PostgreSQL
+                        """
+                        SELECT DISTINCT ON (ident) *
+                        FROM meldekort m
+                        WHERE behandling_ferdig IS NULL
+                          AND behandling_startet IS NULL
+                          AND korrigert_av_meldekort_id IS NULL
+                          AND satt_på_vent IS NULL
+                          -- Personer med et meldekort under behandling skal ikke ha flere i behandling samtidig
+                          AND NOT EXISTS (
+                              SELECT 1 FROM meldekort p
+                              WHERE p.ident = m.ident
+                                AND p.behandling_startet IS NOT NULL
+                                AND p.behandling_ferdig IS NULL
+                                AND p.korrigert_av_meldekort_id IS NULL
+                                AND p.satt_på_vent IS NULL
+                          )
+                          AND CASE
+                                  -- Meldekortet er innsendt etter tilOgMed (altså forsinket) - da skal det behandles umiddelbart
+                                  WHEN meldedato > tom THEN TRUE 
+                                  -- Første virkedag etter innsending har inntruffet (eller er i dag)
+                                  ELSE meldedato <= :kjoringsdato AND :forsteVirkedag <= :kjoringsdato 
+                            END IS TRUE
+                        ORDER BY ident, fom, løpenummer DESC
+                        LIMIT 1000
+                        """.trimIndent(),
+                        mapOf(
+                            "forsteVirkedag" to førsteVirkedag,
+                            "kjoringsdato" to kjøringsdato,
+                        ),
+                    ).map { row -> row.meldekort() }.asList,
+                )
+            session.medDager(meldekortUtenDager)
+        }
     }
+
+    override fun antallUnderBehandling(): Int =
+        dbSession.session { session ->
+            session.run(
+                queryOf(
+                    //language=PostgreSQL
+                    """
+                    SELECT COUNT(DISTINCT ident) FROM meldekort
+                    WHERE behandling_startet IS NOT NULL
+                      AND behandling_ferdig IS NULL
+                      AND korrigert_av_meldekort_id IS NULL
+                      AND satt_på_vent IS NULL
+                    """.trimIndent(),
+                ).map { it.int(1) }.asSingle,
+            ) ?: 0
+        }
 
     override fun hent(meldekortId: UUID) =
         dbSession.session { session ->

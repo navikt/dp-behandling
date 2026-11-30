@@ -14,7 +14,6 @@ import no.nav.dagpenger.modell.hendelser.MeldekortId
 import no.nav.dagpenger.modell.hendelser.UtbetalingStatus
 import no.nav.dagpenger.opplysning.TemporalCollection
 import java.time.LocalDate
-import java.time.LocalDateTime
 import java.util.UUID
 
 interface AvklaringRepository {
@@ -144,7 +143,9 @@ interface PersonRepository : BehandlingRepository {
 interface MeldekortRepository {
     fun lagre(meldekort: Meldekort)
 
-    fun hentMeldekortkø(kjøringsdato: LocalDate = LocalDate.now()): Meldekortkø
+    fun hentBehandlingsklare(kjøringsdato: LocalDate = LocalDate.now()): List<Meldekort>
+
+    fun antallUnderBehandling(): Int
 
     fun hent(meldekortId: UUID): Meldekort?
 
@@ -159,18 +160,4 @@ interface MeldekortRepository {
     fun gjenopptaVentendeMeldekort(ident: String)
 
     fun harMeldekort(eksternMeldekortId: no.nav.dagpenger.modell.hendelser.MeldekortId): Boolean
-
-    data class Meldekortkø(
-        val behandlingsklare: List<Meldekortstatus>,
-        val underBehandling: List<Meldekortstatus>,
-    )
-
-    data class Meldekortstatus(
-        val meldekort: Meldekort,
-        val påbegynt: LocalDateTime? = null,
-        val ferdig: LocalDateTime? = null,
-    ) {
-        val erPåbegynt get() = påbegynt != null && ferdig == null
-        val erFerdig get() = ferdig != null
-    }
 }

@@ -30,16 +30,13 @@ class MeldekortBehandlingskø(
             session.transaction { tx ->
                 tx.medLås(LÅSE_NØKKEL) {
                     do {
-                        val kø = meldekortRepository.hentMeldekortkø(kjøringsdato)
-                        val totalt = kø.behandlingsklare + kø.underBehandling
-                        meldekortKøStørrelse.labelValues("behandlingsklare").set(kø.behandlingsklare.size.toDouble())
-                        meldekortKøStørrelse.labelValues("under_behandling").set(kø.underBehandling.size.toDouble())
-                        logger.info {
-                            "Har funnet ${totalt.size} meldekort," +
-                                " ${kø.underBehandling.size} påbegynt og ${kø.behandlingsklare.size} behandlingsklare."
-                        }
+                        val behandlingsklare = meldekortRepository.hentBehandlingsklare(kjøringsdato)
+                        val underBehandling = meldekortRepository.antallUnderBehandling()
+                        meldekortKøStørrelse.labelValues("behandlingsklare").set(behandlingsklare.size.toDouble())
+                        meldekortKøStørrelse.labelValues("under_behandling").set(underBehandling.toDouble())
+                        logger.info { "Har funnet ${behandlingsklare.size} behandlingsklare og $underBehandling under behandling." }
 
-                        kø.behandlingsklare.map { it.meldekort }.forEach { meldekort ->
+                        behandlingsklare.forEach { meldekort ->
                             val meldekortPeriode = meldekort.periode()
                             val rettighetstatus = personRepositoryPostgres.rettighetstatusFor(meldekort.ident.tilPersonIdentfikator())
 
@@ -78,7 +75,7 @@ class MeldekortBehandlingskø(
                                 }
                             }
                         }
-                    } while (kø.behandlingsklare.isNotEmpty())
+                    } while (behandlingsklare.isNotEmpty())
                 }
             }
         }

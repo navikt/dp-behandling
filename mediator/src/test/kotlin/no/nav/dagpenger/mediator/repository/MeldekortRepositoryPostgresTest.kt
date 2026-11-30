@@ -252,7 +252,7 @@ class MeldekortRepositoryPostgresTest {
             // Korrigering av meldekort 4 er nå meldekort 11 i kjeden.
             // Det skal behandles før meldekort 5.
             // Meldekort 4 skal ikke behandles
-            with(repo.hentMeldekortkø(kjøringsdato).behandlingsklare) {
+            with(repo.hentBehandlingsklare(kjøringsdato)) {
                 shouldHaveSize(2)
                 forPerson(person1) shouldBe person1.meldekort(1)
                 forPerson(person2) shouldBe person2.meldekort(11)
@@ -262,7 +262,7 @@ class MeldekortRepositoryPostgresTest {
             person2.markerFerdig(11)
 
             // Meldekort 5 skal være behandlingsklart når korrigeringen av 4 er ferdig
-            with(repo.hentMeldekortkø(kjøringsdato).behandlingsklare) {
+            with(repo.hentBehandlingsklare(kjøringsdato)) {
                 shouldHaveSize(2)
                 forPerson(person1) shouldBe person1.meldekort(1)
                 forPerson(person2) shouldBe person2.meldekort(5)
@@ -271,14 +271,12 @@ class MeldekortRepositoryPostgresTest {
             // Marker meldekort 5 som påbegynt
             person2.markerStartet(5)
 
-            // Meldekort 5 skal være behandlingsklart selv om det er påbegynt
-            with(repo.hentMeldekortkø(kjøringsdato)) {
-                behandlingsklare.shouldHaveSize(1)
-                behandlingsklare.forPerson(person1) shouldBe person1.meldekort(1)
-
-                underBehandling.shouldHaveSize(1)
-                underBehandling.forPerson(person2) shouldBe person2.meldekort(5)
+            // Person 2 har meldekort 5 under behandling og skal ikke ha flere behandlingsklare
+            with(repo.hentBehandlingsklare(kjøringsdato)) {
+                shouldHaveSize(1)
+                forPerson(person1) shouldBe person1.meldekort(1)
             }
+            repo.antallUnderBehandling() shouldBe 1
         }
     }
 
@@ -333,24 +331,24 @@ class MeldekortRepositoryPostgresTest {
             val person1 = repo.generatorFor(dbSession, "111111111", 1.januar(2018), meldingGenerator)
             person1.lagMeldekort(5)
 
-            repo.hentMeldekortkø(11.januar(2018)).behandlingsklare shouldHaveSize 0
-            repo.hentMeldekortkø(12.januar(2018)).behandlingsklare shouldHaveSize 0
-            repo.hentMeldekortkø(13.januar(2018)).behandlingsklare shouldHaveSize 0
-            repo.hentMeldekortkø(14.januar(2018)).behandlingsklare shouldHaveSize 0
-            repo.hentMeldekortkø(15.januar(2018)).behandlingsklare shouldHaveSize 1
-            repo.hentMeldekortkø(16.januar(2018)).behandlingsklare shouldHaveSize 1
-            repo.hentMeldekortkø(17.januar(2018)).behandlingsklare shouldHaveSize 1
-            with(repo.hentMeldekortkø(15.januar(2018)).behandlingsklare.first()) {
-                meldekort.fom shouldBe 1.januar(2018)
-                meldekort.tom shouldBe 14.januar(2018)
+            repo.hentBehandlingsklare(11.januar(2018)) shouldHaveSize 0
+            repo.hentBehandlingsklare(12.januar(2018)) shouldHaveSize 0
+            repo.hentBehandlingsklare(13.januar(2018)) shouldHaveSize 0
+            repo.hentBehandlingsklare(14.januar(2018)) shouldHaveSize 0
+            repo.hentBehandlingsklare(15.januar(2018)) shouldHaveSize 1
+            repo.hentBehandlingsklare(16.januar(2018)) shouldHaveSize 1
+            repo.hentBehandlingsklare(17.januar(2018)) shouldHaveSize 1
+            with(repo.hentBehandlingsklare(15.januar(2018)).first()) {
+                fom shouldBe 1.januar(2018)
+                tom shouldBe 14.januar(2018)
             }
         }
     }
 
-    private fun List<MeldekortRepository.Meldekortstatus>.forPerson(person1: Meldekortgenerator): Meldekort {
+    private fun List<Meldekort>.forPerson(person1: Meldekortgenerator): Meldekort {
         withClue("Forventer at det bare er 1 behandlingsklart meldekort per person") {
-            filter { it.meldekort.ident == person1.ident } shouldHaveSize 1
+            filter { it.ident == person1.ident } shouldHaveSize 1
         }
-        return single { it.meldekort.ident == person1.ident }.meldekort
+        return single { it.ident == person1.ident }
     }
 }
