@@ -24,7 +24,9 @@ typealias Regelkart = Map<Opplysningstype<out Any>, Regel<*>>
 
 typealias Regelkjøringsdato = Iterable<LocalDate>
 
-class Regelplanlegger {
+class Regelplanlegger(
+    val regelkjøringsdato: LocalDate,
+) {
     private val regler = mutableSetOf<Regel<*>>()
     private val ventende = mutableSetOf<Regel<*>>()
 
@@ -370,7 +372,7 @@ class Regelkjøring(
                 val produsenter = forretningsprosess.produsenter(regelverksdato, opplysningerPåPrøvingsdato)
                 val ønsketResultat = forretningsprosess.ønsketResultat(opplysningerPåPrøvingsdato)
 
-                val planlegger = Regelplanlegger()
+                val planlegger = Regelplanlegger(prøvingsdato)
                 val besøkt = mutableSetOf<Regel<*>>()
 
                 // Kjør de reglene som skal kjøres

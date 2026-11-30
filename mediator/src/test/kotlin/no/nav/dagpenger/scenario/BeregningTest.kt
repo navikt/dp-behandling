@@ -1,5 +1,6 @@
 package no.nav.dagpenger.scenario
 
+import com.github.navikt.tbd_libs.rapids_and_rivers.asLocalDate
 import io.kotest.matchers.collections.shouldBeMonotonicallyIncreasing
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactly
@@ -9,11 +10,13 @@ import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.collections.shouldStartWith
+import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.comparables.shouldBeLessThan
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import no.nav.dagpenger.dato.april
 import no.nav.dagpenger.mediator.august
+import no.nav.dagpenger.mediator.desember
 import no.nav.dagpenger.mediator.februar
 import no.nav.dagpenger.mediator.januar
 import no.nav.dagpenger.mediator.juli
@@ -854,6 +857,47 @@ class BeregningTest {
                 satsPerDag.shouldContainExactly(762, 762, 762, 762, 1074, 1074, 1074, 1074, 1074, 1074, 1074)
                 utbetalingPerDag.shouldContainExactly(509, 510, 0, 0, 717, 717, 717, 717, 721, 0, 0)
             }
+        }
+    }
+
+    @Test
+    fun `økt barnetillegg gjelder fra neste meldekort`() {
+        nyttScenario {
+            inntektSiste12Mnd = 300000
+            barn = listOf(ScenarioBarn(fødselsdato = 21.juni(2014), kvalifiserer = true))
+        }.test {
+            person.søkDagpenger(25.desember(2023))
+            behovsløsere.løsTilForslag()
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+
+            person.sendInnMeldekort(1)
+            meldekortBatch(markerFerdig = true)
+
+            var satsFørNyttår = 0
+            behandlingsresultat {
+                satsFørNyttår = utbetalinger.toList().filter { it["dato"].asLocalDate() < 1.januar(2024) }.maxOf { it["sats"].asInt() }
+                val satsEtterNyttår =
+                    utbetalinger
+                        .toList()
+                        .filter { it["dato"].asLocalDate() >= 1.januar(2024) }
+                        .maxOf { it["sats"].asInt() }
+
+                satsEtterNyttår shouldBeGreaterThan satsFørNyttår
+            }
+
+            // Barnetilleggssatsen økes fra 35 til 36 kroner 1. januar 2024, første dag i meldekort 2 (se BarnetilleggSats)
+            person.sendInnMeldekort(2)
+            meldekortBatch(markerFerdig = true)
+
+            var satsMeldekort2 = 0
+            behandlingsresultat(3) {
+                satsMeldekort2 =
+                    utbetalinger.toList().filter { it["dato"].asLocalDate() >= 1.januar(2024) }.maxOf { it["sats"].asInt() }
+            }
+
+            satsMeldekort2 shouldBeGreaterThan satsFørNyttår
         }
     }
 
