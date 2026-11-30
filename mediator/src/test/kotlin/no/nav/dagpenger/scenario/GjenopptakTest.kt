@@ -13,6 +13,7 @@ import no.nav.dagpenger.mediator.mars
 import no.nav.dagpenger.opplysning.Gyldighetsperiode
 import no.nav.dagpenger.opplysning.verdier.Beløp
 import no.nav.dagpenger.opplysning.verdier.Inntekt
+import no.nav.dagpenger.regel.regelsett.beregning.Beregning
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag.dagpengegrunnlag
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag.grunnlag
 import no.nav.dagpenger.regel.regelsett.fastsetting.DagpengenesStørrelse.dagsatsEtterSamordningMedBarnetillegg
@@ -732,6 +733,46 @@ class GjenopptakTest {
             behandlingsresultat(5) {
                 utbetalinger.size() shouldBe 24
                 førteTil shouldBe "Endring"
+            }
+        }
+    }
+
+    @Test
+    fun `tester gjenopptak med kun én stønadsdag igjen`() {
+        nyttScenario {
+            inntektSiste12Mnd = 500000
+        }.test {
+            person.søkDagpenger(21.juni(2018))
+
+            behovsløsere.løsTilForslag()
+            saksbehandler.leggTilOpplysning(antallStønadsdager, 8, "Kun 8 dager i perioden", Gyldighetsperiode(21.juni(2018)))
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+
+            // Første meldekort bruker 7 dager, og 1 dag gjenstår
+            person.sendInnMeldekort(1)
+            meldekortBatch(markerFerdig = true)
+
+            person.opprettBehandling(22.juli(2018))
+            saksbehandler.leggTilOpplysning(oppholdINorge, false, "Er i utlandet", Gyldighetsperiode(22.juli(2018)))
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+
+            person.søkGjenopptak(23.august(2018))
+            behovsløsere.løsTilForslag()
+
+            behandlingsresultatForslag {
+                with(opplysninger(Beregning.sisteGjenståendeDager)) {
+                    last().verdi.verdi shouldBe 1
+                }
+                opplysning(Gjenopptak.harGjenstående) {
+                    fra(23.august(2018)) verdi true
+                }
+                opplysning(Gjenopptak.skalGjenopptas) {
+                    fra(23.august(2018)) verdi true
+                }
             }
         }
     }

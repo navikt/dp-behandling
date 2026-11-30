@@ -17,7 +17,7 @@ import no.nav.dagpenger.opplysning.regel.dato.sisteAv
 import no.nav.dagpenger.opplysning.regel.erHøyereEnnForrige
 import no.nav.dagpenger.opplysning.regel.har
 import no.nav.dagpenger.opplysning.regel.somUtgangspunkt
-import no.nav.dagpenger.opplysning.regel.størreEnn
+import no.nav.dagpenger.opplysning.regel.størreEnnEllerLik
 import no.nav.dagpenger.opplysning.verdier.enhet.Enhet
 import no.nav.dagpenger.regel.Avklaringspunkter.GjenopptakEtter12Uker
 import no.nav.dagpenger.regel.OpplysningsTyper.avbruddSkyldesArbeidId
@@ -101,7 +101,7 @@ object Gjenopptak {
 
             // Sjekk at det er gjenstående dager å gjenoppta
             regel(minimumGjenståendeDager) { somUtgangspunkt(1) }
-            regel(harGjenstående) { størreEnn(sisteGjenståendeDager, minimumGjenståendeDager) }
+            regel(harGjenstående) { størreEnnEllerLik(sisteGjenståendeDager, minimumGjenståendeDager) }
 
             // Sjekk om avbruddet har vart lenge nok til å gi nytt grunnlag
             regel(terskelUkerNyttGrunnlag) { somUtgangspunkt(12) }
