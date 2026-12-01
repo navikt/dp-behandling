@@ -1,11 +1,9 @@
 package no.nav.dagpenger.regel.regelsett.vilkår
 
-import no.nav.dagpenger.avklaring.Kontrollpunkt
 import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.dsl.vilkår
 import no.nav.dagpenger.opplysning.forskriftTilFolketrygden
 import no.nav.dagpenger.opplysning.regel.somUtgangspunkt
-import no.nav.dagpenger.regel.Avklaringspunkter
 import no.nav.dagpenger.regel.OpplysningsTyper.OppfyllerKravetTilTreMeldeperioderUtenTilstrekkeligTapAvArbeidstidId
 import no.nav.dagpenger.regel.regelsett.beregning.Beregning
 
@@ -29,20 +27,9 @@ object TreMeldePerioderUtentilstrekkeligTapAvArbeidstid {
                 trePåfølgendePerioderUtenTilstrekkeligTap,
             ) { somUtgangspunkt(true, Søknadstidspunkt.søknadsdato) }
 
-            avklaring(Avklaringspunkter.JobbetOverTerskel)
             påvirkerResultat {
-                it.har(
-                    trePåfølgendePerioderUtenTilstrekkeligTap,
-                ) &&
+                it.har(trePåfølgendePerioderUtenTilstrekkeligTap) &&
                     !it.oppfyller(trePåfølgendePerioderUtenTilstrekkeligTap)
             }
-        }
-
-    val OverTerskelKontroll =
-        Kontrollpunkt(Avklaringspunkter.JobbetOverTerskel) {
-            it.har(
-                trePåfølgendePerioderUtenTilstrekkeligTap,
-            ) &&
-                !it.oppfyller(trePåfølgendePerioderUtenTilstrekkeligTap)
         }
 }
