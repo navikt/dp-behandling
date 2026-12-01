@@ -37,6 +37,7 @@ import no.nav.dagpenger.regel.regelsett.vilkår.Utdanning
 import no.nav.dagpenger.regel.regelsett.vilkår.Utdanning.kravTilUtdanning
 import no.nav.dagpenger.scenario.MeldekortAktivitet.Arbeid
 import no.nav.dagpenger.scenario.SimulertDagpengerSystem.Companion.nyttScenario
+import no.nav.dagpenger.scenario.assertions.entydigVerdiPå
 import org.junit.jupiter.api.Test
 
 class OmgjøringScenarioTester {
@@ -551,9 +552,9 @@ class OmgjøringScenarioTester {
             saksbehandler.beslutt()
             behandlingsresultat(16) {
                 opplysninger(Utdanning.tarUtdanning) {
-                    this[0].verdi.verdi shouldBe false
-                    this[1].verdi.verdi shouldBe true
-                    this[1].gyldigFraOgMed shouldBe 8.juni(2026)
+                    // Meldekortet skriver tarUtdanning per dag: false frem til utdanningsdagen, true den dagen
+                    Gyldighetsperiode(first().gyldigFraOgMed!!, 7.juni(2026)).datoer().forEach { entydigVerdiPå(it) shouldBe false }
+                    entydigVerdiPå(8.juni(2026)) shouldBe true
                 }
             }
 
@@ -581,20 +582,11 @@ class OmgjøringScenarioTester {
                 rettighetsperioder shouldHaveSize 1
                 rettighetsperioder[0].harRett shouldBe true
 
+                // kravTilUtdanning avledes av tarUtdanning, som nå skrives per meldekortdag
                 opplysninger(kravTilUtdanning) {
-                    this shouldHaveSize 4
-                    this[0].verdi.verdi shouldBe true
-                    this[0].gyldigFraOgMed shouldBe 21.november(2025)
-
-                    this[1].verdi.verdi shouldBe true
-                    this[1].gyldigFraOgMed shouldBe 8.juni(2026)
-                    this[1].gyldigTilOgMed shouldBe 8.juni(2026)
-
-                    this[2].verdi.verdi shouldBe true
-                    this[2].gyldigFraOgMed shouldBe 9.juni(2026)
-
-                    this[3].verdi.verdi shouldBe true
-                    this[3].gyldigFraOgMed shouldBe 4.juli(2026)
+                    Gyldighetsperiode(21.november(2025), 3.juli(2026)).datoer().forEach { entydigVerdiPå(it) shouldBe true }
+                    entydigVerdiPå(4.juli(2026)) shouldBe true
+                    entydigVerdiPå(1.januar(2030)) shouldBe true
                 }
             }
 

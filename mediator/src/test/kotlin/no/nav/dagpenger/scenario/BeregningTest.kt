@@ -43,10 +43,12 @@ import no.nav.dagpenger.regel.regelsett.vilkår.Sanksjonsperiode
 import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid
 import no.nav.dagpenger.regel.regelsett.vilkår.Utdanning.deltakelseIArbeidsmarkedstiltak
 import no.nav.dagpenger.regel.regelsett.vilkår.Utdanning.godkjentUnntakForUtdanning
+import no.nav.dagpenger.regel.regelsett.vilkår.Utdanning.kravTilUtdanning
 import no.nav.dagpenger.regel.regelsett.vilkår.Utdanning.tarUtdanning
 import no.nav.dagpenger.scenario.SimulertDagpengerSystem.Companion.nyttScenario
 import no.nav.dagpenger.scenario.SimulertDagpengerSystem.ScenarioBarn
 import no.nav.dagpenger.scenario.assertions.Opplysningsperiode
+import no.nav.dagpenger.scenario.assertions.entydigVerdiPå
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import kotlin.math.round
@@ -628,6 +630,79 @@ class BeregningTest {
             saksbehandler.lukkAlleAvklaringer()
             saksbehandler.godkjenn()
             saksbehandler.beslutt()
+        }
+    }
+
+    @Test
+    fun `korrigering av meldekort uten utdanning fjerner tarUtdanning fra forrige meldekort`() {
+        nyttScenario {
+            inntektSiste12Mnd = 500000
+        }.test {
+            person.søkDagpenger(21.juni(2018))
+
+            behovsløsere.løsTilForslag()
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+
+            val utdanningsdager =
+                List(14) { MeldekortAktivitet.Arbeid(0.0) as MeldekortAktivitet }
+                    .toMutableList()
+                    .apply {
+                        this[5] = MeldekortAktivitet.Utdanning(0.0)
+                        this[6] = MeldekortAktivitet.Utdanning(0.0)
+                    }
+            val meldekortId = person.sendInnMeldekort(1, aktiviteter = utdanningsdager)
+            meldekortBatch(markerFerdig = false)
+
+            val utdanningsdag = 23.juni(2018)
+            val dagMedUtdanningIKorrigering = 24.juni(2018)
+            val manuellPeriode = Gyldighetsperiode(18.juni(2018), 31.juli(2018))
+            val førsteDagEtterMeldeperioden = 2.juli(2018)
+            saksbehandler.leggTilOpplysning(godkjentUnntakForUtdanning, true, "Godkjent", Gyldighetsperiode(utdanningsdag, utdanningsdag))
+            // Saksbehandler har en overlappende periode som dekker hele meldeperioden og noe mer
+            saksbehandler.leggTilOpplysning(tarUtdanning, true, "Manuell", manuellPeriode)
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+            meldekortFerdig(MeldekortId(meldekortId.toString()))
+
+            // Korrigering med utdanning kun på én av dagene
+            person.sendInnMeldekort(
+                1,
+                korrigeringAv = meldekortId,
+                aktiviteter =
+                    List(14) { MeldekortAktivitet.Arbeid(0.0) as MeldekortAktivitet }
+                        .toMutableList()
+                        .apply { this[6] = MeldekortAktivitet.Utdanning(0.0) },
+            )
+            meldekortBatch(markerFerdig = false)
+
+            behandlingsresultatForslag {
+                val meldeperiode = Gyldighetsperiode(18.juni(2018), 1.juli(2018))
+                meldeperiode.datoer().forEach { dato ->
+                    // Meldekortets verdi vinner over saksbehandlers periode i hele meldeperioden
+                    opplysninger(tarUtdanning).entydigVerdiPå(dato) shouldBe (dato == dagMedUtdanningIKorrigering)
+                }
+                opplysninger(tarUtdanning).entydigVerdiPå(utdanningsdag) shouldBe false
+
+                // Saksbehandlers verdi etter meldeperioden er bevart
+                Gyldighetsperiode(førsteDagEtterMeldeperioden, manuellPeriode.tilOgMed).datoer().forEach { dato ->
+                    opplysninger(tarUtdanning).entydigVerdiPå(dato) shouldBe true
+                }
+
+                opplysninger(kravTilUtdanning).entydigVerdiPå(utdanningsdag) shouldBe true
+                opplysninger(kravTilUtdanning).entydigVerdiPå(dagMedUtdanningIKorrigering) shouldBe false
+
+                // Utdanningsdagen uten godkjent unntak gir stans; dagene uten utdanning i korrigeringen gir ikke det
+                rettighetsperioder {
+                    fra(21.juni(2018)) til 23.juni(2018) harRett true
+                    fra(24.juni(2018)) til 24.juni(2018) harRett false
+                    fra(25.juni(2018)) til 1.juli(2018) harRett true
+                    fra(2.juli(2018)) til 31.juli(2018) harRett false
+                    fra(1.august(2018)) harRett true
+                }
+            }
         }
     }
 

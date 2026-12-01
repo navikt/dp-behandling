@@ -6,6 +6,7 @@ import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainAll
 import io.kotest.matchers.collections.shouldHaveAtMostSize
 import io.kotest.matchers.collections.shouldHaveSize
+import io.kotest.matchers.collections.shouldNotBeEmpty
 import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
@@ -58,6 +59,7 @@ import no.nav.dagpenger.regel.regelsett.vilkår.Utdanning.deltakelseIArbeidsmark
 import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.oppfyllerKravetTilVerneplikt
 import no.nav.dagpenger.scenario.SimulertDagpengerSystem.Companion.nyttScenario
 import no.nav.dagpenger.scenario.assertions.Opplysningsperiode
+import no.nav.dagpenger.scenario.assertions.entydigVerdiPå
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 import java.util.UUID
@@ -1104,9 +1106,15 @@ class ScenarioTest {
                 }
 
                 opplysninger(Utdanning.tarUtdanning) {
-                    val (sanne, usanne) = this.partition { it.verdi.verdi == true }
-                    sanne shouldHaveSize 2
-                    usanne shouldHaveSize 4
+                    // Meldekortene skriver tarUtdanning per dag: ingen hull eller overlapp, og saksbehandlers perioder gjelder etterpå
+                    // Meldekort 3 meldte utdanning første dag (15. juni), alle andre dager er false
+                    Gyldighetsperiode(1.juni(2026), 3.juli(2026)).datoer().forEach {
+                        entydigVerdiPå(it) shouldBe (it == 15.juni(2026))
+                    }
+                    Gyldighetsperiode(4.juli(2026), 26.juli(2026)).datoer().forEach { entydigVerdiPå(it) shouldBe false }
+                    Gyldighetsperiode(27.juli(2026), 1.januar(2027)).datoer().forEach { entydigVerdiPå(it) shouldBe true }
+                    entydigVerdiPå(2.januar(2027)) shouldBe false
+                    entydigVerdiPå(1.januar(2028)) shouldBe false
                 }
 
                 opplysninger(Utdanning.deltakelseIArbeidsmarkedstiltak) {
@@ -1116,7 +1124,7 @@ class ScenarioTest {
                 }
 
                 opplysninger(Utdanning.kravTilUtdanning) {
-                    shouldHaveSize(9)
+                    shouldNotBeEmpty()
                     this shouldForAll { require(it.verdi.verdi == true) }
                 }
             }
