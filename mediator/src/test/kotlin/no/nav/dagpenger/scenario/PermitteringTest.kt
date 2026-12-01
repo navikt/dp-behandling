@@ -15,7 +15,6 @@ import no.nav.dagpenger.opplysning.Avgjørelse.Gjenopptak
 import no.nav.dagpenger.opplysning.Avgjørelse.Stans
 import no.nav.dagpenger.opplysning.Gyldighetsperiode
 import no.nav.dagpenger.opplysning.verdier.Periode
-import no.nav.dagpenger.regel.Avklaringspunkter.JobbetOverTerskel
 import no.nav.dagpenger.regel.regelsett.beregning.Beregning
 import no.nav.dagpenger.regel.regelsett.fastsetting.PermitteringFastsetting
 import no.nav.dagpenger.regel.regelsett.fastsetting.PermitteringFastsetting.forbruktPermittering
@@ -814,9 +813,7 @@ class PermitteringTest {
             person.sendInnMeldekort(4, timer = List(14) { 7 })
             meldekortBatch(markerFerdig = false)
 
-            saksbehandler.åpneAvklaringer().first().kode shouldBe JobbetOverTerskel.kode
-
-            behandlingsresultatForslag {
+            behandlingsresultat {
                 opplysninger(PermitteringFastsetting.forbruktPermittering) {
                     this shouldHaveSize 56
                     // Teller 10 dager * 3 hele meldekort + 7 dager fra første meldekort
@@ -825,8 +822,6 @@ class PermitteringTest {
 
                 førteTil shouldBe Stans.toString()
             }
-            saksbehandler.lukkAlleAvklaringer()
-            saksbehandler.godkjenn()
 
             // Verifiser at vi kan håndtere melding om avsluttet arbeidssøkerperiode etter stans
             person.avsluttArbeidssøkerperiode(
