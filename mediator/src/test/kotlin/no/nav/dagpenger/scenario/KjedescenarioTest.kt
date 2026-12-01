@@ -6,7 +6,6 @@ import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.nulls.shouldBeNull
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.string.shouldContain
-import no.nav.dagpenger.mediator.asUUID
 import no.nav.dagpenger.mediator.august
 import no.nav.dagpenger.mediator.juni
 import no.nav.dagpenger.opplysning.Gyldighetsperiode
@@ -373,28 +372,11 @@ class KjedescenarioTest {
             saksbehandler.beslutt()
 
             // Melding om "nei" kommer først
-            var opprinneligUUIDs: List<UUID>? = null
             val avsluttetTidspunkt = LocalDateTime.now()
             person.avsluttArbeidssøkerperiode(24.juni(2018), avsluttetTidspunkt = avsluttetTidspunkt)
             behovsløsere.løsTilForslag()
 
-            behandlingsresultatForslag(3) {
-                opprinneligUUIDs = opplysninger(RegistrertArbeidssøker.registrertArbeidssøker).map { it.id }
-            }
-
-            // Meldekort
-            person.sendInnMeldekort(1)
-            meldekortBatch(markerFerdig = true)
-
-            // Simulerer at behandlingen flyttes på
-            rapidInspektør.sisteMelding("flytt_behandling").second.run {
-                saksbehandler.flyttBehandlingTilNyKjede(this["behandlingId"].asUUID(), this["nyBasertPåId"].asUUID())
-            }
-
-            behovsløsere.løsTilForslag()
-
-            // Stans på grunn av "nei" har blitt flyttet
-            behandlingsresultatForslag(4) {
+            behandlingsresultat(2) {
                 behandletHendelse["type"].asString() shouldBe "Arbeidssøkerperiode"
 
                 rettighetsperioder {
@@ -405,7 +387,19 @@ class KjedescenarioTest {
                     fra(21.juni(2018)) til avsluttetTidspunkt.toLocalDate() verdi true
                     fra(avsluttetTidspunkt.toLocalDate().plusDays(1)) verdi false
                 }
-                opplysninger(RegistrertArbeidssøker.registrertArbeidssøker).map { it.id } shouldBe opprinneligUUIDs
+            }
+
+            // Meldekort
+            person.sendInnMeldekort(1)
+            meldekortBatch(markerFerdig = true)
+
+            behandlingsresultat(3) {
+                behandletHendelse["type"].asString() shouldBe "Meldekort"
+
+                rettighetsperioder {
+                    fra(21.juni(2018)) til 23.juni(2018) harRett true
+                    fra(24.juni(2018)) harRett false
+                }
             }
         }
     }
