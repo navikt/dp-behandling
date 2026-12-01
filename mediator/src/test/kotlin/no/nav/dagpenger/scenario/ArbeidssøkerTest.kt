@@ -14,7 +14,6 @@ import no.nav.dagpenger.mediator.juni
 import no.nav.dagpenger.mediator.november
 import no.nav.dagpenger.mediator.oktober
 import no.nav.dagpenger.mediator.september
-import no.nav.dagpenger.modell.hendelser.FlyttBehandlingHendelse.Companion.behandlingFlyttetAvklaring
 import no.nav.dagpenger.opplysning.Avgjørelse
 import no.nav.dagpenger.opplysning.Gyldighetsperiode
 import no.nav.dagpenger.regel.regelsett.beregning.Beregning
@@ -190,8 +189,6 @@ class ArbeidssøkerTest {
 
             // Lukker avklaringen som tvinger alle stans til manuell behandling
             behovsløsere.løsTilForslag()
-            saksbehandler.lukkAlleAvklaringer()
-            saksbehandler.godkjenn()
 
             behandlingsresultat(nummer = 4) {
                 førteTil shouldBe Avgjørelse.Stans.toString()
@@ -252,31 +249,16 @@ class ArbeidssøkerTest {
             behovsløsere.løsTilForslag()
 
             var stansId: UUID? = null
-            behandlingsresultatForslag(3) {
+            behandlingsresultat(4) {
                 behandletHendelse["type"].asString() shouldBe "Arbeidssøkerperiode"
                 stansId = behandletHendelse["id"].asUUID()
             }
-            saksbehandler.lukkAlleAvklaringer(stansId!!)
 
             meldekortBatch(markerFerdig = true)
             var sisteForbrukteDag: LocalDate? = null
-            behandlingsresultat(4) {
+            behandlingsresultat(5) {
                 behandletHendelse["type"].asString() shouldBe "Meldekort"
                 sisteForbrukteDag = opplysninger(Beregning.forbruk).last().gyldigFraOgMed
-            }
-
-            // Simulerer at vi tar imot flytt_behandling og flytter søsken (dette løses automatisk av behovsløsere)
-            val flytt = rapidInspektør.sisteMelding("flytt_behandling").second
-            saksbehandler.flyttBehandlingTilNyKjede(flytt["behandlingId"].asUUID(), flytt["nyBasertPåId"].asUUID())
-
-            // Sjekk at behandlingene som godkjennes får en avklaring som viser at det har skjedd
-            saksbehandler.lukkAlleAvklaringer(stansId) shouldContain behandlingFlyttetAvklaring
-
-            saksbehandler.godkjenn(stansId)
-            behandlingsresultat(5) {
-                behandletHendelse["type"].asString() shouldBe "Arbeidssøkerperiode"
-
-                opplysninger(Beregning.forbruk).last().gyldigFraOgMed shouldBe sisteForbrukteDag
             }
         }
     }

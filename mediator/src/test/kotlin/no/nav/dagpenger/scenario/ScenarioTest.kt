@@ -851,8 +851,6 @@ class ScenarioTest {
 
             person.avsluttArbeidssøkerperiode(22.juni(2018), 22.juni(2018).atTime(14, 2))
             behovsløsere.løsTilForslag()
-            saksbehandler.lukkAlleAvklaringer()
-            saksbehandler.godkjenn()
 
             behandlingsresultat(2) {
                 rettighetsperioder shouldHaveSize 2
@@ -863,7 +861,7 @@ class ScenarioTest {
 
             saksbehandler.åpneAvklaringer().map { it.kode } shouldContainAll listOf("GjenopptakBehandling")
 
-            behandlingsresultatForslag(5) {
+            behandlingsresultatForslag(3) {
                 rettighetsperioder {
                     fra(21.juni(2018)) til 21.juni(2018) harRett true
                     fra(22.juni(2018)) harRett true

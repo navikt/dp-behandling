@@ -87,8 +87,10 @@ class AvsluttetArbeidssøkerperiodeHendelse(
 
                         // Om saken allerede er stanset kan vi bare oppdatere informasjonen automatisk
                         if (sisteUtfall.harRett || (sisteUtfall.fraOgMed.isAfter(nyStansdato))) {
-                            // TODO: Ta bort denne når vi mener disse kan gå automatisk. Husk testene i ArbeidssøkerTest
-                            add(Avklaring(Avklaringspunkter.utmeldtArbeidssøker(beskrivelse)))
+                            // TODO: Vi ønsker å fjerne denne også, når vi har litt mer kontroll på meldedato etter 21 dager
+                            if (avsluttetArbeidssøkerperiode.fristBrutt) {
+                                add(Avklaring(Avklaringspunkter.utmeldtArbeidssøker(beskrivelse)))
+                            }
 
                             if (avsluttetArbeidssøkerperiode.manueltAvregistrert) {
                                 add(Avklaring(Avklaringspunkter.ManueltUtmeldt))
