@@ -24,7 +24,6 @@ import no.nav.dagpenger.regel.prosess.Omgjøringsprosess
 import no.nav.dagpenger.regel.regelsett.beregning.Beregning
 import no.nav.dagpenger.regel.regelsett.vilkår.Eksport
 import no.nav.dagpenger.regel.regelsett.vilkår.Utdanning.harGodkjentUnntakForUtdanning
-import no.nav.dagpenger.regel.regelsett.vilkår.Utdanning.tarUtdanning
 import java.time.LocalDateTime
 import java.util.UUID
 
@@ -113,15 +112,6 @@ class BeregnMeldekortHendelse(
                         kilde = saksbehandlerKilde,
                     ),
                 )
-
-                val dagerMedUtdanning =
-                    meldekort.dager
-                        .filter { dag -> dag.aktiviteter.any { it.type == AktivitetType.Utdanning } }
-                        .map { it.dato }
-
-                dagerMedUtdanning.forEach { dato ->
-                    this.opplysninger.leggTil(Faktum(tarUtdanning, true, gyldighetsperiode = Gyldighetsperiode.kun(dato), kilde = kilde))
-                }
 
                 logger.info { "Legger til meldekortopplysninger for meldeperiode ${meldekort.fom} - ${meldekort.tom}" }
                 val meldekortOpplysninger = meldekort.tilOpplysninger(kilde)

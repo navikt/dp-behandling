@@ -10,6 +10,7 @@ import no.nav.dagpenger.opplysning.verdier.enhet.Timer
 import no.nav.dagpenger.opplysning.verdier.enhet.Timer.Companion.summer
 import no.nav.dagpenger.opplysning.verdier.enhet.Timer.Companion.tilTimer
 import no.nav.dagpenger.regel.regelsett.beregning.Beregning
+import no.nav.dagpenger.regel.regelsett.vilkår.Utdanning.tarUtdanning
 
 fun Meldekort.tilOpplysninger(kilde: Kilde): List<Opplysning<*>> {
     val opplysninger = mutableListOf<Opplysning<*>>()
@@ -45,6 +46,7 @@ private fun List<Dag>.tilOpplysninger(kilde: Kilde): List<Opplysning<*>> {
         }
 
         opplysninger.add(Faktum(Beregning.meldt, dag.meldt, gyldighetsperiode, kilde = kilde))
+        opplysninger.add(Faktum(tarUtdanning, dag.aktiviteter.any { it.type == AktivitetType.Utdanning }, gyldighetsperiode, kilde = kilde))
     }
 
     return opplysninger.toList()
