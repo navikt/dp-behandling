@@ -55,6 +55,7 @@ import no.nav.dagpenger.modell.hendelser.RekjørBehandlingHendelse
 import no.nav.dagpenger.modell.hendelser.StartHendelse
 import no.nav.dagpenger.modell.hendelser.UtbetalingStatus
 import no.nav.dagpenger.opplysning.Opplysningstype
+import no.nav.dagpenger.opplysning.Saksbehandlerkilde
 import no.nav.dagpenger.regelverk.HendelseMottaker
 import no.nav.dagpenger.regelverk.melding.KafkaMelding
 import no.nav.dagpenger.regelverk.melding.MeldingRepository
@@ -128,21 +129,6 @@ internal class MessageMediator(
     }
 
     override fun behandle(
-        hendelse: OpplysningSvarHendelse,
-        message: OpplysningSvarMessage,
-        context: MessageContext,
-    ) {
-        behandle(hendelse, message) {
-            hendelseMediator.behandle(it, context)
-
-            behovssporer.behovLøst(
-                hendelse.behandlingId,
-                *hendelse.opplysninger.map { it.opplysningstype.behovId }.toTypedArray(),
-            )
-        }
-    }
-
-    override fun behandle(
         hendelse: MeldekortInnsendtHendelse,
         message: MeldekortInnsendtMessage,
         context: MessageContext,
@@ -203,13 +189,25 @@ internal class MessageMediator(
     }
 
     override fun behandle(
-        hendelse: FjernOpplysningHendelse,
-        message: FjernOpplysningMessage,
+        hendelse: OpplysningSvarHendelse,
+        message: OpplysningSvarMessage,
         context: MessageContext,
     ) {
         behandle(hendelse, message) {
-            hendelseMediator.behandle(it, context)
-            behovssporer.behovLøst(hendelse.behandlingId, hendelse.behovId)
+            val behov = hendelse.opplysninger.map { opplysning -> opplysning.opplysningstype.behovId }
+            try {
+                hendelseMediator.behandle(it, context)
+            } catch (e: Exception) {
+                if (hendelse.opplysninger.any { opplysning -> opplysning.kilde is Saksbehandlerkilde }) {
+                    logger.error(e) { "Kan ikke håndtere ${hendelse.javaClass.simpleName} pga. uventet feil" }
+                    behovssporer.behovFeilet(hendelse.behandlingId, behov, e.message)
+                    return@behandle
+                } else {
+                    throw e
+                }
+            }
+
+            behovssporer.behovLøst(hendelse.behandlingId, *behov.toTypedArray())
         }
     }
 
@@ -219,8 +217,29 @@ internal class MessageMediator(
         context: MessageContext,
     ) {
         behandle(hendelse, message) {
-            hendelseMediator.behandle(it, context)
+            try {
+                hendelseMediator.behandle(it, context)
+            } catch (e: Exception) {
+                if (hendelse.kilde is Saksbehandlerkilde) {
+                    logger.error(e) { "Kan ikke håndtere ${hendelse.javaClass.simpleName} pga. uventet feil" }
+                    behovssporer.behovFeilet(hendelse.behandlingId, listOf(message.behovId), e.message)
+                    return@behandle
+                } else {
+                    throw e
+                }
+            }
             behovssporer.behovLøst(hendelse.behandlingId, message.behovId)
+        }
+    }
+
+    override fun behandle(
+        hendelse: FjernOpplysningHendelse,
+        message: FjernOpplysningMessage,
+        context: MessageContext,
+    ) {
+        behandle(hendelse, message) {
+            hendelseMediator.behandle(it, context)
+            behovssporer.behovLøst(hendelse.behandlingId, hendelse.behovId)
         }
     }
 

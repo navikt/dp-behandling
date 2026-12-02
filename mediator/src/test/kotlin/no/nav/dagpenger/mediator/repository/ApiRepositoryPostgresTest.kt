@@ -1,5 +1,7 @@
 package no.nav.dagpenger.mediator.repository
 
+import io.kotest.assertions.throwables.shouldThrow
+import io.kotest.matchers.shouldBe
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers.IO
 import kotlinx.coroutines.delay
@@ -12,6 +14,7 @@ import no.nav.dagpenger.mediator.db.withMigratedDb
 import no.nav.dagpenger.modell.Behandling.TilstandType
 import org.junit.jupiter.api.Test
 import java.util.UUID
+import kotlin.time.Duration.Companion.milliseconds
 
 class ApiRepositoryPostgresTest {
     @Test
@@ -40,6 +43,33 @@ class ApiRepositoryPostgresTest {
                     }
                 }
             }
+        }
+    }
+
+    @Test
+    fun `feilmelding fra behandling av hendelse sendes tilbake til api`() {
+        withMigratedDb {
+            val behandling = Behandling(dbSession, UUID.randomUUID())
+            behandling.endreTilstand(TilstandType.ForslagTilVedtak)
+
+            val behovssporer = Behovssporer(dbSession)
+            val repo = ApiRepositoryPostgres(dbSession, io.mockk.mockk(), behovssporer)
+
+            val feil =
+                shouldThrow<EndringFeiletException> {
+                    runBlocking {
+                        repo.endreOpplysning(behandling.id, "Fødselsdato") {
+                            // Simulerer at MessageMediator fanger exception og melder fra via Behovssporer
+                            CoroutineScope(IO).launch {
+                                delay(200.milliseconds)
+                                behovssporer.behovFeilet(behandling.id, listOf("Fødselsdato"), "Noe gikk galt")
+                            }
+                        }
+                    }
+                }
+
+            feil.message shouldBe "Noe gikk galt"
+            behovssporer.hentAktiveBehov(behandling.id) shouldBe emptyList()
         }
     }
 

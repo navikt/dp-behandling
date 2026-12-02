@@ -14,6 +14,7 @@ import io.ktor.server.request.uri
 import io.ktor.server.response.header
 import io.ktor.server.response.respond
 import no.nav.dagpenger.api.behandling.models.HttpProblemDTO
+import no.nav.dagpenger.mediator.repository.EndringFeiletException
 import java.net.URI
 
 fun StatusPagesConfig.statusPagesConfig() {
@@ -58,6 +59,20 @@ fun StatusPagesConfig.statusPagesConfig() {
                 status = HttpStatusCode.NotFound.value,
                 title = "Ressurs ikke funnet",
                 type = URI("urn:error:not_found"),
+                detail = cause.message,
+                instance = URI(call.request.uri),
+            ),
+        )
+    }
+    exception<EndringFeiletException> { call, cause ->
+        call.application.log.warn("endring feilet: ${cause.message}. svarer med UnprocessableEntity og HttpProblem", cause)
+        call.response.header("Content-Type", ContentType.Application.ProblemJson.toString())
+        call.respond(
+            HttpStatusCode.UnprocessableEntity,
+            HttpProblemDTO(
+                status = HttpStatusCode.UnprocessableEntity.value,
+                title = "Endringen kunne ikke gjennomføres",
+                type = URI("urn:error:endring_feilet"),
                 detail = cause.message,
                 instance = URI(call.request.uri),
             ),

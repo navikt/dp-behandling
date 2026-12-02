@@ -32,6 +32,10 @@ internal class ApiMelding(
     }
 }
 
+internal class EndringFeiletException(
+    melding: String,
+) : RuntimeException(melding)
+
 internal class ApiRepositoryPostgres(
     private val dbSession: DatabaseSession,
     private val meldingRepository: MeldingRepository,
@@ -68,20 +72,7 @@ internal class ApiRepositoryPostgres(
             block()
         } catch (e: Exception) {
             logger.info { "Fikk feil under endring for behandlingId=$behandlingId, behov=$behov" }
-            // Marker behovet som feilet
-            dbSession.session { session ->
-                session.run {
-                    queryOf(
-                        // language=PostgreSQL
-                        """
-                        UPDATE behandling_aktive_behov
-                        SET status = 'failed'
-                        WHERE behandling_id = :behandlingId AND behov = :behov
-                        """.trimIndent(),
-                        mapOf("behandlingId" to behandlingId, "behov" to behov),
-                    ).asUpdate
-                }
-            }
+            behovssporer.behovFeilet(behandlingId, listOf(behov), e.message)
             throw e
         }
 
@@ -108,10 +99,16 @@ internal class ApiRepositoryPostgres(
         behov: String,
     ) = try {
         withTimeout(timout) {
-            while (getStatus(behandlingId, behov) != null) {
+            while (true) {
+                val (status, feilmelding) = hentStatus(behandlingId, behov) ?: return@withTimeout true
+                if (status == "failed") {
+                    fjernBehov(behandlingId, behov)
+                    throw EndringFeiletException(feilmelding ?: "Endringen feilet for behandlingId: $behandlingId")
+                }
                 delay(pollIntervalMs)
             }
-            return@withTimeout true
+            @Suppress("UNREACHABLE_CODE")
+            true
         }
     } catch (e: TimeoutException) {
         false
@@ -131,7 +128,7 @@ internal class ApiRepositoryPostgres(
         false
     }
 
-    private fun getStatus(
+    private fun hentStatus(
         behandlingId: UUID,
         behov: String,
     ) = dbSession.session { session ->
@@ -139,12 +136,25 @@ internal class ApiRepositoryPostgres(
             queryOf(
                 // language=PostgreSQL
                 """
-                SELECT status
+                SELECT status, feilmelding
                 FROM behandling_aktive_behov
                 WHERE behandling_id = :behandlingId AND behov = :behov
                 """.trimIndent(),
                 mapOf("behandlingId" to behandlingId, "behov" to behov),
-            ).map { it.string("status") }.asSingle,
+            ).map { it.string("status") to it.stringOrNull("feilmelding") }.asSingle,
+        )
+    }
+
+    private fun fjernBehov(
+        behandlingId: UUID,
+        behov: String,
+    ) = dbSession.session { session ->
+        session.run(
+            queryOf(
+                // language=PostgreSQL
+                "DELETE FROM behandling_aktive_behov WHERE behandling_id = :behandlingId AND behov = :behov",
+                mapOf("behandlingId" to behandlingId, "behov" to behov),
+            ).asUpdate,
         )
     }
 

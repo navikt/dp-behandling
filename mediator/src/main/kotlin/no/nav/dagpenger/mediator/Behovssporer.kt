@@ -40,6 +40,7 @@ internal class Behovssporer(
                             ON CONFLICT (behandling_id, behov) DO UPDATE SET
                                 opprettet = NOW(),
                                 status = 'pending',
+                                feilmelding = NULL,
                                 kilde = :kilde
                             """.trimIndent(),
                             mapOf(
@@ -105,6 +106,32 @@ internal class Behovssporer(
                 }
             }
         }
+    }
+
+    fun behovFeilet(
+        behandlingId: UUID,
+        behov: List<String>,
+        feilmelding: String?,
+    ) {
+        if (behov.isEmpty()) return
+        dbSession.session { session ->
+            session.transaction { tx ->
+                behov.forEach { behovNavn ->
+                    tx.run(
+                        queryOf(
+                            // language=PostgreSQL
+                            """
+                            UPDATE behandling_aktive_behov
+                            SET status = 'failed', feilmelding = :feilmelding
+                            WHERE behandling_id = :behandlingId AND behov = :behov
+                            """.trimIndent(),
+                            mapOf("behandlingId" to behandlingId, "behov" to behovNavn, "feilmelding" to feilmelding),
+                        ).asUpdate,
+                    )
+                }
+            }
+        }
+        logger.warn { "Behov feilet for behandlingId=$behandlingId: ${behov.joinToString()}" }
     }
 
     fun hentAktiveBehov(behandlingId: UUID): List<AktivtBehov> =
