@@ -30,7 +30,7 @@ graph RL
   S["Stønadsuker basert på minsteinntekt"] -->|"HvisSannMedResultat"| T["Oppfyller kravet til minsteinntekt"]
   S["Stønadsuker basert på minsteinntekt"] -->|"HvisSannMedResultat"| Q["Antall stønadsuker"]
   S["Stønadsuker basert på minsteinntekt"] -->|"HvisSannMedResultat"| R["Stønadsuker når kravet til minste arbeidsinntekt ikke er oppfylt"]
-  U["Antall stønadsuker (stønadsperiode)"] -->|"HvisSannMedResultat"| V["Skal verneplikt brukes til å fastsette grunnlag, periode og vanlig arbeidstid"]
+  U["Antall stønadsuker (stønadsperiode)"] -->|"HvisSannMedResultat"| V["Bruker har valgt vernepliktsregler fremfor ordinære dagpengeregler"]
   U["Antall stønadsuker (stønadsperiode)"] -->|"HvisSannMedResultat"| W["Periode som gis ved verneplikt"]
   U["Antall stønadsuker (stønadsperiode)"] -->|"HvisSannMedResultat"| S["Stønadsuker basert på minsteinntekt"]
   X["Antall dager som skal regnes med i hver uke"] -->|"Oppslag"| B["Prøvingsdato"]

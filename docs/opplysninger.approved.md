@@ -539,7 +539,7 @@ Dette er opplysninger som blir brukt av regelverket.
 |---|---|---|---|---|---|---|
 |01948d3c-4bea-7802-9d18-5342a5e2be99|Avtjent verneplikt|Boolsk|boolean|Verneplikt||Ekstern
 |01948d43-e218-76f1-b29b-7e604241d98a|Oppfyller kravet til verneplikt|Boolsk|boolean|||Resultat
-|01a23604-6d0c-7a2d-8f35-9c1b7e4a52d1|Skal verneplikt brukes til å fastsette grunnlag, periode og vanlig arbeidstid|Boolsk|boolean|||Intern
+|01a23604-6d0c-7a2d-8f35-9c1b7e4a52d1|Bruker har valgt vernepliktsregler fremfor ordinære dagpengeregler|Boolsk|boolean|||Intern
 ### § 4-19. Dagpenger etter avtjent verneplikt
 *Type:* Fastsettelse
 #### Avhenger på data fra

@@ -31,8 +31,8 @@ object Verneplikt {
     val skalBrukeVerneplikt =
         boolsk(
             SkalBrukeVernepliktId,
-            "Skal verneplikt brukes til å fastsette grunnlag, periode og vanlig arbeidstid",
-            synlig = { it.erSann(oppfyllerKravetTilVerneplikt) },
+            "Bruker har valgt vernepliktsregler fremfor ordinære dagpengeregler",
+            synlig = { it.erSann(minsteinntekt) && it.erSann(avtjentVerneplikt) },
         )
 
     val regelsett =
