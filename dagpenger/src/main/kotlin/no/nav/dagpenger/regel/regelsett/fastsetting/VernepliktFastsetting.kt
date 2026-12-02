@@ -1,6 +1,5 @@
 package no.nav.dagpenger.regel.regelsett.fastsetting
 
-import no.nav.dagpenger.opplysning.Opplysningssjekk
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.aldriSynlig
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.beløp
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.desimaltall
@@ -21,20 +20,15 @@ import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.prøvingsdato
 import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.oppfyllerKravetTilVerneplikt
 import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.skalBrukeVerneplikt
 
-internal val synligOmVerneplikt: Opplysningssjekk = {
-    it.erSann(oppfyllerKravetTilVerneplikt) && it.erSann(skalBrukeVerneplikt)
-}
-
 object VernepliktFastsetting {
     private val antallG =
         desimaltall(AntallGVernepliktId, "Antall G som gis som grunnlag ved verneplikt", synlig = aldriSynlig, enhet = Enhet.G)
-    internal val vernepliktGrunnlag = beløp(VernepliktGrunnlagId, "Grunnlag som gis ved verneplikt", synlig = synligOmVerneplikt)
-    val vernepliktPeriode = heltall(VernepliktPeriodeId, "Periode som gis ved verneplikt", synlig = synligOmVerneplikt, enhet = Enhet.Uker)
+    internal val vernepliktGrunnlag = beløp(VernepliktGrunnlagId, "Grunnlag som gis ved verneplikt")
+    val vernepliktPeriode = heltall(VernepliktPeriodeId, "Periode som gis ved verneplikt", enhet = Enhet.Uker)
     internal val vernepliktFastsattVanligArbeidstid =
         desimaltall(
             VernepliktFastsattVanligArbeidstidId,
             "Fastsatt vanlig arbeidstid for verneplikt",
-            synlig = synligOmVerneplikt,
             enhet = Enhet.Timer,
         )
     internal val grunnlagHvisVerneplikt =
