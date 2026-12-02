@@ -26,6 +26,7 @@ import no.nav.dagpenger.opplysning.regel.multiplikasjon
 import no.nav.dagpenger.opplysning.regel.oppslag
 import no.nav.dagpenger.opplysning.regel.størreEnnEllerLik
 import no.nav.dagpenger.opplysning.regel.substraksjonTilNull
+import no.nav.dagpenger.opplysning.regel.tidsoppslag
 import no.nav.dagpenger.opplysning.verdier.BarnListe
 import no.nav.dagpenger.opplysning.verdier.Beløp
 import no.nav.dagpenger.opplysning.verdier.enhet.Enhet
@@ -172,7 +173,7 @@ object DagpengenesStørrelse {
             regel(avrundetDagsatsUtenBarnetillegg) { avrund(dagsatsUtenBarnetillegg) }
 
             // Regn ut barnetillegg
-            regel(barnetilleggetsStørrelse) { oppslag(prøvingsdato) { BarnetilleggSats.forDato(it) } }
+            regel(barnetilleggetsStørrelse) { tidsoppslag { BarnetilleggSats.forDato(it) } }
             regel(barnetillegg) { multiplikasjon(barnetilleggetsStørrelse, antallBarn) }
 
             // Regn ut dagsats med barnetillegg, før maks og samordning
