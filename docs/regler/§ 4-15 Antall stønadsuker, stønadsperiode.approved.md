@@ -27,12 +27,15 @@ graph RL
   Q["Antall stønadsuker"] -->|"HøyesteAv"| O["Stønadsuker ved siste 12 måneder"]
   Q["Antall stønadsuker"] -->|"HøyesteAv"| P["Stønadsuker ved siste 36 måneder"]
   R["Stønadsuker når kravet til minste arbeidsinntekt ikke er oppfylt"] -->|"Oppslag"| B["Prøvingsdato"]
-  S["Antall stønadsuker (stønadsperiode)"] -->|"HvisSannMedResultat"| T["Oppfyller kravet til minsteinntekt"]
-  S["Antall stønadsuker (stønadsperiode)"] -->|"HvisSannMedResultat"| Q["Antall stønadsuker"]
-  S["Antall stønadsuker (stønadsperiode)"] -->|"HvisSannMedResultat"| R["Stønadsuker når kravet til minste arbeidsinntekt ikke er oppfylt"]
-  U["Antall dager som skal regnes med i hver uke"] -->|"Oppslag"| B["Prøvingsdato"]
-  V["Antall stønadsdager"] -->|"Multiplikasjon"| S["Antall stønadsuker (stønadsperiode)"]
-  V["Antall stønadsdager"] -->|"Multiplikasjon"| U["Antall dager som skal regnes med i hver uke"]
+  S["Stønadsuker basert på minsteinntekt"] -->|"HvisSannMedResultat"| T["Oppfyller kravet til minsteinntekt"]
+  S["Stønadsuker basert på minsteinntekt"] -->|"HvisSannMedResultat"| Q["Antall stønadsuker"]
+  S["Stønadsuker basert på minsteinntekt"] -->|"HvisSannMedResultat"| R["Stønadsuker når kravet til minste arbeidsinntekt ikke er oppfylt"]
+  U["Antall stønadsuker (stønadsperiode)"] -->|"HvisSannMedResultat"| V["Skal verneplikt brukes til å fastsette grunnlag, periode og vanlig arbeidstid"]
+  U["Antall stønadsuker (stønadsperiode)"] -->|"HvisSannMedResultat"| W["Periode som gis ved verneplikt"]
+  U["Antall stønadsuker (stønadsperiode)"] -->|"HvisSannMedResultat"| S["Stønadsuker basert på minsteinntekt"]
+  X["Antall dager som skal regnes med i hver uke"] -->|"Oppslag"| B["Prøvingsdato"]
+  Y["Antall stønadsdager"] -->|"Multiplikasjon"| U["Antall stønadsuker (stønadsperiode)"]
+  Y["Antall stønadsdager"] -->|"Multiplikasjon"| X["Antall dager som skal regnes med i hver uke"]
 ```
 
 ## Akseptansetester

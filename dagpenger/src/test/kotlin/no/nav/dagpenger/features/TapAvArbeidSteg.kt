@@ -8,7 +8,6 @@ import no.nav.dagpenger.opplysning.Opplysning
 import no.nav.dagpenger.opplysning.Opplysninger
 import no.nav.dagpenger.opplysning.Regelkjøring
 import no.nav.dagpenger.regel.RegelverkDagpenger
-import no.nav.dagpenger.regel.regelsett.fastsetting.VernepliktFastsetting.grunnlagForVernepliktErGunstigst
 import no.nav.dagpenger.regel.regelsett.fastsetting.VernepliktFastsetting.vernepliktFastsattVanligArbeidstid
 import no.nav.dagpenger.regel.regelsett.vilkår.PermitteringFraFiskeindustrien.kravTilArbeidstidsreduksjonVedFiskepermittering
 import no.nav.dagpenger.regel.regelsett.vilkår.ReellArbeidssøker
@@ -22,6 +21,7 @@ import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid.
 import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid.kravTilTapAvArbeidsinntektOgArbeidstid
 import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid.kravTilTaptArbeidstid
 import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid.nyArbeidstid
+import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.skalBrukeVerneplikt
 import no.nav.dagpenger.testsupport.somLocalDate
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -44,7 +44,7 @@ class TapAvArbeidSteg : No {
             opplysninger.leggTil(Faktum(Søknadstidspunkt.ønsketdato, søknadsdato.somLocalDate()))
             opplysninger.leggTil(Faktum(ReellArbeidssøker.ønsketArbeidstid, 40.0))
 
-            opplysninger.leggTil(Faktum(grunnlagForVernepliktErGunstigst, false))
+            opplysninger.leggTil(Faktum(skalBrukeVerneplikt, false))
             opplysninger.leggTil(Faktum(skalPermitteringFiskeforedlingVurderes, false))
             opplysninger.leggTil(Faktum(Rettighetstype.skalPermitteringVurderes, false))
             opplysninger.leggTil(Faktum(vernepliktFastsattVanligArbeidstid, 0.0))

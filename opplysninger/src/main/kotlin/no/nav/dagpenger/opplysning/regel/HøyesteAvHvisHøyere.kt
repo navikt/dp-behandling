@@ -15,10 +15,13 @@ class HøyesteAvHvisHøyere<T : Comparable<T>>(
     ): T {
         val nyMax = super.kjør(opplysninger, prøvingsdato)
         if (!opplysninger.har(produserer)) return nyMax
-        return maxOf(opplysninger.finnOpplysning(produserer).verdi, nyMax)
+        val eksisterende = opplysninger.finnOpplysning(produserer)
+        // Egne verdier skal kunne bli lavere, for eksempel når saksbehandler endrer valg
+        if (opplysninger.erEgen(eksisterende)) return nyMax
+        return maxOf(eksisterende.verdi, nyMax)
     }
 
-    override fun toString() = "${super.toString()}, bare hvis høyere enn gjeldende verdi"
+    override fun toString() = "${super.toString()}, bare hvis høyere enn arvet verdi"
 }
 
 @JvmName("høyesteAvInt")

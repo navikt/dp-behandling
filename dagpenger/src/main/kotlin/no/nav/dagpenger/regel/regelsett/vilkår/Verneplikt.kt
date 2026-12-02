@@ -4,13 +4,15 @@ import no.nav.dagpenger.opplysning.Opplysningsformål
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.boolsk
 import no.nav.dagpenger.opplysning.dsl.vilkår
 import no.nav.dagpenger.opplysning.folketrygden
+import no.nav.dagpenger.opplysning.regel.enAv
 import no.nav.dagpenger.opplysning.regel.erSann
 import no.nav.dagpenger.opplysning.regel.innhentMed
 import no.nav.dagpenger.regel.Avklaringspunkter
 import no.nav.dagpenger.regel.Behov
+import no.nav.dagpenger.regel.OpplysningsTyper.SkalBrukeVernepliktId
 import no.nav.dagpenger.regel.OpplysningsTyper.avtjentVernepliktId
 import no.nav.dagpenger.regel.OpplysningsTyper.oppfyllerKravetTilVernepliktId
-import no.nav.dagpenger.regel.regelsett.fastsetting.VernepliktFastsetting.grunnlagForVernepliktErGunstigst
+import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag.grunnlagForVernepliktErGunstigst
 import no.nav.dagpenger.regel.regelsett.vilkår.Minsteinntekt.minsteinntekt
 import no.nav.dagpenger.regel.regelsett.vilkår.Rettighetstype.skalVernepliktVurderes
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.søknadIdOpplysningstype
@@ -25,6 +27,14 @@ object Verneplikt {
         )
     val oppfyllerKravetTilVerneplikt = boolsk(oppfyllerKravetTilVernepliktId, "Oppfyller kravet til verneplikt")
 
+    // Saksbehandler kan overstyre om fastsettelsene fra verneplikt eller de ordinære skal brukes
+    val skalBrukeVerneplikt =
+        boolsk(
+            SkalBrukeVernepliktId,
+            "Skal verneplikt brukes til å fastsette grunnlag, periode og vanlig arbeidstid",
+            synlig = { it.erSann(oppfyllerKravetTilVerneplikt) },
+        )
+
     val regelsett =
         vilkår(
             folketrygden.hjemmel(4, 19, "Dagpenger etter avtjent verneplikt", "Verneplikt"),
@@ -32,6 +42,10 @@ object Verneplikt {
             forutsetter(Alderskrav.regelsett)
 
             regel(avtjentVerneplikt) { innhentMed(søknadIdOpplysningstype) }
+
+            // Verneplikt brukes som standard når grunnlaget er gunstigst, men saksbehandler kan overstyre
+            regel(skalBrukeVerneplikt) { enAv(grunnlagForVernepliktErGunstigst) }
+
             utfall(oppfyllerKravetTilVerneplikt) { erSann(avtjentVerneplikt) }
 
             avklaring(Avklaringspunkter.Verneplikt)
@@ -39,7 +53,7 @@ object Verneplikt {
             påvirkerResultat {
                 val skalVurderes = it.erSann(skalVernepliktVurderes)
                 val oppfyllerVerneplikt = it.erSann(oppfyllerKravetTilVerneplikt)
-                val vernepliktErGunstigst = it.erSann(grunnlagForVernepliktErGunstigst)
+                val vernepliktErGunstigst = it.erSann(skalBrukeVerneplikt)
                 val oppfyllerMinsteinntekt = it.erSann(minsteinntekt)
                 val søktOmVerneplikt = it.erSann(avtjentVerneplikt)
 

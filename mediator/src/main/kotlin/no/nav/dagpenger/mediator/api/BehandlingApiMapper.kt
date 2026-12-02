@@ -129,6 +129,7 @@ import no.nav.dagpenger.regel.regelsett.vilkår.Utdanning.opplæringForInnvandre
 import no.nav.dagpenger.regel.regelsett.vilkår.Utdanning.tarUtdanning
 import no.nav.dagpenger.regel.regelsett.vilkår.Utestengning.utestengt
 import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.oppfyllerKravetTilVerneplikt
+import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.skalBrukeVerneplikt
 import java.time.LocalDateTime
 import java.util.UUID
 import kotlin.io.encoding.Base64
@@ -431,6 +432,9 @@ internal val redigerbareOpplysninger =
 
                     // Redigering for å kunne tilbakedatere søknader
                     add(søknadIdOpplysningstype)
+
+                    // Valg mellom verneplikt og ordinære fastsettelser
+                    add(skalBrukeVerneplikt)
 
                     if (unleash.isEnabled(Feature.REDIGERING_AV_DAGPENGEPERIODE.navn)) {
                         // Tillat justering av dagpengeperiode

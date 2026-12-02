@@ -13,7 +13,7 @@ import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt
 
 class VernepliktSteg : No {
     private val fraDato = 23.mai(2024)
-    private val regelsett = listOf(Verneplikt.regelsett, Søknadstidspunkt.regelsett)
+    private val regelsett = listOf(vernepliktErIkkeGunstigstStub, Verneplikt.regelsett, Søknadstidspunkt.regelsett)
     private val opplysninger = Opplysninger()
     private lateinit var regelkjøring: Regelkjøring
 

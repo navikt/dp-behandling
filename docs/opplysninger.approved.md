@@ -148,7 +148,7 @@ Dette er opplysninger som blir brukt av regelverket.
 - [§ 4-3. Fastsettelse av arbeidstid](#-4-3-fastsettelse-av-arbeidstid)
 - [§ 4-7. Dagpenger til permitterte](#-4-7-dagpenger-til-permitterte)
 - [§ 6-7. Permittering i fiskeforedlingsindustrien, sjømatindustrien og fiskeoljeindustrien](#-6-7-permittering-i-fiskeforedlingsindustrien,-sjømatindustrien-og-fiskeoljeindustrien)
-- [§ 4-11. Dagpengegrunnlag](#-4-11-dagpengegrunnlag)
+- [§ 4-19. Dagpenger etter avtjent verneplikt](#-4-19-dagpenger-etter-avtjent-verneplikt)
 - [§ 4-19. Dagpenger etter avtjent verneplikt](#-4-19-dagpenger-etter-avtjent-verneplikt)
 #### Opplysninger
 |UUID|Beskrivelse|Logisk datatype|Datatype|Behov|Enhet|Rolle|
@@ -386,6 +386,7 @@ Dette er opplysninger som blir brukt av regelverket.
 - [§ 3-1. Søknadstidspunkt](#-3-1-søknadstidspunkt)
 - [§ 1-2. Frist for levering av opplysninger](#-1-2-frist-for-levering-av-opplysninger)
 - [§ 4-19. Dagpenger etter avtjent verneplikt](#-4-19-dagpenger-etter-avtjent-verneplikt)
+- [§ 4-19. Dagpenger etter avtjent verneplikt](#-4-19-dagpenger-etter-avtjent-verneplikt)
 #### Opplysninger
 |UUID|Beskrivelse|Logisk datatype|Datatype|Behov|Enhet|Rolle|
 |---|---|---|---|---|---|---|
@@ -419,6 +420,7 @@ Dette er opplysninger som blir brukt av regelverket.
 |0194881f-9410-7481-b263-4606fdd10cbf|Uavkortet grunnlag siste 36 mnd|Penger|Beløp|||Intern
 |0194881f-9421-766c-9dc6-41fe6c9a1e03|Grunnlag for verneplikt hvis kravet er oppfylt|Penger|Beløp|||Intern
 |0194881f-9421-766c-9dc6-41fe6c9a1e05|Grunnlaget for verneplikt er høyere enn dagpengegrunnlaget|Boolsk|boolean|||Resultat
+|01a23611-2b5e-7c40-9d1e-6a3f8b0c47e2|Grunnlag fra valgt kilde|Penger|Beløp|||Intern
 ### § 4-12. Dagpengenes størrelse
 *Type:* Fastsettelse
 #### Avklaringer
@@ -469,6 +471,8 @@ Dette er opplysninger som blir brukt av regelverket.
 - [§ 3-1. Søknadstidspunkt](#-3-1-søknadstidspunkt)
 - [§ 4-4. Krav til minsteinntekt](#-4-4-krav-til-minsteinntekt)
 - [§ 4-11. Dagpengegrunnlag](#-4-11-dagpengegrunnlag)
+- [§ 4-19. Dagpenger etter avtjent verneplikt](#-4-19-dagpenger-etter-avtjent-verneplikt)
+- [§ 4-19. Dagpenger etter avtjent verneplikt](#-4-19-dagpenger-etter-avtjent-verneplikt)
 #### Opplysninger
 |UUID|Beskrivelse|Logisk datatype|Datatype|Behov|Enhet|Rolle|
 |---|---|---|---|---|---|---|
@@ -488,6 +492,7 @@ Dette er opplysninger som blir brukt av regelverket.
 |0194881f-943d-77a7-969c-147999f15457|Antall stønadsdager|Heltall|int|| Dager|Resultat
 |0194881f-943d-77a7-969c-147999f15458|Stønadsuker når kravet til minste arbeidsinntekt ikke er oppfylt|Heltall|int|| Uker|Intern
 |0194881f-943d-77a7-969c-147999f15459|Antall stønadsuker (stønadsperiode)|Heltall|int|| Uker|Resultat
+|01a235df-a3f9-7d34-be3a-592f1e3d142c|Stønadsuker basert på minsteinntekt|Heltall|int|| Uker|Intern
 ### § 4-15. Antall stønadsuker (stønadsperiode)
 *Type:* Vilkår
 #### Opplysninger
@@ -528,11 +533,13 @@ Dette er opplysninger som blir brukt av regelverket.
 - Verneplikt - [Verneplikt](./avklaringer.approved.md#verneplikt)
 #### Avhenger på data fra
 - [§ 3-1. Søknadstidspunkt](#-3-1-søknadstidspunkt)
+- [§ 4-11. Dagpengegrunnlag](#-4-11-dagpengegrunnlag)
 #### Opplysninger
 |UUID|Beskrivelse|Logisk datatype|Datatype|Behov|Enhet|Rolle|
 |---|---|---|---|---|---|---|
 |01948d3c-4bea-7802-9d18-5342a5e2be99|Avtjent verneplikt|Boolsk|boolean|Verneplikt||Ekstern
 |01948d43-e218-76f1-b29b-7e604241d98a|Oppfyller kravet til verneplikt|Boolsk|boolean|||Resultat
+|01a23604-6d0c-7a2d-8f35-9c1b7e4a52d1|Skal verneplikt brukes til å fastsette grunnlag, periode og vanlig arbeidstid|Boolsk|boolean|||Intern
 ### § 4-19. Dagpenger etter avtjent verneplikt
 *Type:* Fastsettelse
 #### Avhenger på data fra

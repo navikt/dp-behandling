@@ -71,7 +71,9 @@ graph LR
   R18 -->|data| R2
   R25 -->|data| R2
   R40 -->|data| R2
+  R39 -->|data| R2
   KRAV -->|skalVurderes| R2
+  R39 -->|påvirkerResultat| R2
   R0 -->|påvirkerResultat| R2
   R31 -->|data| R3
   R2 -->|data| R3
@@ -81,6 +83,8 @@ graph LR
   R31 -->|data| R4
   R14 -->|data| R4
   R2 -->|data| R4
+  R39 -->|data| R4
+  R40 -->|data| R4
   KRAV -->|skalVurderes| R4
   R14 -->|påvirkerResultat| R4
   R39 -->|påvirkerResultat| R4
@@ -111,7 +115,7 @@ graph LR
   R31 -->|data| R14
   R0 -->|skalVurderes| R14
   R0 -->|påvirkerResultat| R14
-  R2 -->|påvirkerResultat| R14
+  R39 -->|påvirkerResultat| R14
   R16 -->|skalVurderes| R15
   R31 -->|data| R17
   R14 -->|skalVurderes| R17
@@ -177,7 +181,7 @@ graph LR
   R25 -->|data| R32
   R20 -->|data| R32
   R21 -->|data| R32
-  R2 -->|data| R32
+  R39 -->|data| R32
   R40 -->|data| R32
   R38 -->|data| R32
   R14 -->|skalVurderes| R32
@@ -204,18 +208,17 @@ graph LR
   R14 -->|påvirkerResultat| R38
   R39 -->|påvirkerResultat| R38
   R31 -->|data| R39
+  R2 -->|data| R39
   R0 -->|skalVurderes| R39
   R25 -->|påvirkerResultat| R39
-  R2 -->|påvirkerResultat| R39
   R14 -->|påvirkerResultat| R39
   R31 -->|data| R40
   R2 -->|data| R40
   R25 -->|skalVurderes| R40
   R39 -->|påvirkerResultat| R40
-  R2 -->|påvirkerResultat| R40
-  linkStyle 0,1,2,3,4,5,8,9,10,13,14,15,19,20,21,24,27,34,35,36,37,40,42,43,48,53,55,56,62,63,70,74,81,85,86,88,89,90,91,95,96,97,100,101,107,108,109,110,111,112,113,114,117,119,122,127,132,133,134,138,143,144 stroke:#888888
-  linkStyle 6,11,16,22,25,28,30,31,38,39,41,44,47,49,50,54,57,58,60,64,65,66,71,72,75,76,82,87,92,98,99,102,103,104,115,116,118,120,121,123,124,128,129,135,139,145 stroke:#d6336c
-  linkStyle 7,12,17,18,23,26,29,32,33,45,46,51,52,59,61,67,68,69,73,77,78,79,80,83,84,93,94,105,106,125,126,130,131,136,137,140,141,142,146,147 stroke:#f08c00
+  linkStyle 0,1,2,3,4,5,6,10,11,12,15,16,17,18,19,23,24,25,28,31,38,39,40,41,44,46,47,52,57,59,60,66,67,74,78,85,89,90,92,93,94,95,99,100,101,104,105,111,112,113,114,115,116,117,118,121,123,126,131,136,137,138,142,143,147,148 stroke:#888888
+  linkStyle 7,13,20,26,29,32,34,35,42,43,45,48,51,53,54,58,61,62,64,68,69,70,75,76,79,80,86,91,96,102,103,106,107,108,119,120,122,124,125,127,128,132,133,139,144,149 stroke:#d6336c
+  linkStyle 8,9,14,21,22,27,30,33,36,37,49,50,55,56,63,65,71,72,73,77,81,82,83,84,87,88,97,98,109,110,129,130,134,135,140,141,145,146,150 stroke:#f08c00
 ```
 
 ## Tabell
@@ -224,9 +227,9 @@ graph LR
 | --- | --- | --- | --- |
 | Alder (Vilkår) | Søknadstidspunkt (Fastsettelse) | - | - |
 | Meldekortberegning (Fastsettelse) | Periode (Fastsettelse) | - | - |
-| Dagpengegrunnlag (Fastsettelse) | Dagpenger ved verneplikt (Fastsettelse), Opptjeningsperiode (Fastsettelse), Rettighetstype (Fastsettelse), Søknadstidspunkt (Fastsettelse) | kravPåDagpenger | Alder (Vilkår) |
+| Dagpengegrunnlag (Fastsettelse) | Dagpenger ved verneplikt (Fastsettelse), Opptjeningsperiode (Fastsettelse), Rettighetstype (Fastsettelse), Søknadstidspunkt (Fastsettelse), Verneplikt (Vilkår) | kravPåDagpenger | Alder (Vilkår), Verneplikt (Vilkår) |
 | Sats og barnetillegg (Fastsettelse) | Dagpengegrunnlag (Fastsettelse), Samordning utenfor folketrygden (Fastsettelse), Søknadstidspunkt (Fastsettelse) | kravPåDagpenger | kravPåDagpenger |
-| Periode (Fastsettelse) | Dagpengegrunnlag (Fastsettelse), Minsteinntekt (Vilkår), Søknadstidspunkt (Fastsettelse) | kravPåDagpenger | Minsteinntekt (Vilkår), Verneplikt (Vilkår) |
+| Periode (Fastsettelse) | Dagpengegrunnlag (Fastsettelse), Dagpenger ved verneplikt (Fastsettelse), Minsteinntekt (Vilkår), Søknadstidspunkt (Fastsettelse), Verneplikt (Vilkår) | kravPåDagpenger | Minsteinntekt (Vilkår), Verneplikt (Vilkår) |
 | Egenandel (Fastsettelse) | Rettighetstype (Fastsettelse), Sats og barnetillegg (Fastsettelse), Søknadstidspunkt (Fastsettelse) | kravPåDagpenger | kravPåDagpenger |
 | Eksport til EØS-land (Vilkår) | Rettighetstype (Fastsettelse) | Rettighetstype (Fastsettelse) | Rettighetstype (Fastsettelse) |
 | Etablering (Vilkår) | Rettighetstype (Fastsettelse) | Rettighetstype (Fastsettelse) | Rettighetstype (Fastsettelse) |
@@ -236,7 +239,7 @@ graph LR
 | Krav på dagpenger (Vilkår) | - | - | - |
 | Medlemmets opplysningsplikt (Vilkår) | - | - | - |
 | Meldeplikt (Vilkår) | Søknadstidspunkt (Fastsettelse) | Krav på dagpenger (Vilkår) | - |
-| Minsteinntekt (Vilkår) | Opptjeningsperiode (Fastsettelse), Søknadstidspunkt (Fastsettelse) | Alder (Vilkår) | Alder (Vilkår), Dagpengegrunnlag (Fastsettelse) |
+| Minsteinntekt (Vilkår) | Opptjeningsperiode (Fastsettelse), Søknadstidspunkt (Fastsettelse) | Alder (Vilkår) | Alder (Vilkår), Verneplikt (Vilkår) |
 | Omgjøring uten klage (Prosess) | - | Skal omgjøring uten klage vurderes? (Prosess) | - |
 | Skal omgjøring uten klage vurderes? (Prosess) | - | - | - |
 | Opphold (Vilkår) | Søknadstidspunkt (Fastsettelse) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) |
@@ -254,12 +257,12 @@ graph LR
 | Streik og lock-out (Vilkår) | - | Minsteinntekt (Vilkår), Verneplikt (Vilkår) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) |
 | Søknad (Vilkår) | Søknadstidspunkt (Fastsettelse) | - | - |
 | Søknadstidspunkt (Fastsettelse) | - | - | - |
-| Tap av arbeidsinntekt og arbeidstid (Vilkår) | Dagpengegrunnlag (Fastsettelse), Dagpenger ved verneplikt (Fastsettelse), Fastsettelse av arbeidstid (Fastsettelse), Permittering (fastsettelse) (Fastsettelse), Permittering fiskeindustri (Vilkår), Rettighetstype (Fastsettelse), Søknadstidspunkt (Fastsettelse) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) | - |
+| Tap av arbeidsinntekt og arbeidstid (Vilkår) | Dagpenger ved verneplikt (Fastsettelse), Fastsettelse av arbeidstid (Fastsettelse), Permittering (fastsettelse) (Fastsettelse), Permittering fiskeindustri (Vilkår), Rettighetstype (Fastsettelse), Søknadstidspunkt (Fastsettelse), Verneplikt (Vilkår) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) | - |
 | Tidsbegrenset bortfall (Vilkår) | Periode (Fastsettelse) | kravPåDagpenger | - |
 | Tre meldeperioder uten tilstrekkelig tap (Vilkår) | Søknadstidspunkt (Fastsettelse) | Gjenopptak (Vilkår), Meldekortberegning (Fastsettelse) | - |
 | Uriktige opplysninger og tilbakeholdelse (Vilkår) | - | - | - |
 | Utdanning (Vilkår) | Søknadstidspunkt (Fastsettelse) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) |
 | Utestengning (Vilkår) | Søknadstidspunkt (Fastsettelse) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) |
 | Fastsettelse av arbeidstid (Fastsettelse) | Reell arbeidssøker (Vilkår), Samordning reduserte ytelser (Vilkår), Tap av arbeidsinntekt og arbeidstid (Vilkår) | kravPåDagpenger | Minsteinntekt (Vilkår), Verneplikt (Vilkår) |
-| Verneplikt (Vilkår) | Søknadstidspunkt (Fastsettelse) | Alder (Vilkår) | Dagpengegrunnlag (Fastsettelse), Minsteinntekt (Vilkår), Rettighetstype (Fastsettelse) |
-| Dagpenger ved verneplikt (Fastsettelse) | Dagpengegrunnlag (Fastsettelse), Søknadstidspunkt (Fastsettelse) | Rettighetstype (Fastsettelse) | Dagpengegrunnlag (Fastsettelse), Verneplikt (Vilkår) |
+| Verneplikt (Vilkår) | Dagpengegrunnlag (Fastsettelse), Søknadstidspunkt (Fastsettelse) | Alder (Vilkår) | Minsteinntekt (Vilkår), Rettighetstype (Fastsettelse) |
+| Dagpenger ved verneplikt (Fastsettelse) | Dagpengegrunnlag (Fastsettelse), Søknadstidspunkt (Fastsettelse) | Rettighetstype (Fastsettelse) | Verneplikt (Vilkår) |

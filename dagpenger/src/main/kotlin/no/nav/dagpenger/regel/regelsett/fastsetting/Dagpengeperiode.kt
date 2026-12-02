@@ -6,6 +6,7 @@ import no.nav.dagpenger.opplysning.Opplysningstype.Companion.beløp
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.boolsk
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.desimaltall
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.heltall
+import no.nav.dagpenger.opplysning.Saksbehandlerkilde
 import no.nav.dagpenger.opplysning.Tildelingsgrunnlag
 import no.nav.dagpenger.opplysning.dsl.fastsettelse
 import no.nav.dagpenger.opplysning.folketrygden
@@ -27,6 +28,7 @@ import no.nav.dagpenger.regel.OpplysningsTyper.LangPeriodeId
 import no.nav.dagpenger.regel.OpplysningsTyper.OrdinærPeriodeId
 import no.nav.dagpenger.regel.OpplysningsTyper.Overterskel12Id
 import no.nav.dagpenger.regel.OpplysningsTyper.Overterskel36Id
+import no.nav.dagpenger.regel.OpplysningsTyper.PeriodeFraMinsteinntektId
 import no.nav.dagpenger.regel.OpplysningsTyper.Stønadsuker12Id
 import no.nav.dagpenger.regel.OpplysningsTyper.Stønadsuker36Id
 import no.nav.dagpenger.regel.OpplysningsTyper.Terskel12Id
@@ -38,9 +40,11 @@ import no.nav.dagpenger.regel.kravPåDagpenger
 import no.nav.dagpenger.regel.oppfyllerKravetTilMinsteinntektEllerVerneplikt
 import no.nav.dagpenger.regel.regelsett.beregning.Beregning
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag.antallÅrI36Måneder
+import no.nav.dagpenger.regel.regelsett.fastsetting.VernepliktFastsetting.vernepliktPeriode
 import no.nav.dagpenger.regel.regelsett.vilkår.HarDagpengeperiode.harDagpengerIgjen
 import no.nav.dagpenger.regel.regelsett.vilkår.Minsteinntekt
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.prøvingsdato
+import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.skalBrukeVerneplikt
 
 object Dagpengeperiode {
     val dagerIUka = heltall(DagerIUkaId, "Antall dager som skal regnes med i hver uke", synlig = aldriSynlig, enhet = Enhet.Dager)
@@ -77,6 +81,14 @@ object Dagpengeperiode {
             enhet = Enhet.Uker,
         )
 
+    private val periodeFraMinsteinntekt =
+        heltall(
+            PeriodeFraMinsteinntektId,
+            "Stønadsuker basert på minsteinntekt",
+            synlig = aldriSynlig,
+            enhet = Enhet.Uker,
+        )
+
     val ordinærPeriode = heltall(OrdinærPeriodeId, "Antall stønadsuker (stønadsperiode)", enhet = Enhet.Uker)
 
     val regelsett =
@@ -84,7 +96,10 @@ object Dagpengeperiode {
             folketrygden.hjemmel(4, 15, "Antall stønadsuker (stønadsperiode)", "Periode"),
         ) {
             forutsetter(Porter.kravPåDagpenger)
-            skalRevurderes { it.mangler(ordinærPeriode) || it.mangler(antallStønadsdager) }
+            skalRevurderes {
+                val valgtAvSaksbehandler = it.kunEgne.finnNullableOpplysning(skalBrukeVerneplikt)?.kilde is Saksbehandlerkilde
+                it.mangler(ordinærPeriode) || it.mangler(antallStønadsdager) || valgtAvSaksbehandler
+            }
 
             regel(kortPeriode) { oppslag(prøvingsdato) { 52 } }
             regel(langPeriode) { oppslag(prøvingsdato) { 104 } }
@@ -104,7 +119,8 @@ object Dagpengeperiode {
 
             regel(ingenOrdinærPeriode) { oppslag(prøvingsdato) { 0 } }
 
-            regel(ordinærPeriode) { hvisSannMedResultat(Minsteinntekt.minsteinntekt, antallStønadsuker, ingenOrdinærPeriode) }
+            regel(periodeFraMinsteinntekt) { hvisSannMedResultat(Minsteinntekt.minsteinntekt, antallStønadsuker, ingenOrdinærPeriode) }
+            regel(ordinærPeriode) { hvisSannMedResultat(skalBrukeVerneplikt, vernepliktPeriode, periodeFraMinsteinntekt) }
 
             regel(dagerIUka) { oppslag(prøvingsdato) { 5 } }
             regel(antallStønadsdager) { multiplikasjon(ordinærPeriode, dagerIUka) }

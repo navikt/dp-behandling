@@ -36,12 +36,12 @@ import no.nav.dagpenger.regel.OpplysningsTyper.Over12mndTerskelId
 import no.nav.dagpenger.regel.OpplysningsTyper.Over36mndTerskelId
 import no.nav.dagpenger.regel.OpplysningsTyper.TerskelFaktor12MndId
 import no.nav.dagpenger.regel.OpplysningsTyper.TerskelFaktor36MndId
-import no.nav.dagpenger.regel.regelsett.fastsetting.VernepliktFastsetting.grunnlagForVernepliktErGunstigst
 import no.nav.dagpenger.regel.regelsett.vilkår.Alderskrav.kravTilAlder
 import no.nav.dagpenger.regel.regelsett.vilkår.Opptjeningstid.justertRapporteringsfrist
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.prøvingsdato
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.søknadsdato
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.søknadstidspunkt
+import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.skalBrukeVerneplikt
 import java.time.LocalDate
 
 object Minsteinntekt {
@@ -102,7 +102,7 @@ object Minsteinntekt {
                 // - Inntekt er oppfylt, eller
                 // - Verneplikt er oppfylt samtidig som inntekt ikke er nødvendig
                 if (it.erSann(minsteinntekt)) return@påvirkerResultat true
-                if (it.erSann(grunnlagForVernepliktErGunstigst)) return@påvirkerResultat false
+                if (it.erSann(skalBrukeVerneplikt)) return@påvirkerResultat false
 
                 true
             }
