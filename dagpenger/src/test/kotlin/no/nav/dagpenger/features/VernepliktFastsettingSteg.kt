@@ -14,8 +14,8 @@ import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag.grunnlag
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag.grunnlag12mnd
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag.grunnlag36mnd
+import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag.grunnlagForVernepliktErGunstigst
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengeperiode.ordinærPeriode
-import no.nav.dagpenger.regel.regelsett.fastsetting.VernepliktFastsetting.grunnlagForVernepliktErGunstigst
 import no.nav.dagpenger.regel.regelsett.fastsetting.VernepliktFastsetting.vernepliktPeriode
 import no.nav.dagpenger.regel.regelsett.vilkår.Minsteinntekt.inntekt12
 import no.nav.dagpenger.regel.regelsett.vilkår.Minsteinntekt.inntekt36

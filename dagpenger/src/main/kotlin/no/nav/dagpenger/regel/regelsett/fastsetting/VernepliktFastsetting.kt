@@ -1,8 +1,8 @@
 package no.nav.dagpenger.regel.regelsett.fastsetting
+
 import no.nav.dagpenger.opplysning.Opplysningssjekk
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.aldriSynlig
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.beløp
-import no.nav.dagpenger.opplysning.Opplysningstype.Companion.boolsk
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.desimaltall
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.heltall
 import no.nav.dagpenger.opplysning.dsl.fastsettelse
@@ -11,19 +11,18 @@ import no.nav.dagpenger.opplysning.regel.multiplikasjon
 import no.nav.dagpenger.opplysning.regel.oppslag
 import no.nav.dagpenger.opplysning.verdier.enhet.Enhet
 import no.nav.dagpenger.regel.OpplysningsTyper.AntallGVernepliktId
-import no.nav.dagpenger.regel.OpplysningsTyper.GrunnlagForVernepliktErGunstigstId
 import no.nav.dagpenger.regel.OpplysningsTyper.GrunnlagHvisVernepliktId
 import no.nav.dagpenger.regel.OpplysningsTyper.VernepliktFastsattVanligArbeidstidId
 import no.nav.dagpenger.regel.OpplysningsTyper.VernepliktGrunnlagId
 import no.nav.dagpenger.regel.OpplysningsTyper.VernepliktPeriodeId
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag.grunnbeløpForDagpengeGrunnlag
-import no.nav.dagpenger.regel.regelsett.fastsetting.VernepliktFastsetting.grunnlagForVernepliktErGunstigst
 import no.nav.dagpenger.regel.regelsett.vilkår.Rettighetstype.skalVernepliktVurderes
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.prøvingsdato
 import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.oppfyllerKravetTilVerneplikt
+import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.skalBrukeVerneplikt
 
 internal val synligOmVerneplikt: Opplysningssjekk = {
-    it.erSann(oppfyllerKravetTilVerneplikt) && it.erSann(grunnlagForVernepliktErGunstigst)
+    it.erSann(oppfyllerKravetTilVerneplikt) && it.erSann(skalBrukeVerneplikt)
 }
 
 object VernepliktFastsetting {
@@ -40,13 +39,6 @@ object VernepliktFastsetting {
         )
     internal val grunnlagHvisVerneplikt =
         beløp(GrunnlagHvisVernepliktId, "Grunnlag for verneplikt hvis kravet er oppfylt", synlig = aldriSynlig)
-
-    val grunnlagForVernepliktErGunstigst =
-        boolsk(
-            GrunnlagForVernepliktErGunstigstId,
-            "Grunnlaget for verneplikt er høyere enn dagpengegrunnlaget",
-            synlig = synligOmVerneplikt,
-        )
 
     val regelsett =
         fastsettelse(
@@ -66,7 +58,7 @@ object VernepliktFastsetting {
             )
 
             påvirkerResultat {
-                it.erSann(oppfyllerKravetTilVerneplikt) && it.erSann(grunnlagForVernepliktErGunstigst)
+                it.erSann(oppfyllerKravetTilVerneplikt) && it.erSann(skalBrukeVerneplikt)
             }
         }
 }

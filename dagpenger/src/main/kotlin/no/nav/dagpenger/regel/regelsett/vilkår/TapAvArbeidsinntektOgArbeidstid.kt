@@ -42,13 +42,13 @@ import no.nav.dagpenger.regel.OpplysningsTyper.tapAvArbeidstidErMinstTerskelId
 import no.nav.dagpenger.regel.Porter
 import no.nav.dagpenger.regel.regelsett.fastsetting.PermitteringFastsetting.innenforFritaksperioden
 import no.nav.dagpenger.regel.regelsett.fastsetting.Vanligarbeidstid.fastsattVanligArbeidstid
-import no.nav.dagpenger.regel.regelsett.fastsetting.VernepliktFastsetting.grunnlagForVernepliktErGunstigst
 import no.nav.dagpenger.regel.regelsett.fastsetting.VernepliktFastsetting.vernepliktFastsattVanligArbeidstid
 import no.nav.dagpenger.regel.regelsett.vilkår.PermitteringFraFiskeindustrien.kravTilArbeidstidsreduksjonVedFiskepermittering
 import no.nav.dagpenger.regel.regelsett.vilkår.Rettighetstype.skalPermitteringFiskeforedlingVurderes
 import no.nav.dagpenger.regel.regelsett.vilkår.Rettighetstype.skalPermitteringVurderes
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.prøvingsdato
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.søknadIdOpplysningstype
+import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.skalBrukeVerneplikt
 
 object TapAvArbeidsinntektOgArbeidstid {
     // Ligger igjen så opplysningen ikke er synlig for gamle behandlinger
@@ -173,9 +173,9 @@ object TapAvArbeidsinntektOgArbeidstid {
             regel(beregnetArbeidstid, gjelderFraOgMed = 1.november(2026)) { somUtgangspunkt(37.5, søknadIdOpplysningstype) }
             regel(arbeidstidsreduksjonIkkeBruktTidligere) { somUtgangspunkt(true) }
 
-            // FVA fra verneplikt overstyrer ordinær FVA om verneplikt er gunstigst
+            // FVA fra verneplikt overstyrer ordinær FVA om verneplikt skal brukes
             regel(ordinærEllerVernepliktArbeidstid) {
-                hvisSannMedResultat(grunnlagForVernepliktErGunstigst, vernepliktFastsattVanligArbeidstid, beregnetArbeidstid)
+                hvisSannMedResultat(skalBrukeVerneplikt, vernepliktFastsattVanligArbeidstid, beregnetArbeidstid)
             }
 
             regel(nyArbeidstid) { somUtgangspunkt(0.0) }

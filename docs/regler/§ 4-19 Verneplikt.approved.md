@@ -5,7 +5,8 @@
 ```mermaid
 graph RL
   A["Avtjent verneplikt"] -->|"Ekstern"| B["søknadId"]
-  C["Oppfyller kravet til verneplikt"] -->|"ErSann"| A["Avtjent verneplikt"]
+  C["Skal verneplikt brukes til å fastsette grunnlag, periode og vanlig arbeidstid"] -->|"EnAv"| D["Grunnlaget for verneplikt er høyere enn dagpengegrunnlaget"]
+  E["Oppfyller kravet til verneplikt"] -->|"ErSann"| A["Avtjent verneplikt"]
 ```
 
 ## Akseptansetester

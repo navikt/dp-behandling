@@ -47,6 +47,7 @@ class DagpengeperiodeSteg : No {
         Gitt("at søker har har rett til dagpenger fra {string}") { dato: String ->
             val dato = LocalDate.parse(dato, DateTimeFormatter.ofPattern("dd.MM.yyyy"))
             opplysninger.leggTil(Faktum(prøvingsdato, fraDato)).also { regelkjøring.evaluer() }
+            opplysninger.leggTil(Faktum(Verneplikt.skalBrukeVerneplikt, false))
             opplysninger
                 .leggTil(
                     Faktum<LocalDate>(

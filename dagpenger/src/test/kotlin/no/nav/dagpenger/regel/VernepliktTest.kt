@@ -2,11 +2,11 @@ package no.nav.dagpenger.regel
 import io.kotest.matchers.shouldBe
 import no.nav.dagpenger.opplysning.Faktum
 import no.nav.dagpenger.opplysning.Opplysninger
-import no.nav.dagpenger.regel.regelsett.fastsetting.VernepliktFastsetting.grunnlagForVernepliktErGunstigst
 import no.nav.dagpenger.regel.regelsett.vilkår.Minsteinntekt
 import no.nav.dagpenger.regel.regelsett.vilkår.Rettighetstype
 import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt
 import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.regelsett
+import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.skalBrukeVerneplikt
 import org.junit.jupiter.api.Test
 
 class VernepliktTest {
@@ -48,7 +48,7 @@ class VernepliktTest {
             Faktum(Rettighetstype.skalVernepliktVurderes, skalVernepliktVurderes),
             Faktum(Verneplikt.avtjentVerneplikt, søktOmVerneplikt),
             Faktum(Verneplikt.oppfyllerKravetTilVerneplikt, oppfyllerKravetTilVerneplikt),
-            Faktum(grunnlagForVernepliktErGunstigst, vernepliktErBest),
+            Faktum(skalBrukeVerneplikt, vernepliktErBest),
             Faktum(Minsteinntekt.minsteinntekt, minsteinntekt),
         )
 }

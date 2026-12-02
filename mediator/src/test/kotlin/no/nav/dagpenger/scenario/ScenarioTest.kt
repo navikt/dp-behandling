@@ -311,10 +311,10 @@ class ScenarioTest {
                     fra(21.juni(2021)) verdi Beløp(766)
                 }
                 opplysning(ordinærPeriode) {
-                    fra(21.juni(2021)) verdi 0
+                    fra(21.juni(2021)) verdi 26
                 }
                 opplysning(antallStønadsdager) {
-                    fra(21.juni(2021)) verdi 0
+                    fra(21.juni(2021)) verdi 130
                 }
                 opplysning(vernepliktPeriode) {
                     fra(21.juni(2021)) verdi 26
@@ -387,7 +387,7 @@ class ScenarioTest {
                     fra(21.juni(2018)) verdi true
                 }
                 opplysning(ordinærPeriode) {
-                    fra(22.juni(2018)) verdi 0
+                    fra(22.juni(2018)) verdi 26
                 }
                 opplysning(vernepliktPeriode) {
                     fra(22.juni(2018)) verdi 26

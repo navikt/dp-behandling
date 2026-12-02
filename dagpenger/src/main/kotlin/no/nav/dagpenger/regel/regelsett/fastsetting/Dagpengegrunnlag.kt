@@ -36,6 +36,7 @@ import no.nav.dagpenger.regel.OpplysningsTyper.BruktBeregningsregelId
 import no.nav.dagpenger.regel.OpplysningsTyper.FaktorForMaksimaltMuligGrunnlagId
 import no.nav.dagpenger.regel.OpplysningsTyper.GjennomsnittligArbeidsinntektSiste36MånederId
 import no.nav.dagpenger.regel.OpplysningsTyper.GrunnbeløpForGrunnlagId
+import no.nav.dagpenger.regel.OpplysningsTyper.GrunnlagForVernepliktErGunstigstId
 import no.nav.dagpenger.regel.OpplysningsTyper.GrunnlagId
 import no.nav.dagpenger.regel.OpplysningsTyper.GrunnlagSiste12MndId
 import no.nav.dagpenger.regel.OpplysningsTyper.GrunnlagVedOrdinæreDagpengerId
@@ -56,6 +57,7 @@ import no.nav.dagpenger.regel.OpplysningsTyper.UavrundetGrunnlagId
 import no.nav.dagpenger.regel.OpplysningsTyper.UtbetaltArbeidsinntektPeriode1Id
 import no.nav.dagpenger.regel.OpplysningsTyper.UtbetaltArbeidsinntektPeriode2Id
 import no.nav.dagpenger.regel.OpplysningsTyper.UtbetaltArbeidsinntektPeriode3Id
+import no.nav.dagpenger.regel.OpplysningsTyper.ValgtGrunnlagId
 import no.nav.dagpenger.regel.Porter
 import no.nav.dagpenger.regel.kravPåDagpenger
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag.grunnbeløpForDagpengeGrunnlag
@@ -64,6 +66,8 @@ import no.nav.dagpenger.regel.regelsett.vilkår.Alderskrav.kravTilAlder
 import no.nav.dagpenger.regel.regelsett.vilkår.Minsteinntekt.inntektFraSkatt
 import no.nav.dagpenger.regel.regelsett.vilkår.Rettighetstype.skalVernepliktVurderes
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.prøvingsdato
+import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.oppfyllerKravetTilVerneplikt
+import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.skalBrukeVerneplikt
 import java.time.LocalDate
 import java.time.Month
 
@@ -125,11 +129,18 @@ object Dagpengegrunnlag {
     val uavrundetGrunnlag = Opplysningstype.beløp(UavrundetGrunnlagId, "Uavrundet grunnlag", synlig = aldriSynlig)
     val dagpengegrunnlag = Opplysningstype.beløp(GrunnlagVedOrdinæreDagpengerId, "Grunnlag ved ordinære dagpenger")
     val grunnlag = Opplysningstype.beløp(GrunnlagId, "Dagpengegrunnlag")
+    private val valgtGrunnlag = Opplysningstype.beløp(ValgtGrunnlagId, "Grunnlag fra valgt kilde", synlig = aldriSynlig)
     val uavkortet12mnd = Opplysningstype.beløp(UavkortetGrunnlagSiste12MndId, "Uavkortet grunnlag siste 12 mnd", Legacy, aldriSynlig)
     val uavkortet36mnd = Opplysningstype.beløp(UavkortetGrunnlagSiste36MndId, "Uavkortet grunnlag siste 36 mnd", Legacy, aldriSynlig)
 
     internal val grunnlagHvisVerneplikt get() = VernepliktFastsetting.grunnlagHvisVerneplikt
-    val grunnlagForVernepliktErGunstigst get() = VernepliktFastsetting.grunnlagForVernepliktErGunstigst
+
+    val grunnlagForVernepliktErGunstigst =
+        Opplysningstype.boolsk(
+            GrunnlagForVernepliktErGunstigstId,
+            "Grunnlaget for verneplikt er høyere enn dagpengegrunnlaget",
+            synlig = { it.erSann(oppfyllerKravetTilVerneplikt) },
+        )
 
     val regelsett =
         fastsettelse(
@@ -203,8 +214,9 @@ object Dagpengegrunnlag {
             regel(grunnlagHvisVerneplikt) { hvisSannMedResultat(skalVernepliktVurderes, vernepliktGrunnlag, dagpengegrunnlag) }
             regel(grunnlagForVernepliktErGunstigst) { størreEnn(grunnlagHvisVerneplikt, dagpengegrunnlag) }
 
-            // Velg høyeste grunnlag av ordinært grunnlag og verneplikt
-            regel(grunnlag) { høyesteAvHvisHøyere(dagpengegrunnlag, grunnlagHvisVerneplikt) }
+            // Velg grunnlag fra verneplikt eller ordinært grunnlag. Verneplikt velges som standard når den er gunstigst
+            regel(valgtGrunnlag) { hvisSannMedResultat(skalBrukeVerneplikt, grunnlagHvisVerneplikt, dagpengegrunnlag) }
+            regel(grunnlag) { høyesteAvHvisHøyere(valgtGrunnlag) }
 
             // Fastsett om grunnlaget er avkortet
             regel(harAvkortetPeriode1) { størreEnn(inntektperiode1, maksgrenseForGrunnlag) }
@@ -213,7 +225,7 @@ object Dagpengegrunnlag {
             regel(harAvkortet) { enAv(harAvkortetPeriode1, harAvkortetPeriode2, harAvkortetPeriode3) }
 
             påvirkerResultat {
-                if (it.erSann(grunnlagForVernepliktErGunstigst)) return@påvirkerResultat false
+                if (it.erSann(skalBrukeVerneplikt)) return@påvirkerResultat false
                 it.erSann(kravTilAlder)
             }
 

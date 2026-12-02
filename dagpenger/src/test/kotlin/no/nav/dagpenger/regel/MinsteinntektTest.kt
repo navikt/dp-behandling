@@ -3,10 +3,10 @@ package no.nav.dagpenger.regel
 import io.kotest.matchers.shouldBe
 import no.nav.dagpenger.opplysning.Faktum
 import no.nav.dagpenger.opplysning.Opplysninger
-import no.nav.dagpenger.regel.regelsett.fastsetting.VernepliktFastsetting.grunnlagForVernepliktErGunstigst
 import no.nav.dagpenger.regel.regelsett.vilkår.Alderskrav.kravTilAlder
 import no.nav.dagpenger.regel.regelsett.vilkår.Minsteinntekt.minsteinntekt
 import no.nav.dagpenger.regel.regelsett.vilkår.Minsteinntekt.regelsett
+import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.skalBrukeVerneplikt
 import org.junit.jupiter.api.Test
 
 class MinsteinntektTest {
@@ -36,6 +36,6 @@ class MinsteinntektTest {
         Opplysninger.med(
             Faktum(kravTilAlder, alder),
             Faktum(minsteinntekt, inntekt),
-            Faktum(grunnlagForVernepliktErGunstigst, verneplikt),
+            Faktum(skalBrukeVerneplikt, verneplikt),
         )
 }

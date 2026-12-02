@@ -19,6 +19,7 @@ class PermitteringFiskeindustrienFastsettingSteg : No {
     private val fraDato = 23.mai(2024)
     private val regelsett =
         listOf(
+            vernepliktErIkkeGunstigstStub,
             Rettighetstype.regelsett,
             PermitteringFraFiskeindustrien.regelsett,
             PermitteringFraFiskeindustrienFastsetting.regelsett,
