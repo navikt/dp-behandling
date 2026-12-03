@@ -16,14 +16,20 @@ graph RL
 @dokumentasjon @regel-verneplikt
 Egenskap: § 4-19 Verneplikt
 
-  Scenariomal: Søker oppfyller kravet til verneplikt
+  Scenariomal: Søker oppfyller kravet til verneplikt når hen har oppgitt verneplikt i søknaden
     Gitt at søker har "<søkt>" om dagpenger under verneplikt
-    Og saksbehandler vurderer at søker har "<oppfylt>" kravet til verneplikt
     Så skal søker få "<utfall>" av verneplikt
   Eksempler:
-    | søkt | oppfylt | utfall |
-    | Ja   | Ja      | Ja     |
-    | Ja   | Nei     | Nei    |
-    | Nei  | Ja      | Ja     |
-    | Nei  | Nei     | Nei    |
+    | søkt | utfall |
+    | Ja   | Ja     |
+    | Nei  | Nei    |
+
+  Scenariomal: Søker velger vernepliktsregler når grunnlaget for verneplikt er gunstigst
+    Gitt at søker har "Ja" om dagpenger under verneplikt
+    Og at grunnlaget for verneplikt er "<gunstigst>" sammenlignet med dagpengegrunnlaget
+    Så skal søker ha valgt vernepliktsregler "<valgt>"
+  Eksempler:
+    | gunstigst | valgt |
+    | Ja        | Ja    |
+    | Nei       | Nei   |
 ``` 
