@@ -154,6 +154,7 @@ class MigreringJsonFlytTest {
                   {"uuid": "0194881f-9433-70e9-a85b-c246150c45d3", "verdi": false},
                   {"uuid": "0194881f-9435-72a8-b1ce-9575cbc2a75e", "verdi": false},
                   {"uuid": "0194881f-9435-72a8-b1ce-9575cbc2a75f", "verdi": 37.5},
+                  {"uuid": "0194881f-9435-72a8-b1ce-9575cbc2a767", "verdi": 37.5},
                   {"uuid": "0194881f-9441-7d1b-a06a-6727543a141e", "verdi": true},
                   {"uuid": "0194881f-9442-707b-a6ee-e96c06877bd9", "verdi": true},
                   {"uuid": "0194881f-9442-707b-a6ee-e96c06877bdc", "verdi": true},

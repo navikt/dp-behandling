@@ -114,6 +114,7 @@ class Migreringsprosess(
                 Opphold.bostedsland,
                 TapAvArbeidsinntektOgArbeidstid.kravPåLønn,
                 ReellArbeidssøker.ønsketArbeidstid,
+                TapAvArbeidsinntektOgArbeidstid.beregnetArbeidstid,
                 ReellArbeidssøker.kanJobbeDeltid,
                 ReellArbeidssøker.kanJobbeHvorSomHelst,
                 ReellArbeidssøker.erArbeidsfør,

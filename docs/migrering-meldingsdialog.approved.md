@@ -10,10 +10,10 @@ Opplysningstype-UUID-er, faktaverdier og gyldighetsdatoer er beholdt.
 | 2 | Avsender → mottak | `migrering_startet` | 4 totalt (nye: 4) |
 | 2 | Mottak → avsender | `migrering_manglende_opplysninger` | 10 mangler |
 | 3 | Avsender → mottak | `migrering_startet` | 14 totalt (nye: 10) |
-| 3 | Mottak → avsender | `migrering_manglende_opplysninger` | 16 mangler |
-| 4 | Avsender → mottak | `migrering_startet` | 30 totalt (nye: 16) |
+| 3 | Mottak → avsender | `migrering_manglende_opplysninger` | 17 mangler |
+| 4 | Avsender → mottak | `migrering_startet` | 31 totalt (nye: 17) |
 | 4 | Mottak → avsender | `migrering_manglende_opplysninger` | 2 mangler |
-| 5 | Avsender → mottak | `migrering_startet` | 32 totalt (nye: 2) |
+| 5 | Avsender → mottak | `migrering_startet` | 33 totalt (nye: 2) |
 
 ## Runde 1
 
@@ -456,6 +456,7 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
 | 0194881f-9433-70e9-a85b-c246150c45d3 | Svangerskapspenger etter lovens kapittel 14 |
 | 0194881f-9435-72a8-b1ce-9575cbc2a75e | Har krav på lønn fra arbeidsgiver |
 | 0194881f-9435-72a8-b1ce-9575cbc2a75f | Ønsket arbeidstid |
+| 0194881f-9435-72a8-b1ce-9575cbc2a767 | Beregnet vanlig arbeidstid per uke før tap |
 | 0194881f-9441-7d1b-a06a-6727543a141e | Kan jobbe heltid og deltid |
 | 0194881f-9442-707b-a6ee-e96c06877bd9 | Kan jobbe i hele Norge |
 | 0194881f-9442-707b-a6ee-e96c06877bdc | Kan ta alle typer arbeid |
@@ -675,6 +676,9 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "uuid" : "0194881f-9435-72a8-b1ce-9575cbc2a75f",
     "navn" : "Ønsket arbeidstid"
   }, {
+    "uuid" : "0194881f-9435-72a8-b1ce-9575cbc2a767",
+    "navn" : "Beregnet vanlig arbeidstid per uke før tap"
+  }, {
     "uuid" : "0194881f-9441-7d1b-a06a-6727543a141e",
     "navn" : "Kan jobbe heltid og deltid"
   }, {
@@ -723,6 +727,7 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
 | 0194881f-9433-70e9-a85b-c246150c45d3 | Svangerskapspenger etter lovens kapittel 14 | false | 2026-01-05 | Ingen sluttdato |
 | 0194881f-9435-72a8-b1ce-9575cbc2a75e | Har krav på lønn fra arbeidsgiver | false | 2026-01-05 | Ingen sluttdato |
 | 0194881f-9435-72a8-b1ce-9575cbc2a75f | Ønsket arbeidstid | 37.5 | 2026-01-05 | Ingen sluttdato |
+| 0194881f-9435-72a8-b1ce-9575cbc2a767 | Beregnet vanlig arbeidstid per uke før tap | 37.5 | 2026-01-05 | Ingen sluttdato |
 | 0194881f-9441-7d1b-a06a-6727543a141e | Kan jobbe heltid og deltid | true | 2026-01-05 | Ingen sluttdato |
 | 0194881f-9442-707b-a6ee-e96c06877bd9 | Kan jobbe i hele Norge | true | 2026-01-05 | Ingen sluttdato |
 | 0194881f-9442-707b-a6ee-e96c06877bdc | Kan ta alle typer arbeid | true | 2026-01-05 | Ingen sluttdato |
@@ -946,6 +951,11 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
   }, {
     "uuid" : "0194881f-9435-72a8-b1ce-9575cbc2a75f",
     "navn" : "Ønsket arbeidstid",
+    "verdi" : 37.5,
+    "gyldigFraOgMed" : "2026-01-05"
+  }, {
+    "uuid" : "0194881f-9435-72a8-b1ce-9575cbc2a767",
+    "navn" : "Beregnet vanlig arbeidstid per uke før tap",
     "verdi" : 37.5,
     "gyldigFraOgMed" : "2026-01-05"
   }, {
@@ -1211,6 +1221,11 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
   }, {
     "uuid" : "0194881f-9435-72a8-b1ce-9575cbc2a75f",
     "navn" : "Ønsket arbeidstid",
+    "verdi" : 37.5,
+    "gyldigFraOgMed" : "2026-01-05"
+  }, {
+    "uuid" : "0194881f-9435-72a8-b1ce-9575cbc2a767",
+    "navn" : "Beregnet vanlig arbeidstid per uke før tap",
     "verdi" : 37.5,
     "gyldigFraOgMed" : "2026-01-05"
   }, {
@@ -1502,6 +1517,11 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
   }, {
     "uuid" : "0194881f-9435-72a8-b1ce-9575cbc2a75f",
     "navn" : "Ønsket arbeidstid",
+    "verdi" : 37.5,
+    "gyldigFraOgMed" : "2026-01-05"
+  }, {
+    "uuid" : "0194881f-9435-72a8-b1ce-9575cbc2a767",
+    "navn" : "Beregnet vanlig arbeidstid per uke før tap",
     "verdi" : 37.5,
     "gyldigFraOgMed" : "2026-01-05"
   }, {
