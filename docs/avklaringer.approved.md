@@ -511,7 +511,7 @@ Søker har svart ja på avtjent verneplikt i søknaden. <br>Vurder om kravet til
 ### Tilknyttet regelsett
 - [§ 4-19. Dagpenger etter avtjent verneplikt](./opplysninger.approved.md#-4-19-dagpenger-etter-avtjent-verneplikt)
 ### Opplysninger avklaringen ser på
-- Avtjent verneplikt
+- Bruker har oppgitt verneplikt i søknaden
 
 ---
 ## Prøvingsdato ligger for langt fram i tid

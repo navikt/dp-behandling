@@ -156,7 +156,7 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
 | 0194881f-9444-7a73-a458-0af81c034d86 | Skal permittering vurderes |
 | 0194881f-9444-7a73-a458-0af81c034d87 | Forskutterte lønnsgarantimidler i form av dagpenger |
 | 0194881f-9444-7a73-a458-0af81c034d88 | Skal permittert fra fiskeindustrien vurderes |
-| 01948d3c-4bea-7802-9d18-5342a5e2be99 | Avtjent verneplikt |
+| 01948d3c-4bea-7802-9d18-5342a5e2be99 | Bruker har oppgitt verneplikt i søknaden |
 | 0194ff86-a035-7eb0-9c60-21899f7cc0c1 | Skal reell arbeidssøker vurderes |
 | 019f608d-f9c5-7ccc-a6f3-c53531d1f00c | Skal eksport vurderes |
 | 01a0c316-a2e9-7088-acb1-da5596bd0055 | Skal etablering vurderes |
@@ -225,7 +225,7 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "navn" : "Skal permittert fra fiskeindustrien vurderes"
   }, {
     "uuid" : "01948d3c-4bea-7802-9d18-5342a5e2be99",
-    "navn" : "Avtjent verneplikt"
+    "navn" : "Bruker har oppgitt verneplikt i søknaden"
   }, {
     "uuid" : "0194ff86-a035-7eb0-9c60-21899f7cc0c1",
     "navn" : "Skal reell arbeidssøker vurderes"
@@ -260,7 +260,7 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
 | 0194881f-9444-7a73-a458-0af81c034d86 | Skal permittering vurderes | false | 2026-01-05 | Ingen sluttdato |
 | 0194881f-9444-7a73-a458-0af81c034d87 | Forskutterte lønnsgarantimidler i form av dagpenger | false | 2026-01-05 | Ingen sluttdato |
 | 0194881f-9444-7a73-a458-0af81c034d88 | Skal permittert fra fiskeindustrien vurderes | false | 2026-01-05 | Ingen sluttdato |
-| 01948d3c-4bea-7802-9d18-5342a5e2be99 | Avtjent verneplikt | false | 2026-01-05 | Ingen sluttdato |
+| 01948d3c-4bea-7802-9d18-5342a5e2be99 | Bruker har oppgitt verneplikt i søknaden | false | 2026-01-05 | Ingen sluttdato |
 | 0194ff86-a035-7eb0-9c60-21899f7cc0c1 | Skal reell arbeidssøker vurderes | true | 2026-01-05 | Ingen sluttdato |
 | 019f608d-f9c5-7ccc-a6f3-c53531d1f00c | Skal eksport vurderes | false | 2026-01-05 | Ingen sluttdato |
 | 01a0c316-a2e9-7088-acb1-da5596bd0055 | Skal etablering vurderes | false | 2026-01-05 | Ingen sluttdato |
@@ -419,7 +419,7 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "gyldigFraOgMed" : "2026-01-05"
   }, {
     "uuid" : "01948d3c-4bea-7802-9d18-5342a5e2be99",
-    "navn" : "Avtjent verneplikt",
+    "navn" : "Bruker har oppgitt verneplikt i søknaden",
     "verdi" : false,
     "gyldigFraOgMed" : "2026-01-05"
   }, {
@@ -619,7 +619,7 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "gyldigFraOgMed" : "2026-01-05"
   }, {
     "uuid" : "01948d3c-4bea-7802-9d18-5342a5e2be99",
-    "navn" : "Avtjent verneplikt",
+    "navn" : "Bruker har oppgitt verneplikt i søknaden",
     "verdi" : false,
     "gyldigFraOgMed" : "2026-01-05"
   }, {
@@ -890,7 +890,7 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "gyldigFraOgMed" : "2026-01-05"
   }, {
     "uuid" : "01948d3c-4bea-7802-9d18-5342a5e2be99",
-    "navn" : "Avtjent verneplikt",
+    "navn" : "Bruker har oppgitt verneplikt i søknaden",
     "verdi" : false,
     "gyldigFraOgMed" : "2026-01-05"
   }, {
@@ -1160,7 +1160,7 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "gyldigFraOgMed" : "2026-01-05"
   }, {
     "uuid" : "01948d3c-4bea-7802-9d18-5342a5e2be99",
-    "navn" : "Avtjent verneplikt",
+    "navn" : "Bruker har oppgitt verneplikt i søknaden",
     "verdi" : false,
     "gyldigFraOgMed" : "2026-01-05"
   }, {
@@ -1456,7 +1456,7 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "gyldigFraOgMed" : "2026-01-05"
   }, {
     "uuid" : "01948d3c-4bea-7802-9d18-5342a5e2be99",
-    "navn" : "Avtjent verneplikt",
+    "navn" : "Bruker har oppgitt verneplikt i søknaden",
     "verdi" : false,
     "gyldigFraOgMed" : "2026-01-05"
   }, {

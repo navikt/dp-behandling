@@ -4,9 +4,9 @@
 
 ```mermaid
 graph RL
-  A["Avtjent verneplikt"] -->|"Ekstern"| B["søknadId"]
+  A["Bruker har oppgitt verneplikt i søknaden"] -->|"Ekstern"| B["søknadId"]
   C["Bruker har valgt vernepliktsregler fremfor ordinære dagpengeregler"] -->|"EnAv"| D["Grunnlaget for verneplikt er høyere enn dagpengegrunnlaget"]
-  E["Oppfyller kravet til verneplikt"] -->|"ErSann"| A["Avtjent verneplikt"]
+  E["Oppfyller kravet til verneplikt"] -->|"ErSann"| A["Bruker har oppgitt verneplikt i søknaden"]
 ```
 
 ## Akseptansetester

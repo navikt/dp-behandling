@@ -21,7 +21,7 @@ object Verneplikt {
     val avtjentVerneplikt =
         boolsk(
             avtjentVernepliktId,
-            "Avtjent verneplikt",
+            "Bruker har oppgitt verneplikt i søknaden",
             formål = Opplysningsformål.Bruker,
             behovId = Behov.Verneplikt,
         )

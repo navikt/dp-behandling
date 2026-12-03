@@ -28,7 +28,7 @@ Dette er opplysninger som blir innhentet som en del av dagpengebehandlingen. De 
 |Sykepenger | Sykepenger etter lovens kapittel 8 | Boolsk|boolean|
 |TarUtdanningEllerOpplæring | Brukeren er under utdanning eller opplæring | Boolsk|boolean|
 |Uføre | Uføretrygd etter lovens kapittel 12 | Boolsk|boolean|
-|Verneplikt | Avtjent verneplikt | Boolsk|boolean|
+|Verneplikt | Bruker har oppgitt verneplikt i søknaden | Boolsk|boolean|
 |VilligTilÅBytteYrke | Villig til å bytte yrke | Boolsk|boolean|
 |ØnskerDagpengerFraDato | Ønsker dagpenger fra dato | Dato|LocalDate|
 |ØnsketArbeidstid | Ønsket arbeidstid | Desimaltall|double|
