@@ -14,6 +14,7 @@ import no.nav.dagpenger.dato.februar
 import no.nav.dagpenger.dato.januar
 import no.nav.dagpenger.mediator.april
 import no.nav.dagpenger.mediator.august
+import no.nav.dagpenger.mediator.desember
 import no.nav.dagpenger.mediator.juli
 import no.nav.dagpenger.mediator.juni
 import no.nav.dagpenger.mediator.mai
@@ -27,6 +28,7 @@ import no.nav.dagpenger.regel.regelsett.fastsetting.Egenandel
 import no.nav.dagpenger.regel.regelsett.prosessvilkår.OmgjøringUtenKlage
 import no.nav.dagpenger.regel.regelsett.prosessvilkår.OmgjøringUtenKlageValg.skalOmgjøringUtenKlageVurderes
 import no.nav.dagpenger.regel.regelsett.vilkår.Gjenopptak
+import no.nav.dagpenger.regel.regelsett.vilkår.Minsteinntekt.inntektFraSkatt
 import no.nav.dagpenger.regel.regelsett.vilkår.Opphold
 import no.nav.dagpenger.regel.regelsett.vilkår.Opptjeningstid
 import no.nav.dagpenger.regel.regelsett.vilkår.RegistrertArbeidssøker
@@ -41,6 +43,50 @@ import no.nav.dagpenger.scenario.assertions.entydigVerdiPå
 import org.junit.jupiter.api.Test
 
 class OmgjøringScenarioTester {
+    @Test
+    fun `omgjøring hvor søknadId flyttes bak i tid og deretter frem igjen`() {
+        nyttScenario {
+            inntektSiste12Mnd = 5000
+        }.test {
+            person.søkDagpenger(18.november(2026), 6.desember(2026))
+            behovsløsere.løsTilForslag()
+            saksbehandler.rekjørBehandling(listOf(inntektFraSkatt))
+            behovsløsere.løsTilForslag()
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+
+            behandlingsresultat {
+                rettighetsperioder.single().harRett shouldBe false
+                rettighetsperioder.single().fraOgMed shouldBe 6.desember(2026)
+            }
+            val søknadId = person.sisteSøknadId!!
+
+            saksbehandler.omgjørBehandling(18.november(2026))
+
+            saksbehandler.endreOpplysning(
+                søknadIdOpplysningstype,
+                søknadId.toString(),
+                "Flytter bak i tid",
+                Gyldighetsperiode(6.november(2026)),
+            )
+            behovsløsere.løsTilForslag()
+            behandlingsresultatForslag(5) {
+                opplysninger(søknadIdOpplysningstype).last().gyldigFraOgMed shouldBe 6.november(2026)
+            }
+
+            saksbehandler.endreOpplysning(
+                søknadIdOpplysningstype,
+                søknadId.toString(),
+                "Flytter frem igjen",
+                Gyldighetsperiode(6.desember(2026)),
+            )
+            behovsløsere.løsTilForslag()
+            behandlingsresultatForslag(6) {
+                opplysninger(søknadIdOpplysningstype).last().gyldigFraOgMed shouldBe 6.desember(2026)
+            }
+        }
+    }
+
     @Test
     fun `omgjøring av førstegangs innvilgelse tilbake i tid`() {
         nyttScenario {

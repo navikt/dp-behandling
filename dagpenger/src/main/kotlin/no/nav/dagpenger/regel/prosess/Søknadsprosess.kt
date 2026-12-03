@@ -55,7 +55,6 @@ class Søknadsprosess : Forretningsprosess(RegelverkDagpenger) {
         val regelkjøringsdato =
             if (ubehandlede.isNotEmpty()) {
                 maxOf(prøvingsdato, ubehandlede.first())
-                // maxOf(prøvingsdato, *ubehandlede.toTypedArray())
             } else {
                 prøvingsdato
             }
@@ -73,7 +72,6 @@ class Søknadsprosess : Forretningsprosess(RegelverkDagpenger) {
         return Regelkjøring(
             regelverksdato = virkningsdato(opplysninger),
             prøvingsperiode = Regelkjøring.Enkeltdager(regelkjøringsdato),
-            // prøvingsperiode = Regelkjøring.Periode(alledatoer.min(), alledatoer.max()),
             opplysninger = opplysninger,
             forretningsprosess = this,
         )

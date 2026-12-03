@@ -32,8 +32,10 @@ class Prøvingsdato internal constructor(
     ) {
         val gjelderFor = opplysninger.gjelderFor
         if (gjelderFor != null) {
-            val kandidat = kjør(opplysninger, gjelderFor)
-            if (kandidat.isAfter(gjelderFor)) {
+            // Avhengigheten kan mangle for dagen som evalueres, f.eks. når saksbehandler flytter
+            // søknadId (og dermed søknadstidspunkt) frem til etter denne dagen.
+            val kandidat = opplysninger.finnNullableOpplysning(dato)?.verdi
+            if (kandidat == null || kandidat.isAfter(gjelderFor)) {
                 // Kandidaten kan uansett aldri dekke dagen som evalueres - behold eksisterende,
                 // fortsatt gyldige produkt i stedet for å replanlegge i det uendelige.
                 return
