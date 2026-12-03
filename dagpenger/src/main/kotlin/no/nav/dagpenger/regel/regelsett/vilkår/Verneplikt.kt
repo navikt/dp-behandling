@@ -32,7 +32,7 @@ object Verneplikt {
         boolsk(
             SkalBrukeVernepliktId,
             "Bruker har valgt vernepliktsregler fremfor ordinære dagpengeregler",
-            synlig = { it.erSann(minsteinntekt) && it.erSann(avtjentVerneplikt) },
+            synlig = { it.erSann(minsteinntekt) },
         )
 
     val regelsett =
