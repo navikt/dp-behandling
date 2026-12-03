@@ -149,7 +149,7 @@ Dette er opplysninger som blir brukt av regelverket.
 - [§ 4-7. Dagpenger til permitterte](#-4-7-dagpenger-til-permitterte)
 - [§ 6-7. Permittering i fiskeforedlingsindustrien, sjømatindustrien og fiskeoljeindustrien](#-6-7-permittering-i-fiskeforedlingsindustrien,-sjømatindustrien-og-fiskeoljeindustrien)
 - [§ 4-19. Dagpenger etter avtjent verneplikt](#-4-19-dagpenger-etter-avtjent-verneplikt)
-- [§ 4-19. Dagpenger etter avtjent verneplikt](#-4-19-dagpenger-etter-avtjent-verneplikt)
+- [§ 4-19. Verneplikt (fastsetting)](#-4-19-verneplikt-(fastsetting))
 #### Opplysninger
 |UUID|Beskrivelse|Logisk datatype|Datatype|Behov|Enhet|Rolle|
 |---|---|---|---|---|---|---|
@@ -386,7 +386,7 @@ Dette er opplysninger som blir brukt av regelverket.
 - [§ 3-1. Søknadstidspunkt](#-3-1-søknadstidspunkt)
 - [§ 1-2. Frist for levering av opplysninger](#-1-2-frist-for-levering-av-opplysninger)
 - [§ 4-19. Dagpenger etter avtjent verneplikt](#-4-19-dagpenger-etter-avtjent-verneplikt)
-- [§ 4-19. Dagpenger etter avtjent verneplikt](#-4-19-dagpenger-etter-avtjent-verneplikt)
+- [§ 4-19. Verneplikt (fastsetting)](#-4-19-verneplikt-(fastsetting))
 #### Opplysninger
 |UUID|Beskrivelse|Logisk datatype|Datatype|Behov|Enhet|Rolle|
 |---|---|---|---|---|---|---|
@@ -472,7 +472,7 @@ Dette er opplysninger som blir brukt av regelverket.
 - [§ 4-4. Krav til minsteinntekt](#-4-4-krav-til-minsteinntekt)
 - [§ 4-11. Dagpengegrunnlag](#-4-11-dagpengegrunnlag)
 - [§ 4-19. Dagpenger etter avtjent verneplikt](#-4-19-dagpenger-etter-avtjent-verneplikt)
-- [§ 4-19. Dagpenger etter avtjent verneplikt](#-4-19-dagpenger-etter-avtjent-verneplikt)
+- [§ 4-19. Verneplikt (fastsetting)](#-4-19-verneplikt-(fastsetting))
 #### Opplysninger
 |UUID|Beskrivelse|Logisk datatype|Datatype|Behov|Enhet|Rolle|
 |---|---|---|---|---|---|---|
@@ -540,7 +540,7 @@ Dette er opplysninger som blir brukt av regelverket.
 |01948d3c-4bea-7802-9d18-5342a5e2be99|Bruker har oppgitt verneplikt i søknaden|Boolsk|boolean|Verneplikt||Ekstern
 |01948d43-e218-76f1-b29b-7e604241d98a|Oppfyller kravet til verneplikt|Boolsk|boolean|||Resultat
 |01a23604-6d0c-7a2d-8f35-9c1b7e4a52d1|Bruker har valgt vernepliktsregler fremfor ordinære dagpengeregler|Boolsk|boolean|||Intern
-### § 4-19. Dagpenger etter avtjent verneplikt
+### § 4-19. Verneplikt (fastsetting)
 *Type:* Fastsettelse
 #### Avhenger på data fra
 - [§ 3-1. Søknadstidspunkt](#-3-1-søknadstidspunkt)

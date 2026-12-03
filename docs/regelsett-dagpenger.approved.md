@@ -60,7 +60,7 @@ graph LR
   R37["Utestengning (Vilkår)"]:::Vilkår
   R38["Fastsettelse av arbeidstid (Fastsettelse)"]:::Fastsettelse
   R39["Verneplikt (Vilkår)"]:::Vilkår
-  R40["Dagpenger ved verneplikt (Fastsettelse)"]:::Fastsettelse
+  R40["Verneplikt (fastsetting) (Fastsettelse)"]:::Fastsettelse
   style R0 stroke:#ffd43b,stroke-width:5px
   style R14 stroke:#ffd43b,stroke-width:5px
   style R25 stroke:#ffd43b,stroke-width:5px
@@ -227,9 +227,9 @@ graph LR
 | --- | --- | --- | --- |
 | Alder (Vilkår) | Søknadstidspunkt (Fastsettelse) | - | - |
 | Meldekortberegning (Fastsettelse) | Periode (Fastsettelse) | - | - |
-| Dagpengegrunnlag (Fastsettelse) | Dagpenger ved verneplikt (Fastsettelse), Opptjeningsperiode (Fastsettelse), Rettighetstype (Fastsettelse), Søknadstidspunkt (Fastsettelse), Verneplikt (Vilkår) | kravPåDagpenger | Alder (Vilkår), Verneplikt (Vilkår) |
+| Dagpengegrunnlag (Fastsettelse) | Opptjeningsperiode (Fastsettelse), Rettighetstype (Fastsettelse), Søknadstidspunkt (Fastsettelse), Verneplikt (Vilkår), Verneplikt (fastsetting) (Fastsettelse) | kravPåDagpenger | Alder (Vilkår), Verneplikt (Vilkår) |
 | Sats og barnetillegg (Fastsettelse) | Dagpengegrunnlag (Fastsettelse), Samordning utenfor folketrygden (Fastsettelse), Søknadstidspunkt (Fastsettelse) | kravPåDagpenger | kravPåDagpenger |
-| Periode (Fastsettelse) | Dagpengegrunnlag (Fastsettelse), Dagpenger ved verneplikt (Fastsettelse), Minsteinntekt (Vilkår), Søknadstidspunkt (Fastsettelse), Verneplikt (Vilkår) | kravPåDagpenger | Minsteinntekt (Vilkår), Verneplikt (Vilkår) |
+| Periode (Fastsettelse) | Dagpengegrunnlag (Fastsettelse), Minsteinntekt (Vilkår), Søknadstidspunkt (Fastsettelse), Verneplikt (Vilkår), Verneplikt (fastsetting) (Fastsettelse) | kravPåDagpenger | Minsteinntekt (Vilkår), Verneplikt (Vilkår) |
 | Egenandel (Fastsettelse) | Rettighetstype (Fastsettelse), Sats og barnetillegg (Fastsettelse), Søknadstidspunkt (Fastsettelse) | kravPåDagpenger | kravPåDagpenger |
 | Eksport til EØS-land (Vilkår) | Rettighetstype (Fastsettelse) | Rettighetstype (Fastsettelse) | Rettighetstype (Fastsettelse) |
 | Etablering (Vilkår) | Rettighetstype (Fastsettelse) | Rettighetstype (Fastsettelse) | Rettighetstype (Fastsettelse) |
@@ -257,7 +257,7 @@ graph LR
 | Streik og lock-out (Vilkår) | - | Minsteinntekt (Vilkår), Verneplikt (Vilkår) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) |
 | Søknad (Vilkår) | Søknadstidspunkt (Fastsettelse) | - | - |
 | Søknadstidspunkt (Fastsettelse) | - | - | - |
-| Tap av arbeidsinntekt og arbeidstid (Vilkår) | Dagpenger ved verneplikt (Fastsettelse), Fastsettelse av arbeidstid (Fastsettelse), Permittering (fastsettelse) (Fastsettelse), Permittering fiskeindustri (Vilkår), Rettighetstype (Fastsettelse), Søknadstidspunkt (Fastsettelse), Verneplikt (Vilkår) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) | - |
+| Tap av arbeidsinntekt og arbeidstid (Vilkår) | Fastsettelse av arbeidstid (Fastsettelse), Permittering (fastsettelse) (Fastsettelse), Permittering fiskeindustri (Vilkår), Rettighetstype (Fastsettelse), Søknadstidspunkt (Fastsettelse), Verneplikt (Vilkår), Verneplikt (fastsetting) (Fastsettelse) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) | - |
 | Tidsbegrenset bortfall (Vilkår) | Periode (Fastsettelse) | kravPåDagpenger | - |
 | Tre meldeperioder uten tilstrekkelig tap (Vilkår) | Søknadstidspunkt (Fastsettelse) | Gjenopptak (Vilkår), Meldekortberegning (Fastsettelse) | - |
 | Uriktige opplysninger og tilbakeholdelse (Vilkår) | - | - | - |
@@ -265,4 +265,4 @@ graph LR
 | Utestengning (Vilkår) | Søknadstidspunkt (Fastsettelse) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) |
 | Fastsettelse av arbeidstid (Fastsettelse) | Reell arbeidssøker (Vilkår), Samordning reduserte ytelser (Vilkår), Tap av arbeidsinntekt og arbeidstid (Vilkår) | kravPåDagpenger | Minsteinntekt (Vilkår), Verneplikt (Vilkår) |
 | Verneplikt (Vilkår) | Dagpengegrunnlag (Fastsettelse), Søknadstidspunkt (Fastsettelse) | Alder (Vilkår) | Minsteinntekt (Vilkår), Rettighetstype (Fastsettelse) |
-| Dagpenger ved verneplikt (Fastsettelse) | Dagpengegrunnlag (Fastsettelse), Søknadstidspunkt (Fastsettelse) | Rettighetstype (Fastsettelse) | Verneplikt (Vilkår) |
+| Verneplikt (fastsetting) (Fastsettelse) | Dagpengegrunnlag (Fastsettelse), Søknadstidspunkt (Fastsettelse) | Rettighetstype (Fastsettelse) | Verneplikt (Vilkår) |

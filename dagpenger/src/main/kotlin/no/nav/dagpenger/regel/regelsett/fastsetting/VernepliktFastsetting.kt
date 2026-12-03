@@ -36,7 +36,7 @@ object VernepliktFastsetting {
 
     val regelsett =
         fastsettelse(
-            folketrygden.hjemmel(4, 19, "Dagpenger etter avtjent verneplikt", "Dagpenger ved verneplikt"),
+            folketrygden.hjemmel(4, 19, "Verneplikt (fastsetting)", "Verneplikt (fastsetting)"),
         ) {
             aktivNår(skalVernepliktVurderes)
 
