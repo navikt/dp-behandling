@@ -100,13 +100,13 @@ class MigrerYtelseMottak(
         logger.info { "Mottok melding om migrering av ytelse" }
         val sakId = packet["sakId"].asInt()
         val migreringId = packet["migreringId"].asString()
-        if (sakId == 13699878) {
+        if (sakId == 0) {
             logger.info { "Skipper migrering med sakId $sakId" }
             sikkerlogg.info { "Skipper melding : ${packet.toJson()}" }
             return@withLoggingContext
         }
 
-        if (migreringId == "01a24093-c760-7750-8c47-9e307cc92f83") {
+        if (migreringId == "") {
             logger.info { "Skipper migrering med migreringId $migreringId" }
             sikkerlogg.info { "Skipper melding : ${packet.toJson()}" }
             return@withLoggingContext
@@ -316,8 +316,10 @@ private fun JsonNode.tilleggsopplysning(
     val type =
         opplysningstyper.singleOrNull { it.id.uuid == uuid }
             ?: throw IllegalArgumentException("Ukjent opplysningstype: $uuid")
-    val verdi = get("verdi") ?: throw IllegalArgumentException("Opplysning $uuid mangler verdi")
-    require(!verdi.isNull) { "Opplysning $uuid mangler verdi" }
+    val verdi =
+        get("verdi")
+            ?.takeUnless { it.isNull }
+            ?: throw UgyldigTilleggsopplysning(uuid)
     val erMigreringssaldo = type in Migreringsprosess.kvoterViSkalMigrere
     val saldodato = migreringTidspunkt.minusDays(1)
     val gyldigFraOgMed =

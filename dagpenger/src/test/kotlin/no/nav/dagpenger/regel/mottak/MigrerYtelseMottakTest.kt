@@ -1062,6 +1062,17 @@ class MigrerYtelseMottakTest {
         val publisertMelding = slot<String>()
         every { context.publish(capture(publisertMelding)) } returns Unit
         listOf(
+            mapOf(
+                "uuid" to
+                    Verneplikt.avtjentVerneplikt.id.uuid
+                        .toString(),
+            ),
+            mapOf(
+                "uuid" to
+                    Verneplikt.avtjentVerneplikt.id.uuid
+                        .toString(),
+                "verdi" to null,
+            ),
             opplysning(DagpengenesStørrelse.antallBarn, "to"),
             opplysning(Egenandel.egenandel, "ikke et beløp"),
             opplysning(Verneplikt.avtjentVerneplikt, false, "2026-01-05", "+200000-01-01"),
@@ -1103,7 +1114,7 @@ class MigrerYtelseMottakTest {
             svar.has("simulerteOpplysninger") shouldBe false
         }
 
-        verify(exactly = 3) { context.publish(any<String>()) }
+        verify(exactly = 5) { context.publish(any<String>()) }
         verify(exactly = 0) { hendelseMottaker.behandle(any(), any(), any()) }
     }
 
