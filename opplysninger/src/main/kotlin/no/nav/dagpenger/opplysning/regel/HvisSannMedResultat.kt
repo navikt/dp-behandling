@@ -3,7 +3,6 @@ package no.nav.dagpenger.opplysning.regel
 import no.nav.dagpenger.opplysning.LesbarOpplysninger
 import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.Regelplanlegger
-import no.nav.dagpenger.opplysning.finn
 import java.time.LocalDate
 
 class HvisSannMedResultat<T : Any>(
@@ -57,8 +56,10 @@ class HvisSannMedResultat<T : Any>(
         produsenter: Map<Opplysningstype<out Any>, Regel<*>>,
         besøkt: MutableSet<Regel<*>>,
     ) {
+        // Produsenten kan mangle midlertidig når regelsettet ikke kan kjøre (f.eks. fordi søknadId er endret
+        // og det utledede er skjult). Da planlegges regelen først når avhengigheten kan beregnes igjen.
         if (opplysninger.mangler(sjekk)) {
-            produsenter.finn(sjekk).lagPlan(opplysninger, plan, produsenter, besøkt)
+            produsenter[sjekk]?.lagPlan(opplysninger, plan, produsenter, besøkt)
             return
         }
 
@@ -66,7 +67,7 @@ class HvisSannMedResultat<T : Any>(
         val valgtGren = if (sjekkVerdi) hvisSann else hvisUsann
 
         if (opplysninger.mangler(valgtGren)) {
-            produsenter.finn(valgtGren).lagPlan(opplysninger, plan, produsenter, besøkt)
+            produsenter[valgtGren]?.lagPlan(opplysninger, plan, produsenter, besøkt)
             return
         }
 

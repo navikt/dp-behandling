@@ -8,6 +8,7 @@ import no.nav.dagpenger.opplysning.Opplysninger
 import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.Penger
 import no.nav.dagpenger.opplysning.Regelkjøring
+import no.nav.dagpenger.opplysning.Regelplanlegger
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.a
 import no.nav.dagpenger.opplysning.dsl.vilkår
 import no.nav.dagpenger.opplysning.mai
@@ -155,5 +156,28 @@ internal class HvisSannMedResultatTest {
         shouldNotThrowAny { nyRegelkjøring.evaluer() }
 
         nyeOpplysninger.finnOpplysning(beløpResultat).verdi shouldBe Beløp(151)
+    }
+
+    @Test
+    fun `planlegger ingenting når produsenten av sjekk mangler i regelkartet`() {
+        // F.eks. når regelsettet som produserer sjekk ikke kan kjøre fordi det den avhenger av er skjult
+        val regel = HvisSannMedResultat(resultat, a, hvisSannVerdi, hvisUsannVerdi)
+        val plan = Regelplanlegger()
+
+        shouldNotThrowAny { regel.lagPlan(Opplysninger(), plan, emptyMap(), mutableSetOf()) }
+
+        plan.lagProduksjonsplan().intern shouldBe emptySet()
+    }
+
+    @Test
+    fun `planlegger ingenting når produsenten av valgt gren mangler i regelkartet`() {
+        val opplysninger = Opplysninger()
+        opplysninger.leggTil(Faktum(a, true))
+        val regel = HvisSannMedResultat(resultat, a, hvisSannVerdi, hvisUsannVerdi)
+        val plan = Regelplanlegger()
+
+        shouldNotThrowAny { regel.lagPlan(opplysninger, plan, emptyMap(), mutableSetOf()) }
+
+        plan.lagProduksjonsplan().intern shouldBe emptySet()
     }
 }

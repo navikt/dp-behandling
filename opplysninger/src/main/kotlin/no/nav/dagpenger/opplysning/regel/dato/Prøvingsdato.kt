@@ -32,8 +32,8 @@ class Prøvingsdato internal constructor(
     ) {
         val gjelderFor = opplysninger.gjelderFor
         if (gjelderFor != null) {
-            // Avhengigheten kan mangle for dagen som evalueres, f.eks. når saksbehandler flytter
-            // søknadId (og dermed søknadstidspunkt) frem til etter denne dagen.
+            // Avhengigheten kan mangle midlertidig: når saksbehandler endrer søknadId skjules alt som er
+            // utledet av den, og søknadstidspunkt beregnes på nytt i samme runde. Da er det ingenting å kikke på.
             val kandidat = opplysninger.finnNullableOpplysning(dato)?.verdi
             if (kandidat == null || kandidat.isAfter(gjelderFor)) {
                 // Kandidaten kan uansett aldri dekke dagen som evalueres - behold eksisterende,
