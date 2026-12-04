@@ -3,6 +3,7 @@ package no.nav.dagpenger.mediator.repository
 import io.kotest.matchers.nulls.shouldNotBeNull
 import io.kotest.matchers.shouldBe
 import no.nav.dagpenger.ferietillegg.FerietilleggRegistrering
+import no.nav.dagpenger.mediator.Metrikk
 import no.nav.dagpenger.mediator.db.DBTestContext
 import no.nav.dagpenger.mediator.db.withMigratedDb
 import no.nav.dagpenger.modell.Behandling
@@ -24,8 +25,10 @@ import no.nav.dagpenger.regel.hendelse.SøknadInnsendtHendelse
 import no.nav.dagpenger.regel.hendelse.Søknadstype
 import no.nav.dagpenger.uuid.UUIDv7
 import org.junit.jupiter.api.Test
+import org.junit.jupiter.api.parallel.Isolated
 import java.time.LocalDate
 import java.time.LocalDateTime
+import kotlin.system.measureNanoTime
 import kotlin.system.measureTimeMillis
 
 /**
@@ -35,7 +38,10 @@ import kotlin.system.measureTimeMillis
  * inkludert mange opplysninger per behandling og lange kjeder av behandlinger.
  *
  * Bruker leggTil() med gyldighetsperioder for realistisk testing.
+ *
+ * @Isolated: kjører alene, uten andre tester samtidig, slik at tidsmålingene ikke støyes av parallelle tester.
  */
+@Isolated
 class BehandlingRepositoryPostgresPerformanceTest {
     private val ident = "12345678901"
 
@@ -307,6 +313,86 @@ class BehandlingRepositoryPostgresPerformanceTest {
             println("=================================================\n")
         }
     }
+
+    @Test
+    fun `baseline - warmup og stegvis tid for henting av lang kjede`() {
+        val antallBehandlingerIKjede = 20
+        val antallOpplysningerPerBehandling = 300
+        val antallWarmup = 30
+        val antallMålinger = 100
+
+        withMigratedDb {
+            val kildeRepository = KildeRepository(dbSession)
+            val avklaringRepository = AvklaringRepositoryPostgres(dbSession, kildeRepository)
+            val opplysningerRepository = OpplysningerRepositoryPostgres(dbSession, kildeRepository)
+            val prosessregister = Prosessregister()
+            DagpengerRegistrering().registrerProsesser(prosessregister)
+            FerietilleggRegistrering().registrerProsesser(prosessregister)
+            opplysningerRepository.lagreOpplysningstyper(opplysningstyper.toSet())
+            val behandlingRepository =
+                BehandlingRepositoryPostgres(dbSession, opplysningerRepository, avklaringRepository, kildeRepository, prosessregister)
+
+            var forrige: Behandling? = null
+            val behandlinger =
+                (0 until antallBehandlingerIKjede).map { nummer ->
+                    val opplysninger = Opplysninger()
+                    leggTilOpplysninger(opplysninger, nummer, antallOpplysningerPerBehandling)
+                    Behandling
+                        .rehydrer(
+                            behandlingId = UUIDv7.ny(),
+                            behandler = lagSøknadHendelse(UUIDv7.ny()),
+                            gjeldendeOpplysninger = opplysninger,
+                            basertPå = forrige,
+                            opprettet = LocalDateTime.now(),
+                            tilstand =
+                                if (nummer < antallBehandlingerIKjede - 1) {
+                                    Behandling.TilstandType.Ferdig
+                                } else {
+                                    Behandling.TilstandType.UnderBehandling
+                                },
+                            sistEndretTilstand = LocalDateTime.now(),
+                            avklaringer = emptyList(),
+                        ).also { forrige = it }
+                }
+
+            val lagreTid = measureTimeMillis { opprettKjede(behandlingRepository, behandlinger) }
+            val sisteId = behandlinger.last().behandlingId
+
+            fun mål(tittel: String) {
+                repeat(antallWarmup) { behandlingRepository.hentBehandling(sisteId) }
+                val stegFør = stegSnapshot()
+                val tider =
+                    (1..antallMålinger)
+                        .map { measureNanoTime { behandlingRepository.hentBehandling(sisteId) } / 1_000_000.0 }
+                        .sorted()
+                val stegEtter = stegSnapshot()
+
+                println("\n=== Baseline [$tittel]: hentBehandling (siste i kjede) ===")
+                println("Kjede: $antallBehandlingerIKjede behandlinger x $antallOpplysningerPerBehandling opplysninger")
+                println("Lagring (kald): ${lagreTid}ms")
+                println("Henting ($antallMålinger målinger etter $antallWarmup warmup):")
+                println(
+                    "  - min=%.1fms  median=%.1fms  p95=%.1fms  max=%.1fms"
+                        .format(tider.first(), tider[tider.size / 2], tider[(tider.size * 95) / 100], tider.last()),
+                )
+                println("Gjennomsnitt per steg (ms):")
+                stegEtter.forEach { (steg, etter) ->
+                    val før = stegFør[steg] ?: (0.0 to 0L)
+                    val antall = etter.second - før.second
+                    if (antall > 0) println("  - %-16s %.2f".format(steg, (etter.first - før.first) * 1000 / antall))
+                }
+                println("================================================\n")
+            }
+
+            mål("default")
+        }
+    }
+
+    private fun stegSnapshot(): Map<String, Pair<Double, Long>> =
+        Metrikk.hentBehandlingerStegTimer
+            .collect()
+            .dataPoints
+            .associate { it.labels.get("steg").orEmpty() to (it.sum to it.count) }
 
     private fun lagSøknadHendelse(søknadId: java.util.UUID) =
         SøknadInnsendtHendelse(
