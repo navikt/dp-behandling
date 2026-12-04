@@ -106,7 +106,7 @@ class MigrerYtelseMottak(
             return@withLoggingContext
         }
 
-        if (migreringId == "01a2408f-1bbb-75da-8158-3c541207f3d7") {
+        if (migreringId == "01a24093-c760-7750-8c47-9e307cc92f83") {
             logger.info { "Skipper migrering med migreringId $migreringId" }
             sikkerlogg.info { "Skipper melding : ${packet.toJson()}" }
             return@withLoggingContext
