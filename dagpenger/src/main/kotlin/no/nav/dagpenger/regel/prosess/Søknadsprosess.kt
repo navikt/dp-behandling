@@ -38,6 +38,7 @@ import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.Virkningstidsp
 import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid.TapArbeidstidBeregningsregelKontroll
 import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid.beregnetArbeidstidKontroll
 import no.nav.dagpenger.regel.regelsett.vilkår.Utestengning.utestengtKontroll
+import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.BrukVernepliktKontroll
 import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.VernepliktKontroll
 import java.time.LocalDate
 
@@ -103,6 +104,7 @@ class Søknadsprosess : Forretningsprosess(RegelverkDagpenger) {
             TilleggsopplysningsKontroll,
             Under18Kontroll,
             VernepliktKontroll,
+            BrukVernepliktKontroll,
             VirkningstidspunktForLangtFremITid,
             YtelserUtenforFolketrygdenKontroll,
             beregnetArbeidstidKontroll,

@@ -514,6 +514,17 @@ Søker har svart ja på avtjent verneplikt i søknaden. <br>Vurder om kravet til
 - Bruker har oppgitt verneplikt i søknaden
 
 ---
+## Valg om verneplikt eller ordinær
+- **Kode:** `VernepliktEllerOrdinær`
+- **Kan lukkes av saksbehandler:** ✅ 
+- **Lukkes automatisk når opplysningene endres:** ✅ 
+### Beskrivelse
+Søker oppfyller vilkårene for både ordinær og verneplikt. Bruker må velge hvilke regler som skal brukes.<br>Systemet har valgt de reglene som gir høyest dagpengegrunnlag.
+
+### Opplysninger avklaringen ser på
+- Oppfyller kravet til minsteinntekt
+
+---
 ## Prøvingsdato ligger for langt fram i tid
 - **Kode:** `VirkningstidspunktForLangtFramItid`
 - **Kan lukkes av saksbehandler:** ✅ 

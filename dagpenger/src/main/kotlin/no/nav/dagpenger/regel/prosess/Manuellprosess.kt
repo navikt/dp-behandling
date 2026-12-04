@@ -29,6 +29,7 @@ import no.nav.dagpenger.regel.regelsett.vilkår.Samordning.SkalSamordnes
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.VirkningstidspunktForLangtFremITid
 import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid.TapArbeidstidBeregningsregelKontroll
 import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid.beregnetArbeidstidKontroll
+import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.BrukVernepliktKontroll
 import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.VernepliktKontroll
 import java.time.LocalDate
 
@@ -67,6 +68,7 @@ class Manuellprosess : Forretningsprosess(RegelverkDagpenger) {
             beregnetArbeidstidKontroll,
             Under18Kontroll,
             VernepliktKontroll,
+            BrukVernepliktKontroll,
             YtelserUtenforFolketrygdenKontroll,
             PrøverEtterRapporteringsfristKontroll,
             PermitteringKontroll,

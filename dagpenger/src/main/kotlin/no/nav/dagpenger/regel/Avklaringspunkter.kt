@@ -69,6 +69,17 @@ object Avklaringspunkter {
                 """.trimIndent(),
         )
 
+    val VernepliktEllerOrdinær =
+        Avklaringkode(
+            kode = "VernepliktEllerOrdinær",
+            tittel = "Valg om verneplikt eller ordinær",
+            beskrivelse =
+                """
+                Søker oppfyller vilkårene for både ordinær og verneplikt. Bruker må velge hvilke regler som skal brukes.
+                Systemet har valgt de reglene som gir høyest dagpengegrunnlag.
+                """.trimIndent(),
+        )
+
     val TapAvArbeidstidBeregningsregel =
         Avklaringkode(
             kode = "TapAvArbeidsinntektOgArbeidstid",

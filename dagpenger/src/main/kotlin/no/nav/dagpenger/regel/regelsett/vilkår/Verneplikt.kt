@@ -1,7 +1,9 @@
 package no.nav.dagpenger.regel.regelsett.vilkår
+
 import no.nav.dagpenger.avklaring.Kontrollpunkt
 import no.nav.dagpenger.opplysning.Opplysningsformål
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.boolsk
+import no.nav.dagpenger.opplysning.Saksbehandlerkilde
 import no.nav.dagpenger.opplysning.dsl.vilkår
 import no.nav.dagpenger.opplysning.folketrygden
 import no.nav.dagpenger.opplysning.regel.enAv
@@ -76,5 +78,13 @@ object Verneplikt {
     val VernepliktKontroll =
         Kontrollpunkt(avklaringkode = Avklaringspunkter.Verneplikt) { opplysninger ->
             opplysninger.har(avtjentVerneplikt) && opplysninger.finnOpplysning(avtjentVerneplikt).verdi
+        }
+
+    val BrukVernepliktKontroll =
+        Kontrollpunkt(avklaringkode = Avklaringspunkter.VernepliktEllerOrdinær) { opplysninger ->
+            opplysninger.erSann(minsteinntekt)
+            opplysninger.erSann(skalVernepliktVurderes) &&
+                opplysninger.har(skalBrukeVerneplikt) &&
+                opplysninger.finnOpplysning(skalBrukeVerneplikt).kilde !is Saksbehandlerkilde
         }
 }
