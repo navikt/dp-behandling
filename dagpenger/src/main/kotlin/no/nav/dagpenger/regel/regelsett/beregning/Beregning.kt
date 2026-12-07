@@ -41,8 +41,8 @@ import no.nav.dagpenger.regel.OpplysningsTyper.trekkVedForsenMeldingId
 import no.nav.dagpenger.regel.OpplysningsTyper.utbetalingForPeriodeId
 import no.nav.dagpenger.regel.OpplysningsTyper.utbetalingId
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengeperiode.antallStønadsdager
-import no.nav.dagpenger.regel.regelsett.vilkår.Sanksjonsperiode.harSanksjon
-import no.nav.dagpenger.regel.regelsett.vilkår.TidsbegrensetBortfall.harTidsbegrensetBortfall
+import no.nav.dagpenger.regel.regelsett.fastsetting.Sanksjonsperiode.harSanksjon
+import no.nav.dagpenger.regel.regelsett.fastsetting.TidsbegrensetBortfall.harTidsbegrensetBortfall
 import java.time.LocalDate
 
 object Beregning {

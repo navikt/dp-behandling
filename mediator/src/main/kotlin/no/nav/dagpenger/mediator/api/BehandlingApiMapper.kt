@@ -38,6 +38,10 @@ import no.nav.dagpenger.regel.regelsett.fastsetting.DagpengenesStørrelse.barnet
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengeperiode
 import no.nav.dagpenger.regel.regelsett.fastsetting.PermitteringFastsetting.antallPermitteringsdager
 import no.nav.dagpenger.regel.regelsett.fastsetting.PermitteringFastsetting.permitteringsdag
+import no.nav.dagpenger.regel.regelsett.fastsetting.Sanksjonsperiode.antallSanksjonsuker
+import no.nav.dagpenger.regel.regelsett.fastsetting.Sanksjonsperiode.harSanksjon
+import no.nav.dagpenger.regel.regelsett.fastsetting.TidsbegrensetBortfall.antallBortfallsuker
+import no.nav.dagpenger.regel.regelsett.fastsetting.TidsbegrensetBortfall.harTidsbegrensetBortfall
 import no.nav.dagpenger.regel.regelsett.prosessvilkår.OmgjøringUtenKlage.ansesUgyldigVedtak
 import no.nav.dagpenger.regel.regelsett.prosessvilkår.OmgjøringUtenKlage.endringIkkeTilSkade
 import no.nav.dagpenger.regel.regelsett.prosessvilkår.OmgjøringUtenKlage.ikkeUnderretning
@@ -99,8 +103,6 @@ import no.nav.dagpenger.regel.regelsett.vilkår.Samordning.sykepenger
 import no.nav.dagpenger.regel.regelsett.vilkår.Samordning.sykepengerDagsats
 import no.nav.dagpenger.regel.regelsett.vilkår.Samordning.uføre
 import no.nav.dagpenger.regel.regelsett.vilkår.Samordning.uføreDagsats
-import no.nav.dagpenger.regel.regelsett.vilkår.Sanksjonsperiode.antallSanksjonsuker
-import no.nav.dagpenger.regel.regelsett.vilkår.Sanksjonsperiode.harSanksjon
 import no.nav.dagpenger.regel.regelsett.vilkår.StreikOgLockout.deltarIStreikOgLockout
 import no.nav.dagpenger.regel.regelsett.vilkår.StreikOgLockout.sammeBedriftOgPåvirket
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.prøvingsdato
@@ -114,8 +116,6 @@ import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid.
 import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid.kravPåLønn
 import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid.kravTilArbeidstidsreduksjon
 import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid.nyArbeidstid
-import no.nav.dagpenger.regel.regelsett.vilkår.TidsbegrensetBortfall.antallBortfallsuker
-import no.nav.dagpenger.regel.regelsett.vilkår.TidsbegrensetBortfall.harTidsbegrensetBortfall
 import no.nav.dagpenger.regel.regelsett.vilkår.TreMeldePerioderUtentilstrekkeligTapAvArbeidstid.trePåfølgendePerioderUtenTilstrekkeligTap
 import no.nav.dagpenger.regel.regelsett.vilkår.Uriktigeopplysninger.holderTilbake
 import no.nav.dagpenger.regel.regelsett.vilkår.Uriktigeopplysninger.unnlateråEtterkommePålegg

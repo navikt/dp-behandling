@@ -48,12 +48,12 @@ graph LR
   R25["Rettighetstype (Fastsettelse)"]:::Fastsettelse
   R26["Samordning utenfor folketrygden (Fastsettelse)"]:::Fastsettelse
   R27["Samordning reduserte ytelser (Vilkår)"]:::Vilkår
-  R28["Sanksjonsperiode (Vilkår)"]:::Vilkår
+  R28["Sanksjonsperiode (Fastsettelse)"]:::Fastsettelse
   R29["Streik og lock-out (Vilkår)"]:::Vilkår
   R30["Søknad (Vilkår)"]:::Vilkår
   R31["Søknadstidspunkt (Fastsettelse)"]:::Fastsettelse
   R32["Tap av arbeidsinntekt og arbeidstid (Vilkår)"]:::Vilkår
-  R33["Tidsbegrenset bortfall (Vilkår)"]:::Vilkår
+  R33["Tidsbegrenset bortfall (Fastsettelse)"]:::Fastsettelse
   R34["Tre meldeperioder uten tilstrekkelig tap (Vilkår)"]:::Vilkår
   R35["Uriktige opplysninger og tilbakeholdelse (Vilkår)"]:::Vilkår
   R36["Utdanning (Vilkår)"]:::Vilkår
@@ -253,12 +253,12 @@ graph LR
 | Rettighetstype (Fastsettelse) | Søknadstidspunkt (Fastsettelse), Verneplikt (Vilkår) | Alder (Vilkår) | - |
 | Samordning utenfor folketrygden (Fastsettelse) | Dagpengegrunnlag (Fastsettelse), Samordning reduserte ytelser (Vilkår), Sats og barnetillegg (Fastsettelse), Søknadstidspunkt (Fastsettelse) | kravPåDagpenger | Minsteinntekt (Vilkår), Verneplikt (Vilkår) |
 | Samordning reduserte ytelser (Vilkår) | Sats og barnetillegg (Fastsettelse), Søknadstidspunkt (Fastsettelse), Tap av arbeidsinntekt og arbeidstid (Vilkår) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) | - |
-| Sanksjonsperiode (Vilkår) | Periode (Fastsettelse), Søknadstidspunkt (Fastsettelse) | kravPåDagpenger | - |
+| Sanksjonsperiode (Fastsettelse) | Periode (Fastsettelse), Søknadstidspunkt (Fastsettelse) | kravPåDagpenger | - |
 | Streik og lock-out (Vilkår) | - | Minsteinntekt (Vilkår), Verneplikt (Vilkår) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) |
 | Søknad (Vilkår) | Søknadstidspunkt (Fastsettelse) | - | - |
 | Søknadstidspunkt (Fastsettelse) | - | - | - |
 | Tap av arbeidsinntekt og arbeidstid (Vilkår) | Fastsettelse av arbeidstid (Fastsettelse), Permittering (fastsettelse) (Fastsettelse), Permittering fiskeindustri (Vilkår), Rettighetstype (Fastsettelse), Søknadstidspunkt (Fastsettelse), Verneplikt (Vilkår), Verneplikt (fastsetting) (Fastsettelse) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) | - |
-| Tidsbegrenset bortfall (Vilkår) | Periode (Fastsettelse) | kravPåDagpenger | - |
+| Tidsbegrenset bortfall (Fastsettelse) | Periode (Fastsettelse) | kravPåDagpenger | - |
 | Tre meldeperioder uten tilstrekkelig tap (Vilkår) | Søknadstidspunkt (Fastsettelse) | Gjenopptak (Vilkår), Meldekortberegning (Fastsettelse) | - |
 | Uriktige opplysninger og tilbakeholdelse (Vilkår) | - | - | - |
 | Utdanning (Vilkår) | Søknadstidspunkt (Fastsettelse) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) |

@@ -498,8 +498,8 @@ Dette gjør det **umulig å implementere feil**, og **all saksbehandler/jurist**
 - `opplysninger/src/main/kotlin/no/nav/dagpenger/opplysning/Kvote.kt` – KvoteDefinisjon
 - `dagpenger/src/main/kotlin/no/nav/dagpenger/regel/regelsett/beregning/Beregningsperiode.kt` – Allokerings-logikk
 - `dagpenger/src/main/kotlin/no/nav/dagpenger/regel/regelsett/beregning/BeregningsperiodeFabrikk.kt` – hentGjenståendeBortfall()
-- `dagpenger/src/main/kotlin/no/nav/dagpenger/regel/regelsett/vilkår/Sanksjonsperiode.kt` – § 4-10
-- `dagpenger/src/main/kotlin/no/nav/dagpenger/regel/regelsett/vilkår/TidsbegrensetBortfall.kt` – § 4-20
+- `../dagpenger/src/main/kotlin/no/nav/dagpenger/regel/regelsett/fastsetting/Sanksjonsperiode.kt` – § 4-10
+- `../dagpenger/src/main/kotlin/no/nav/dagpenger/regel/regelsett/fastsetting/TidsbegrensetBortfall.kt` – § 4-20
 - `mediator/src/test/kotlin/no/nav/dagpenger/scenario/SanksjonTest.kt` – Test som viser parallell forbruk
 - Git commit `0d5d1b8a5` – Evidens for parallelt forbruk
 
