@@ -25,7 +25,6 @@ Laget avklaring om InntektNesteKalendermåned
 Laget avklaring om JobbetUtenforNorge
 Laget avklaring om Verneplikt
 Laget avklaring om VernepliktEllerOrdinær
-Laget avklaring om BeregnetArbeidstid
 Behov:
 - AndreØkonomiskeYtelser
 - BostedslandErNorge

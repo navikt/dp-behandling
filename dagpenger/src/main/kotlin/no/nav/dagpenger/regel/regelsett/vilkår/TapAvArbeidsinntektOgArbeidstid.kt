@@ -1,4 +1,5 @@
 package no.nav.dagpenger.regel.regelsett.vilkår
+
 import no.nav.dagpenger.avklaring.Kontrollpunkt
 import no.nav.dagpenger.dato.november
 import no.nav.dagpenger.opplysning.Opplysningsformål
@@ -200,8 +201,13 @@ object TapAvArbeidsinntektOgArbeidstid {
 
     val beregnetArbeidstidKontroll =
         Kontrollpunkt(avklaringkode = BeregnetArbeidstid) { opplysninger ->
-            opplysninger.har(beregnetArbeidstid) &&
-                opplysninger.finnOpplysning(beregnetArbeidstid).kilde !is Saksbehandlerkilde
+            val erArbeidstidUtgangspunkt =
+                opplysninger.har(beregnetArbeidstid) &&
+                    opplysninger.finnOpplysning(beregnetArbeidstid).kilde !is Saksbehandlerkilde
+            val skalVernepliktBrukes =
+                opplysninger.har(skalBrukeVerneplikt) &&
+                    opplysninger.finnOpplysning(skalBrukeVerneplikt).verdi
+            erArbeidstidUtgangspunkt && !skalVernepliktBrukes
         }
 
     val TapArbeidstidBeregningsregelKontroll =
