@@ -34,7 +34,6 @@ import no.nav.dagpenger.mediator.mottak.RekjørBehandlingMessage
 import no.nav.dagpenger.mediator.mottak.RekjørBehandlingMottak
 import no.nav.dagpenger.mediator.mottak.ReturnerTilSaksbehandlerMessage
 import no.nav.dagpenger.mediator.mottak.SendtTilKontrollMessage
-import no.nav.dagpenger.mediator.mottak.SøknadInnsendtPersonMottak
 import no.nav.dagpenger.mediator.mottak.UtbetalingStatusMessage
 import no.nav.dagpenger.mediator.mottak.UtbetalingStatusMottak
 import no.nav.dagpenger.mediator.repository.ApiRepositoryPostgres
@@ -92,7 +91,6 @@ internal class MessageMediator(
         OpplysningSvarMottak(rapidsConnection, this, opplysningstyper)
         PåminnelseMottak(rapidsConnection, this)
         RekjørBehandlingMottak(rapidsConnection, this, opplysningstyper)
-        SøknadInnsendtPersonMottak(rapidsConnection, personRepository)
         UtbetalingStatusMottak(rapidsConnection, this)
     }
 
