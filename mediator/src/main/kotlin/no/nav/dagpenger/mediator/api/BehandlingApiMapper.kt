@@ -388,7 +388,6 @@ internal val redigerbareOpplysninger =
                             utestengt,
                             // 4-12 Redigering av barne opplysninger
                             barn,
-                            antallBarn,
                             arbeidstidsreduksjonIkkeBruktTidligere,
                             barnetilleggetsStørrelse,
                             // 21-3 Medlemmets opplysningsplikt
