@@ -31,7 +31,6 @@ import no.nav.dagpenger.opplysning.Avgjørelse.Stans
 import no.nav.dagpenger.opplysning.Gyldighetsperiode
 import no.nav.dagpenger.opplysning.verdier.Beløp
 import no.nav.dagpenger.opplysning.verdier.Periode
-import no.nav.dagpenger.regel.Avklaringspunkter.JobbetOverTerskel
 import no.nav.dagpenger.regel.regelsett.beregning.Beregning
 import no.nav.dagpenger.regel.regelsett.fastsetting.DagpengenesStørrelse
 import no.nav.dagpenger.regel.regelsett.fastsetting.Egenandel
@@ -960,9 +959,7 @@ class BeregningTest {
             person.sendInnMeldekort(4, timer = List(14) { 7 })
             meldekortBatch(markerFerdig = false)
 
-            saksbehandler.åpneAvklaringer().first().kode shouldBe JobbetOverTerskel.kode
-
-            behandlingsresultatForslag {
+            behandlingsresultat {
                 rettighetsperioder {
                     fra(21.juni(2018)) til 1.juli(2018) harRett true
                     fra(2.juli(2018)) harRett false
@@ -974,8 +971,6 @@ class BeregningTest {
 
                 førteTil shouldBe Stans.toString()
             }
-            saksbehandler.lukkAlleAvklaringer()
-            saksbehandler.godkjenn()
 
             // Verifiser at vi kan håndtere melding om avsluttet arbeidssøkerperiode etter stans
             person.avsluttArbeidssøkerperiode(
@@ -1045,9 +1040,7 @@ class BeregningTest {
             person.sendInnMeldekort(3, timer = List(14) { 7 })
             meldekortBatch(markerFerdig = false)
 
-            saksbehandler.åpneAvklaringer().first().kode shouldBe JobbetOverTerskel.kode
-
-            behandlingsresultatForslag {
+            behandlingsresultat {
                 rettighetsperioder {
                     fra(21.juni(2018)) harRett false
                 }
