@@ -59,11 +59,11 @@ object Kvotetelling {
         return Kvotetellingsresultat(
             forbruktTeller = forbruktTeller,
             gjenstående = gjenstående,
+            // Uten forbruk finnes det ingen siste forbruksdag. Å sette en dato her ville fått kvoten til å se brukt ut.
             sisteDagMedForbruk =
-                KvotetellingsVerdi(
-                    sisteForbruksdato ?: beregningsdager.last().dag.dato,
-                    Gyldighetsperiode(beregningsdager.last().dag.dato),
-                ),
+                sisteForbruksdato?.let {
+                    KvotetellingsVerdi(it, Gyldighetsperiode(beregningsdager.last().dag.dato))
+                },
             sisteGjenstående =
                 KvotetellingsVerdi(
                     gjenstående.lastOrNull()?.verdi ?: kapasitet(beregningsdager.last().dag.dato).verdi,

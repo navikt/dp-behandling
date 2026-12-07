@@ -1,5 +1,6 @@
 package no.nav.dagpenger.scenario
 
+import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.collections.shouldBeMonotonicallyIncreasing
 import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldContainExactly
@@ -33,8 +34,10 @@ import no.nav.dagpenger.opplysning.verdier.Beløp
 import no.nav.dagpenger.opplysning.verdier.Periode
 import no.nav.dagpenger.regel.Avklaringspunkter.JobbetOverTerskel
 import no.nav.dagpenger.regel.regelsett.beregning.Beregning
+import no.nav.dagpenger.regel.regelsett.beregning.Beregning.oppfyllerKravTilTaptArbeidstidIPerioden
 import no.nav.dagpenger.regel.regelsett.fastsetting.DagpengenesStørrelse
 import no.nav.dagpenger.regel.regelsett.fastsetting.Egenandel
+import no.nav.dagpenger.regel.regelsett.fastsetting.PermitteringFastsetting
 import no.nav.dagpenger.regel.regelsett.fastsetting.Sanksjonsperiode
 import no.nav.dagpenger.regel.regelsett.fastsetting.Vanligarbeidstid.fastsattVanligArbeidstid
 import no.nav.dagpenger.regel.regelsett.vilkår.KravPåDagpenger.harLøpendeRett
@@ -944,25 +947,26 @@ class BeregningTest {
             saksbehandler.godkjenn()
             saksbehandler.beslutt()
 
-            // Send inn meldekort
+            // Send inn meldekort (18. juni - 1. juli)
             person.sendInnMeldekort(1)
             meldekortBatch(markerFerdig = true)
 
-            // Send inn meldekort hvor en har jobbet for mye
+            // Send inn meldekort hvor en har jobbet for mye (2. juli - 15. juli)
             person.sendInnMeldekort(2, timer = List(14) { 7 })
             meldekortBatch(markerFerdig = true)
 
-            // Send inn meldekort hvor en har jobbet for mye
+            // Send inn meldekort hvor en har jobbet for mye (16. juli - 29. juli)
             person.sendInnMeldekort(3, timer = List(14) { 7 })
             meldekortBatch(markerFerdig = true)
 
-            // Send inn meldekort hvor en har jobbet for mye
+            // Send inn meldekort hvor en har jobbet for mye (30. juli - 12. august)
             person.sendInnMeldekort(4, timer = List(14) { 7 })
             meldekortBatch(markerFerdig = false)
 
             saksbehandler.åpneAvklaringer().first().kode shouldBe JobbetOverTerskel.kode
 
             behandlingsresultatForslag {
+                opplysninger(oppfyllerKravTilTaptArbeidstidIPerioden).last().verdi.verdi shouldBe false
                 rettighetsperioder {
                     fra(21.juni(2018)) til 1.juli(2018) harRett true
                     fra(2.juli(2018)) harRett false
@@ -1619,6 +1623,11 @@ class BeregningTest {
             saksbehandler.lukkAlleAvklaringer()
             saksbehandler.godkjenn()
             saksbehandler.beslutt()
+
+            behandlingsresultat(1) {
+                opplysninger(PermitteringFastsetting.innenforFritaksperioden).shouldBeEmpty()
+            }
+
             val aktiviteter = MutableList<MeldekortAktivitet>(14) { MeldekortAktivitet.Fravær }
             person.sendInnMeldekort(1, aktiviteter = aktiviteter)
             meldekortBatch(markerFerdig = true)
@@ -1628,9 +1637,7 @@ class BeregningTest {
                     this shouldHaveSize 14
                     all { it.verdi.verdi as Boolean } shouldBe false
                 }
-                opplysning(Beregning.sisteForbruksdag) {
-                    fra(10.juni(2018)) verdi 10.juni(2018)
-                }
+                opplysninger(Beregning.sisteForbruksdag).shouldBeEmpty()
             }
         }
     }

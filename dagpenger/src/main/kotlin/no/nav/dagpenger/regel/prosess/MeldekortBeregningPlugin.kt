@@ -26,6 +26,7 @@ import no.nav.dagpenger.regel.regelsett.beregning.TerskelTrekkForSenMelding
 import no.nav.dagpenger.regel.regelsett.fastsetting.PermitteringFastsetting
 import no.nav.dagpenger.regel.regelsett.vilkår.KravPåDagpenger.harLøpendeRett
 import no.nav.dagpenger.regel.regelsett.vilkår.Permittering
+import no.nav.dagpenger.regel.regelsett.vilkår.TreMeldePerioderUtentilstrekkeligTapAvArbeidstid.trePåfølgendePerioderUtenTilstrekkeligTap
 
 class MeldekortBeregningPlugin(
     private val kvoter: List<KvoteDefinisjon>,
@@ -67,7 +68,11 @@ class MeldekortBeregningPlugin(
         opplysninger.lagreBeregningsverdier(resultat, gyldighetsperiode)
 
         opplysninger.leggTil(Faktum(utbetalingForPeriode, resultat.utbetaling, gyldighetsperiode))
-        opplysninger.leggTil(Faktum(oppfyllerKravTilTaptArbeidstidIPerioden, resultat.oppfyllerKravTilTaptArbeidstid, gyldighetsperiode))
+        if (!opplysninger.erStanset(meldeperiode)) {
+            opplysninger.leggTil(
+                Faktum(oppfyllerKravTilTaptArbeidstidIPerioden, resultat.oppfyllerKravTilTaptArbeidstid, gyldighetsperiode),
+            )
+        }
 
         val forbruksdager = resultat.beregningsdager
         forbruksdager
@@ -85,6 +90,10 @@ class MeldekortBeregningPlugin(
             .forEach { (kvote, kvoteresultat) -> KvotetellingsSkriver(kvote).skriv(kontekst, kvoteresultat) }
         return resultat
     }
+
+    // En stanset periode har ingen arbeidsdager å beregne, og ville overskrevet grunnlaget for stansen med «oppfylt»
+    private fun Opplysninger.erStanset(meldeperiode: Periode) =
+        forDato(meldeperiode.fraOgMed).finnNullableOpplysning(trePåfølgendePerioderUtenTilstrekkeligTap)?.verdi == false
 
     private fun Opplysninger.tellPermitteringsdager(meldeperiode: List<Beregningresultat.Beregningsdag>) {
         if (mangler(Permittering.oppfyllerKravetTilPermittering)) return
