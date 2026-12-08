@@ -312,6 +312,8 @@ object OpplysningsTyper {
     val sisteGjenståendePermitteringId = Opplysningstype.Id(UUID.fromString("01a01e29-0db9-76a0-8621-5df3a7fb06ef"), Heltall)
 
     val permitteringsdagId = Opplysningstype.Id(UUID.fromString("01a01e47-4bf4-739e-950c-5ac51d4fb6e3"), Boolsk)
+    val permitteringsvinduId = Opplysningstype.Id(UUID.fromString("01a25505-b989-7591-9fe2-785cf13b8c07"), Heltall)
+    val lønnspliktperiodeId = Opplysningstype.Id(UUID.fromString("01a25505-b989-759e-9edb-831c742f7133"), Heltall)
 
     // permittering fiskeindustri
     val oppfyllerKravetTilPermitteringFiskeindustriId = Opplysningstype.Id(UUID.fromString("019522b0-c722-76d4-8d7f-78f556c51f72"), Boolsk)

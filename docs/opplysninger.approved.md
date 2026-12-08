@@ -309,6 +309,8 @@ Dette er opplysninger som blir brukt av regelverket.
 |01a01e47-4bf4-739e-950c-5ac51d4fb6e3|Arbeidsdag hvor bruker har vært permittert|Boolsk|boolean|||Resultat
 |01a02334-b6e7-7565-878c-2b1e1e99e286|Antall dager som skal regnes som en uke ved permittering|Heltall|int|| Dager|Resultat
 |01a03e0b-1dfa-7832-8ec7-a82c549895b4|Innenfor fritaksperioden for tap av arbeidsinntekt|Boolsk|boolean|||Resultat
+|01a25505-b989-7591-9fe2-785cf13b8c07|Beregningsperiode for dagpenger under permittering hos samme arbeidsgiver|Heltall|int|| Måneder|Resultat
+|01a25505-b989-759e-9edb-831c742f7133|Arbeidsgiverperiode I: arbeidsdager med lønnsplikt etter permitteringslønnsloven § 3|Heltall|int|| Dager|Resultat
 ### § 6-7. Permittering i fiskeforedlingsindustrien, sjømatindustrien og fiskeoljeindustrien
 *Type:* Vilkår
 #### Avklaringer

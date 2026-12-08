@@ -18,9 +18,11 @@ import no.nav.dagpenger.regel.OpplysningsTyper.antallPermitteringsdagerId
 import no.nav.dagpenger.regel.OpplysningsTyper.forbruktPermitteringId
 import no.nav.dagpenger.regel.OpplysningsTyper.gjenståendePermitteringId
 import no.nav.dagpenger.regel.OpplysningsTyper.innenforFritaksperiodenId
+import no.nav.dagpenger.regel.OpplysningsTyper.lønnspliktperiodeId
 import no.nav.dagpenger.regel.OpplysningsTyper.permitteringsdagId
 import no.nav.dagpenger.regel.OpplysningsTyper.permitteringsdagerIUkaId
 import no.nav.dagpenger.regel.OpplysningsTyper.permitteringsperiodeId
+import no.nav.dagpenger.regel.OpplysningsTyper.permitteringsvinduId
 import no.nav.dagpenger.regel.OpplysningsTyper.sisteGjenståendePermitteringId
 import no.nav.dagpenger.regel.OpplysningsTyper.sistePermitteringsdagId
 import no.nav.dagpenger.regel.regelsett.vilkår.Permittering.oppfyllerKravetTilPermittering
@@ -42,6 +44,22 @@ object PermitteringFastsetting {
             "Lovfestet fritaksperiode under permittering",
             enhet = Enhet.Uker,
             overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
+        )
+
+    val permitteringsvindu =
+        heltall(
+            permitteringsvinduId,
+            "Beregningsperiode for dagpenger under permittering hos samme arbeidsgiver",
+            enhet = Enhet.Måneder,
+            synlig = aldriSynlig,
+        )
+
+    val lønnspliktperiode =
+        heltall(
+            lønnspliktperiodeId,
+            "Arbeidsgiverperiode I: arbeidsdager med lønnsplikt etter permitteringslønnsloven § 3",
+            enhet = Enhet.Dager,
+            synlig = aldriSynlig,
         )
 
     val antallPermitteringsdager =
@@ -67,6 +85,8 @@ object PermitteringFastsetting {
 
             regel(permitteringsdagerIUka) { somUtgangspunkt(5) }
             regel(permitteringsperiode) { somUtgangspunkt(26) }
+            regel(permitteringsvindu) { somUtgangspunkt(18) }
+            regel(lønnspliktperiode) { somUtgangspunkt(15) }
             regel(antallPermitteringsdager) { multiplikasjon(permitteringsperiode, permitteringsdagerIUka) }
 
             regel(permitteringsdag) { tomRegel }
@@ -93,6 +113,8 @@ object PermitteringFastsetting {
 
             ønsketResultat(
                 permitteringsperiode,
+                permitteringsvindu,
+                lønnspliktperiode,
                 permitteringsdagerIUka,
                 antallPermitteringsdager,
                 permitteringsdag,
