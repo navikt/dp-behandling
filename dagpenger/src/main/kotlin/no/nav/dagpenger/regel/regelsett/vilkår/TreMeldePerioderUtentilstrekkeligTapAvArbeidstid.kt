@@ -25,24 +25,20 @@ object TreMeldePerioderUtentilstrekkeligTapAvArbeidstid {
             ),
         ) {
             skalVurderes { it.har(Beregning.meldeperiode) || it.har(Gjenopptak.skalGjenopptas) }
-            utfall(
-                trePåfølgendePerioderUtenTilstrekkeligTap,
-            ) { somUtgangspunkt(true, Søknadstidspunkt.søknadsdato) }
+
+            utfall(trePåfølgendePerioderUtenTilstrekkeligTap) { somUtgangspunkt(true, Søknadstidspunkt.søknadsdato) }
 
             avklaring(Avklaringspunkter.JobbetOverTerskel)
+
             påvirkerResultat {
-                it.har(
-                    trePåfølgendePerioderUtenTilstrekkeligTap,
-                ) &&
+                it.har(trePåfølgendePerioderUtenTilstrekkeligTap) &&
                     !it.oppfyller(trePåfølgendePerioderUtenTilstrekkeligTap)
             }
         }
 
     val OverTerskelKontroll =
         Kontrollpunkt(Avklaringspunkter.JobbetOverTerskel) {
-            it.har(
-                trePåfølgendePerioderUtenTilstrekkeligTap,
-            ) &&
+            it.har(trePåfølgendePerioderUtenTilstrekkeligTap) &&
                 !it.oppfyller(trePåfølgendePerioderUtenTilstrekkeligTap)
         }
 }
