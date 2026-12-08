@@ -1805,6 +1805,7 @@ components:
         søknadBarnId:
           type: string
           format: uuid
+          deprecated: true
         verdi:
           type: array
           items:
