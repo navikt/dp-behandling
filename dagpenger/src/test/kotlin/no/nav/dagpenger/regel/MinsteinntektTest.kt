@@ -6,6 +6,7 @@ import no.nav.dagpenger.opplysning.Opplysninger
 import no.nav.dagpenger.regel.regelsett.vilkår.Alderskrav.kravTilAlder
 import no.nav.dagpenger.regel.regelsett.vilkår.Minsteinntekt.minsteinntekt
 import no.nav.dagpenger.regel.regelsett.vilkår.Minsteinntekt.regelsett
+import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.oppfyllerKravetTilVerneplikt
 import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.skalBrukeVerneplikt
 import org.junit.jupiter.api.Test
 
@@ -37,5 +38,6 @@ class MinsteinntektTest {
             Faktum(kravTilAlder, alder),
             Faktum(minsteinntekt, inntekt),
             Faktum(skalBrukeVerneplikt, verneplikt),
+            Faktum(oppfyllerKravetTilVerneplikt, verneplikt),
         )
 }

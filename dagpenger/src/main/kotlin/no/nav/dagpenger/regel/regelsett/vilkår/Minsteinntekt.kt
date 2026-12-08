@@ -41,6 +41,7 @@ import no.nav.dagpenger.regel.regelsett.vilkår.Opptjeningstid.justertRapporteri
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.prøvingsdato
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.søknadsdato
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.søknadstidspunkt
+import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.oppfyllerKravetTilVerneplikt
 import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.skalBrukeVerneplikt
 import java.time.LocalDate
 
@@ -102,7 +103,7 @@ object Minsteinntekt {
                 // - Inntekt er oppfylt, eller
                 // - Verneplikt er oppfylt samtidig som inntekt ikke er nødvendig
                 if (it.erSann(minsteinntekt)) return@påvirkerResultat true
-                if (it.erSann(skalBrukeVerneplikt)) return@påvirkerResultat false
+                if (it.erSann(skalBrukeVerneplikt) && it.erSann(oppfyllerKravetTilVerneplikt)) return@påvirkerResultat false
 
                 true
             }
