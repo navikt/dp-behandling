@@ -34,7 +34,7 @@ object Verneplikt {
         boolsk(
             SkalBrukeVernepliktId,
             "Bruker har valgt vernepliktsregler fremfor ordinære dagpengeregler",
-            synlig = { it.erSann(minsteinntekt) },
+            synlig = { it.erSann(minsteinntekt) || it.erSann(skalVernepliktVurderes) },
         )
 
     val regelsett =
@@ -84,6 +84,7 @@ object Verneplikt {
         Kontrollpunkt(avklaringkode = Avklaringspunkter.VernepliktEllerOrdinær) { opplysninger ->
             opplysninger.erSann(minsteinntekt)
             opplysninger.erSann(skalVernepliktVurderes) &&
+                opplysninger.erSann(oppfyllerKravetTilVerneplikt) &&
                 opplysninger.har(skalBrukeVerneplikt) &&
                 opplysninger.finnOpplysning(skalBrukeVerneplikt).kilde !is Saksbehandlerkilde
         }
