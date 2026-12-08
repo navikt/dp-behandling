@@ -8,6 +8,10 @@ import no.nav.dagpenger.modell.Behandling
 import no.nav.dagpenger.modell.Behandling.TilstandType.Ferdig
 import no.nav.dagpenger.modell.Behandlingkjede
 import no.nav.dagpenger.regel.regelsett.beregning.Beregning
+import no.nav.dagpenger.regel.regelsett.fastsetting.DagpengenesStørrelse
+import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengeperiode
+import no.nav.dagpenger.regel.regelsett.fastsetting.Vanligarbeidstid
+import no.nav.dagpenger.regel.regelsett.vilkår.Utdanning
 import java.time.LocalDate
 import java.util.UUID
 
@@ -58,6 +62,12 @@ private fun Behandling.tilSakStatusDTO(): SakStatusDTO {
         // sisteGjenståendeDager har en åpen gyldighetsperiode (fra siste forbruksdato og fremover),
         // i motsetning til gjenståendeDager som kun er gyldig per forbruksdag
         gjenståendeDager = opplysninger.finnNullableOpplysning(Beregning.sisteGjenståendeDager)?.verdi,
+        gjenståendeSanksjonsdager = opplysninger.finnNullableOpplysning(Beregning.sisteGjenståendeSanksjonsdager)?.verdi,
+        gjenståendeBortfallsdager = opplysninger.finnNullableOpplysning(Beregning.sisteGjenståendeBortfallsdager)?.verdi,
+        antallStønadsuker = opplysninger.finnNullableOpplysning(Dagpengeperiode.ordinærPeriode)?.verdi,
+        fastsattArbeidstidPerUke = opplysninger.finnNullableOpplysning(Vanligarbeidstid.fastsattVanligArbeidstid)?.verdi,
+        antallBarnSomGirRettTilBarnetillegg = opplysninger.finnNullableOpplysning(DagpengenesStørrelse.antallBarn)?.verdi,
+        underUtdanningEllerOpplæring = opplysninger.finnNullableOpplysning(Utdanning.tarUtdanning)?.verdi,
         sistEndret = sistEndret,
     )
 }

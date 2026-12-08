@@ -2298,6 +2298,25 @@ components:
         gjenståendeDager:
           description: Antall gjenstående dager med rett på dagpenger
           type: integer
+        gjenståendeSanksjonsdager:
+          description: Antall dager med sanksjon som gjenstår
+          type: integer
+        gjenståendeBortfallsdager:
+          description: Antall bortfallsdager som gjenstår
+          type: integer
+        antallStønadsuker:
+          description: Antall stønadsuker (dagpengeperiode)
+          type: integer
+        fastsattArbeidstidPerUke:
+          description: Fastsatt arbeidstid per uke før tap, i timer
+          type: number
+          format: double
+        antallBarnSomGirRettTilBarnetillegg:
+          description: Antall barn som gir rett til barnetillegg
+          type: integer
+        underUtdanningEllerOpplæring:
+          description: Om brukeren er under utdanning eller opplæring
+          type: boolean
         sistEndret:
           description: Tidspunktet siste ferdigstilte behandling i saken ble ferdig
           type: string
