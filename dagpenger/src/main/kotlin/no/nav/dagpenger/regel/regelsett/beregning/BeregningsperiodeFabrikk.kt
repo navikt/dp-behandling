@@ -70,8 +70,11 @@ class BeregningsperiodeFabrikk(
         return finnAlleFørMeldeperioden(Beregning.gjenståendeEgenandel).lastOrNull()?.verdi ?: innvilgetEgenandel
     }
 
-    private fun hentGjenståendeBortfall(førsteDag: LocalDate): Int =
-        kvoter.sanksjonerSortert(opplysninger).sumOf { kvote -> kvote.gjenståendeVed(opplysninger, førsteDag) }
+    // Meldeperioden kan starte før rettighetsperioden; kapasiteten gjelder først fra første dag med rett
+    private fun hentGjenståendeBortfall(førsteDag: LocalDate): Int {
+        val kapasitetFra = hentMeldekortDagerMedRett().minOrNull() ?: førsteDag
+        return kvoter.sanksjonerSortert(opplysninger).sumOf { kvote -> kvote.gjenståendeVed(opplysninger, førsteDag, kapasitetFra) }
+    }
 
     private fun hentMeldekortDagerMedRett(): List<LocalDate> {
         val perioderMedRett = opplysninger.finnAlle(harLøpendeRett).filter { it.verdi }.map { it.gyldighetsperiode }

@@ -87,13 +87,14 @@ data class KvoteDefinisjon(
     fun gjenståendeVed(
         opplysninger: LesbarOpplysninger,
         førsteDag: LocalDate,
+        kapasitetFra: LocalDate = førsteDag,
     ): Int {
         val sisteGjenståendeVerdi =
             opplysninger
                 .finnAlle(gjenstående)
                 .lastOrNull { it.gyldighetsperiode.fraOgMed.isBefore(førsteDag) }
                 ?.verdi
-        return sisteGjenståendeVerdi ?: tildeltKapasitet(opplysninger, førsteDag)
+        return sisteGjenståendeVerdi ?: tildeltKapasitet(opplysninger, kapasitetFra)
     }
 
     /**

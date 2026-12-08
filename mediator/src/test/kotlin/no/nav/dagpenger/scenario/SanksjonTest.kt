@@ -9,6 +9,7 @@ import no.nav.dagpenger.regel.regelsett.beregning.Beregning.forbruktSanksjonsdag
 import no.nav.dagpenger.regel.regelsett.beregning.Beregning.gjenståendeSanksjonsdager
 import no.nav.dagpenger.regel.regelsett.beregning.Beregning.sisteGjenståendeSanksjonsdager
 import no.nav.dagpenger.regel.regelsett.fastsetting.Sanksjonsperiode
+import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt
 import no.nav.dagpenger.scenario.SimulertDagpengerSystem.Companion.nyttScenario
 import org.junit.jupiter.api.Test
 
@@ -21,6 +22,9 @@ class SanksjonTest {
             person.søkDagpenger(18.juni(2018))
             behovsløsere.løsTilForslag()
 
+            saksbehandler.leggTilOpplysning(Søknadstidspunkt.prøvingsdato, 19.juni(2018), "Prøvingsdato satt til 19.juni")
+            behovsløsere.løsTilForslag()
+
             // Saksbehandler ilegger sanksjonsperiode
             saksbehandler.leggTilOpplysning(Sanksjonsperiode.harSanksjon, true)
 
@@ -30,11 +34,11 @@ class SanksjonTest {
 
             behandlingsresultat(1) {
                 rettighetsperioder {
-                    fra(18.juni(2018)) harRett true
+                    fra(19.juni(2018)) harRett true
                 }
             }
 
-            // Meldekort 1 (18.juni - 1.juli): 01 arbeidsdager med rett
+            // Meldekort 1 (18.juni - 1.juli): 9 arbeidsdager med rett
             person.sendInnMeldekort(1)
             meldekortBatch(markerFerdig = true)
 
@@ -44,24 +48,24 @@ class SanksjonTest {
                     this.sumOf { it.verdi.verdi as Int } shouldBe 0
                 }
 
-                // Stønadsdager forbrukes normalt (alle 10 arbeidsdager)
+                // Stønadsdager forbrukes normalt (alle 9 arbeidsdager)
                 with(opplysninger(Beregning.forbruk)) {
-                    count { it.verdi.verdi == true } shouldBe 10
+                    count { it.verdi.verdi == true } shouldBe 9
                 }
 
                 // Teller forbruk
                 with(opplysninger(Beregning.forbrukt)) {
-                    this.last().verdi.verdi shouldBe 10
+                    this.last().verdi.verdi shouldBe 9
                 }
 
                 // Teller gjenstående
                 with(opplysninger(Beregning.sisteGjenståendeDager)) {
-                    this.last().verdi.verdi shouldBe 510
+                    this.last().verdi.verdi shouldBe 511
                 }
 
-                // 10 dager markert som sanksjon
+                // 9 dager markert som sanksjon
                 with(opplysninger(Beregning.erSanksjonsdag)) {
-                    count { it.verdi.verdi == true } shouldBe 10
+                    count { it.verdi.verdi == true } shouldBe 9
                 }
 
                 // All utbetaling faller bort på grunn av bortfall
