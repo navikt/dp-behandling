@@ -218,6 +218,12 @@ fun interface GyldighetsperiodeStrategi<T> {
             basertPå.single { it.opplysningstype == valgtGren }.gyldighetsperiode
         }
 
+        fun bareFraOgMed(): GyldighetsperiodeStrategi<Boolean> =
+            GyldighetsperiodeStrategi { _, basertPå, _ ->
+                val fraOgMed = basertPå.minOf { it.gyldighetsperiode.fraOgMed }
+                Gyldighetsperiode(fraOgMed = fraOgMed)
+            }
+
         fun basertPåTilOgMed(sluttDato: Opplysningstype<LocalDate>): GyldighetsperiodeStrategi<Boolean> =
             GyldighetsperiodeStrategi { _, basertPå, _ ->
                 val fraOgMed = basertPå.maxOf { it.gyldighetsperiode.fraOgMed }

@@ -18,6 +18,7 @@ import no.nav.dagpenger.regel.regelsett.fastsetting.Egenandel
 import no.nav.dagpenger.regel.regelsett.fastsetting.PermitteringFastsetting
 import no.nav.dagpenger.regel.regelsett.fastsetting.PermitteringFraFiskeindustrienFastsetting
 import no.nav.dagpenger.regel.regelsett.fastsetting.SamordingUtenforFolketrygden
+import no.nav.dagpenger.regel.regelsett.fastsetting.Samordning
 import no.nav.dagpenger.regel.regelsett.fastsetting.Sanksjonsperiode
 import no.nav.dagpenger.regel.regelsett.fastsetting.TidsbegrensetBortfall
 import no.nav.dagpenger.regel.regelsett.fastsetting.Vanligarbeidstid
@@ -45,7 +46,7 @@ import no.nav.dagpenger.regel.regelsett.vilkår.RegistrertArbeidssøker
 import no.nav.dagpenger.regel.regelsett.vilkår.RegistrertArbeidssøker.registrertArbeidssøker
 import no.nav.dagpenger.regel.regelsett.vilkår.Rettighetstype
 import no.nav.dagpenger.regel.regelsett.vilkår.Rettighetstype.skalGjenopptakVurderes
-import no.nav.dagpenger.regel.regelsett.vilkår.Samordning
+import no.nav.dagpenger.regel.regelsett.vilkår.SamordningVilkår
 import no.nav.dagpenger.regel.regelsett.vilkår.StreikOgLockout
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknad
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt
@@ -101,6 +102,7 @@ val RegelverkDagpenger =
         Rettighetstype.regelsett,
         SamordingUtenforFolketrygden.regelsett,
         Samordning.regelsett,
+        SamordningVilkår.regelsett,
         Sanksjonsperiode.regelsett,
         StreikOgLockout.regelsett,
         Søknad.regelsett,

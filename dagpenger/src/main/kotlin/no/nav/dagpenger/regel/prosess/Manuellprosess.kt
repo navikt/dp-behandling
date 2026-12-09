@@ -9,6 +9,7 @@ import no.nav.dagpenger.regel.RegelverkDagpenger
 import no.nav.dagpenger.regel.regelsett.fastsetting.DagpengenesStørrelse.BarnetilleggKontroll
 import no.nav.dagpenger.regel.regelsett.fastsetting.NyttGrunnbeløpForGrunnlag
 import no.nav.dagpenger.regel.regelsett.fastsetting.SamordingUtenforFolketrygden.YtelserUtenforFolketrygdenKontroll
+import no.nav.dagpenger.regel.regelsett.fastsetting.Samordning.SkalSamordnes
 import no.nav.dagpenger.regel.regelsett.vilkår.Alderskrav.HattLukkedeSakerSiste8UkerKontroll
 import no.nav.dagpenger.regel.regelsett.vilkår.Alderskrav.MuligGjenopptakKontroll
 import no.nav.dagpenger.regel.regelsett.vilkår.Alderskrav.TilleggsopplysningsKontroll
@@ -25,7 +26,6 @@ import no.nav.dagpenger.regel.regelsett.vilkår.Permittering.PermitteringKontrol
 import no.nav.dagpenger.regel.regelsett.vilkår.PermitteringFraFiskeindustrien.PermitteringFiskKontroll
 import no.nav.dagpenger.regel.regelsett.vilkår.ReellArbeidssøker.ReellArbeidssøkerKontroll
 import no.nav.dagpenger.regel.regelsett.vilkår.RegistrertArbeidssøker.IkkeRegistrertSomArbeidsøkerKontroll
-import no.nav.dagpenger.regel.regelsett.vilkår.Samordning.SkalSamordnes
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.VirkningstidspunktForLangtFremITid
 import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid.TapArbeidstidBeregningsregelKontroll
 import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid.beregnetArbeidstidKontroll

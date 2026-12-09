@@ -595,7 +595,7 @@ Dette er opplysninger som blir brukt av regelverket.
 |---|---|---|---|---|---|---|
 |0194881f-943f-78d9-b874-00a4944c54f1|Oppfyller vilkåret om å ikke motta andre fulle ytelser|Boolsk|boolean|||Resultat
 ### § 4-25. Samordning med reduserte ytelser fra folketrygden, eller redusert avtalefestet pensjon
-*Type:* Vilkår
+*Type:* Fastsettelse
 #### Avklaringer
 - Samordning - [Samordning](./avklaringer.approved.md#samordning)
 #### Avhenger på data fra
@@ -621,14 +621,22 @@ Dette er opplysninger som blir brukt av regelverket.
 |0194881f-9433-70e9-a85b-c246150c45da|Svangerskapspenger dagsats|Penger|Beløp|||Utgangspunkt
 |0194881f-9434-79e8-a64d-1a23cc5d86e9|Sum andre ytelser|Penger|Beløp|||Intern
 |0194881f-9434-79e8-a64d-1a23cc5d86ea|Medlem har reduserte ytelser fra folketrygden (Samordning)|Boolsk|boolean|||Resultat
-|0194881f-9434-79e8-a64d-1a23cc5d86eb|Samordnet dagsats uten barnetillegg|Penger|Beløp|||Resultat
-|0194881f-9434-79e8-a64d-1a23cc5d86ec|Samordnet dagsats er større enn 0|Boolsk|boolean|||Intern
+|0194881f-9434-79e8-a64d-1a23cc5d86eb|Samordnet dagsats uten barnetillegg|Penger|Beløp|||Intern
 |0194881f-9434-79e8-a64d-1a23cc5d86ed|Antall timer arbeidstiden skal samordnes mot|Desimaltall|double|| Timer|Utgangspunkt
 |0194881f-9434-79e8-a64d-1a23cc5d86ee|Samordnet fastsatt arbeidstid|Desimaltall|double|| Timer|Intern
-|0194881f-9434-79e8-a64d-1a23cc5d86ef|Utfall etter samordning|Boolsk|boolean|||Resultat
 |0196afaf-afbd-7079-b2cf-3669ad9d86aa|Uføretrygden er gitt med virkningstidspunkt i inneværende år eller innenfor de to siste kalenderår|Boolsk|boolean|||Intern
 |0196afbf-e32d-775a-ad10-f476e26dcb6f|Uførebeløp som skal samordnes|Penger|Beløp|||Intern
 |0196afc0-6807-7fa3-83e4-cf7f621f3a7e|Sum hvis Uføre ikke skal samordnes|Penger|Beløp|||Utgangspunkt
+### § 4-25. Samordning med reduserte ytelser fra folketrygden, eller redusert avtalefestet pensjon
+*Type:* Vilkår
+#### Avhenger på data fra
+- [§ 4-12. Dagpengenes størrelse](#-4-12-dagpengenes-størrelse)
+- [§ 4-25. Samordning med reduserte ytelser fra folketrygden, eller redusert avtalefestet pensjon](#-4-25-samordning-med-reduserte-ytelser-fra-folketrygden,-eller-redusert-avtalefestet-pensjon)
+#### Opplysninger
+|UUID|Beskrivelse|Logisk datatype|Datatype|Behov|Enhet|Rolle|
+|---|---|---|---|---|---|---|
+|0194881f-9434-79e8-a64d-1a23cc5d86ec|Samordnet dagsats er større enn 0|Boolsk|boolean|||Intern
+|0194881f-9434-79e8-a64d-1a23cc5d86ef|Utfall etter samordning|Boolsk|boolean|||Resultat
 ### § 4-26. Samordning med ytelser utenfor folketrygden
 *Type:* Fastsettelse
 #### Avklaringer

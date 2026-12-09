@@ -1661,6 +1661,8 @@ class BeregningTest {
             person.sendInnMeldekort(1)
             meldekortBatch(markerFerdig = true)
             behandlingsresultat {
+                rettighetsperioder.single().tilOgMed shouldBe null
+
                 opplysninger(Beregning.forbruk) {
                     this shouldHaveSize 14
                 }

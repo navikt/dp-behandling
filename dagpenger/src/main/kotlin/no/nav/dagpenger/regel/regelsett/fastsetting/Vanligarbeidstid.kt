@@ -6,10 +6,9 @@ import no.nav.dagpenger.opplysning.regel.minstAv
 import no.nav.dagpenger.opplysning.verdier.enhet.Enhet
 import no.nav.dagpenger.regel.OpplysningsTyper.fastsattArbeidstidPerUkeFørTapId
 import no.nav.dagpenger.regel.Porter
-import no.nav.dagpenger.regel.kravPåDagpenger
 import no.nav.dagpenger.regel.oppfyllerKravetTilMinsteinntektEllerVerneplikt
+import no.nav.dagpenger.regel.regelsett.fastsetting.Samordning.samordnetBeregnetArbeidstid
 import no.nav.dagpenger.regel.regelsett.vilkår.ReellArbeidssøker.ønsketArbeidstid
-import no.nav.dagpenger.regel.regelsett.vilkår.Samordning.samordnetBeregnetArbeidstid
 import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid.maksimalVanligArbeidstid
 import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid.ordinærEllerVernepliktArbeidstid
 

@@ -1,11 +1,11 @@
-package no.nav.dagpenger.regel.regelsett.vilkår
+package no.nav.dagpenger.regel.regelsett.fastsetting
 
 import no.nav.dagpenger.avklaring.Kontrollpunkt
 import no.nav.dagpenger.opplysning.Opplysningssjekk
 import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.aldriSynlig
 import no.nav.dagpenger.opplysning.OverlappStrategi
-import no.nav.dagpenger.opplysning.dsl.vilkår
+import no.nav.dagpenger.opplysning.dsl.fastsettelse
 import no.nav.dagpenger.opplysning.folketrygden
 import no.nav.dagpenger.opplysning.regel.addisjon
 import no.nav.dagpenger.opplysning.regel.enAv
@@ -13,50 +13,17 @@ import no.nav.dagpenger.opplysning.regel.erSann
 import no.nav.dagpenger.opplysning.regel.hvisSannMedResultat
 import no.nav.dagpenger.opplysning.regel.innhentMed
 import no.nav.dagpenger.opplysning.regel.somUtgangspunkt
-import no.nav.dagpenger.opplysning.regel.størreEnnEllerLik
 import no.nav.dagpenger.opplysning.regel.substraksjonTilNull
 import no.nav.dagpenger.opplysning.verdier.Beløp
 import no.nav.dagpenger.opplysning.verdier.enhet.Enhet
 import no.nav.dagpenger.regel.Avklaringspunkter
-import no.nav.dagpenger.regel.Behov.Foreldrepenger
-import no.nav.dagpenger.regel.Behov.Omsorgspenger
-import no.nav.dagpenger.regel.Behov.Opplæringspenger
-import no.nav.dagpenger.regel.Behov.Pleiepenger
-import no.nav.dagpenger.regel.Behov.Svangerskapspenger
-import no.nav.dagpenger.regel.Behov.Sykepenger
-import no.nav.dagpenger.regel.Behov.Uføre
-import no.nav.dagpenger.regel.OpplysningsTyper.antallTimerArbeidstidenSkalSamordnesMotId
-import no.nav.dagpenger.regel.OpplysningsTyper.foreldrepengerDagsatsId
-import no.nav.dagpenger.regel.OpplysningsTyper.foreldrepengerId
-import no.nav.dagpenger.regel.OpplysningsTyper.omsorgspengerDagsatsId
-import no.nav.dagpenger.regel.OpplysningsTyper.omsorgspengerId
-import no.nav.dagpenger.regel.OpplysningsTyper.opplæringspengerDagsatsId
-import no.nav.dagpenger.regel.OpplysningsTyper.opplæringspengerId
-import no.nav.dagpenger.regel.OpplysningsTyper.pleiepengerDagsatsId
-import no.nav.dagpenger.regel.OpplysningsTyper.pleiepengerId
-import no.nav.dagpenger.regel.OpplysningsTyper.samordnetDagsatsErNegativEller0Id
-import no.nav.dagpenger.regel.OpplysningsTyper.samordnetDagsatsUtenBarnetilleggId
-import no.nav.dagpenger.regel.OpplysningsTyper.samordnetFastsattArbeidstidId
-import no.nav.dagpenger.regel.OpplysningsTyper.skalSamordnesId
-import no.nav.dagpenger.regel.OpplysningsTyper.skalUføreSamordnesId
-import no.nav.dagpenger.regel.OpplysningsTyper.sumAndreYtelserId
-import no.nav.dagpenger.regel.OpplysningsTyper.sumHvisUføreIkkeSkalSamordnesId
-import no.nav.dagpenger.regel.OpplysningsTyper.svangerskapspengerDagsatsId
-import no.nav.dagpenger.regel.OpplysningsTyper.svangerskapspengerId
-import no.nav.dagpenger.regel.OpplysningsTyper.sykepengerDagsatsId
-import no.nav.dagpenger.regel.OpplysningsTyper.sykepengerId
-import no.nav.dagpenger.regel.OpplysningsTyper.uføreBeløpSomSkalSamordnesId
-import no.nav.dagpenger.regel.OpplysningsTyper.uføreDagsatsId
-import no.nav.dagpenger.regel.OpplysningsTyper.uføreId
-import no.nav.dagpenger.regel.OpplysningsTyper.utfallEtterSamordningId
+import no.nav.dagpenger.regel.Behov
+import no.nav.dagpenger.regel.OpplysningsTyper
 import no.nav.dagpenger.regel.Porter
-import no.nav.dagpenger.regel.regelsett.fastsetting.DagpengenesStørrelse.dagsatsEtterNittiProsent
-import no.nav.dagpenger.regel.regelsett.fastsetting.DagpengenesStørrelse.harBarnetillegg
-import no.nav.dagpenger.regel.regelsett.vilkår.Samordning.skalSamordnes
-import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.prøvingsdato
-import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid.beregnetArbeidstid
+import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt
+import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid
 
-private val visesHvisSamordning: Opplysningssjekk = { opplysninger -> opplysninger.finnAlle(skalSamordnes).any { it.verdi } }
+private val visesHvisSamordning: Opplysningssjekk = { opplysninger -> opplysninger.finnAlle(Samordning.skalSamordnes).any { it.verdi } }
 
 /**
  * § 4-25.Samordning med reduserte ytelser fra folketrygden, eller redusert avtalefestet pensjon
@@ -64,42 +31,42 @@ private val visesHvisSamordning: Opplysningssjekk = { opplysninger -> opplysning
 object Samordning {
     val sykepenger =
         Opplysningstype.boolsk(
-            sykepengerId,
+            OpplysningsTyper.sykepengerId,
             "Sykepenger etter lovens kapittel 8",
-            behovId = Sykepenger,
+            behovId = Behov.Sykepenger,
             overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
         )
     val pleiepenger =
         Opplysningstype.boolsk(
-            pleiepengerId,
+            OpplysningsTyper.pleiepengerId,
             "Pleiepenger etter lovens kapittel 9",
-            behovId = Pleiepenger,
+            behovId = Behov.Pleiepenger,
             overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
         )
     val omsorgspenger =
         Opplysningstype.boolsk(
-            omsorgspengerId,
+            OpplysningsTyper.omsorgspengerId,
             "Omsorgspenger etter lovens kapittel 9",
-            behovId = Omsorgspenger,
+            behovId = Behov.Omsorgspenger,
             overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
         )
     val opplæringspenger =
         Opplysningstype.boolsk(
-            opplæringspengerId,
+            OpplysningsTyper.opplæringspengerId,
             "Opplæringspenger etter lovens kapittel 9",
-            behovId = Opplæringspenger,
+            behovId = Behov.Opplæringspenger,
             overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
         )
     val uføre =
         Opplysningstype.boolsk(
-            uføreId,
+            OpplysningsTyper.uføreId,
             "Uføretrygd etter lovens kapittel 12",
-            behovId = Uføre,
+            behovId = Behov.Uføre,
             overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
         )
     val skalUføreSamordnes =
         Opplysningstype.boolsk(
-            skalUføreSamordnesId,
+            OpplysningsTyper.skalUføreSamordnesId,
             "Uføretrygden er gitt med virkningstidspunkt i inneværende år eller innenfor de to siste kalenderår",
             synlig = {
                 it.finnAlle(uføre).any { uføre -> uføre.verdi }
@@ -108,7 +75,7 @@ object Samordning {
         )
     val uføreBeløpSomSkalSamordnes =
         Opplysningstype.beløp(
-            uføreBeløpSomSkalSamordnesId,
+            OpplysningsTyper.uføreBeløpSomSkalSamordnesId,
             "Uførebeløp som skal samordnes",
             synlig = {
                 it.finnAlle(skalUføreSamordnes).any { skalSamordnes -> skalSamordnes.verdi }
@@ -117,7 +84,7 @@ object Samordning {
         )
     val sumHvisUføreIkkeSkalSamordnes =
         Opplysningstype.beløp(
-            sumHvisUføreIkkeSkalSamordnesId,
+            OpplysningsTyper.sumHvisUføreIkkeSkalSamordnesId,
             "Sum hvis Uføre ikke skal samordnes",
             synlig = {
                 it.finnAlle(skalUføreSamordnes).any { skalSamordnes -> skalSamordnes.verdi }
@@ -126,64 +93,64 @@ object Samordning {
         )
     val foreldrepenger =
         Opplysningstype.boolsk(
-            foreldrepengerId,
+            OpplysningsTyper.foreldrepengerId,
             "Foreldrepenger etter lovens kapittel 14",
-            behovId = Foreldrepenger,
+            behovId = Behov.Foreldrepenger,
             overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
         )
     val svangerskapspenger =
         Opplysningstype.boolsk(
-            svangerskapspengerId,
+            OpplysningsTyper.svangerskapspengerId,
             "Svangerskapspenger etter lovens kapittel 14",
-            behovId = Svangerskapspenger,
+            behovId = Behov.Svangerskapspenger,
             overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
         )
 
     val sykepengerDagsats =
         Opplysningstype.beløp(
-            sykepengerDagsatsId,
+            OpplysningsTyper.sykepengerDagsatsId,
             "Sykepenger dagsats",
             synlig = { it.finnAlle(sykepenger).any { sykepenger -> sykepenger.verdi } },
             overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
         )
     val pleiepengerDagsats =
         Opplysningstype.beløp(
-            pleiepengerDagsatsId,
+            OpplysningsTyper.pleiepengerDagsatsId,
             "Pleiepenger dagsats",
             synlig = { it.finnAlle(pleiepenger).any { pleiepenger -> pleiepenger.verdi } },
             overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
         )
     val omsorgspengerDagsats =
         Opplysningstype.beløp(
-            omsorgspengerDagsatsId,
+            OpplysningsTyper.omsorgspengerDagsatsId,
             "Omsorgspenger dagsats",
             synlig = { it.finnAlle(omsorgspenger).any { omsorgspenger -> omsorgspenger.verdi } },
             overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
         )
     val opplæringspengerDagsats =
         Opplysningstype.beløp(
-            opplæringspengerDagsatsId,
+            OpplysningsTyper.opplæringspengerDagsatsId,
             "Opplæringspenger dagsats",
             synlig = { it.finnAlle(opplæringspenger).any { opplæringspenger -> opplæringspenger.verdi } },
             overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
         )
     val uføreDagsats =
         Opplysningstype.beløp(
-            uføreDagsatsId,
+            OpplysningsTyper.uføreDagsatsId,
             "Uføre dagsats",
             synlig = { it.finnAlle(uføre).any { uføre -> uføre.verdi } },
             overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
         )
     val foreldrepengerDagsats =
         Opplysningstype.beløp(
-            foreldrepengerDagsatsId,
+            OpplysningsTyper.foreldrepengerDagsatsId,
             "Foreldrepenger dagsats",
             synlig = { it.finnAlle(foreldrepenger).any { foreldrepenger -> foreldrepenger.verdi } },
             overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
         )
     val svangerskapspengerDagsats =
         Opplysningstype.beløp(
-            svangerskapspengerDagsatsId,
+            OpplysningsTyper.svangerskapspengerDagsatsId,
             "Svangerskapspenger dagsats",
             synlig = {
                 it.finnAlle(svangerskapspenger).any { svangerskapspenger -> svangerskapspenger.verdi }
@@ -193,14 +160,14 @@ object Samordning {
 
     private val sumAndreYtelser =
         Opplysningstype.beløp(
-            sumAndreYtelserId,
+            OpplysningsTyper.sumAndreYtelserId,
             "Sum andre ytelser",
             synlig = visesHvisSamordning,
             overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
         )
     internal val skalSamordnes =
         Opplysningstype.boolsk(
-            skalSamordnesId,
+            OpplysningsTyper.skalSamordnesId,
             "Medlem har reduserte ytelser fra folketrygden (Samordning)",
             synlig = aldriSynlig,
             overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
@@ -208,21 +175,14 @@ object Samordning {
 
     internal val samordnetDagsats =
         Opplysningstype.beløp(
-            samordnetDagsatsUtenBarnetilleggId,
+            OpplysningsTyper.samordnetDagsatsUtenBarnetilleggId,
             "Samordnet dagsats uten barnetillegg",
-            synlig = visesHvisSamordning,
-            overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
-        )
-    private val kanUtbetale =
-        Opplysningstype.boolsk(
-            samordnetDagsatsErNegativEller0Id,
-            "Samordnet dagsats er større enn 0",
             synlig = visesHvisSamordning,
             overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
         )
     val samordnetArbeidstid =
         Opplysningstype.desimaltall(
-            antallTimerArbeidstidenSkalSamordnesMotId,
+            OpplysningsTyper.antallTimerArbeidstidenSkalSamordnesMotId,
             "Antall timer arbeidstiden skal samordnes mot",
             synlig = visesHvisSamordning,
             enhet = Enhet.Timer,
@@ -230,7 +190,7 @@ object Samordning {
         )
     val samordnetBeregnetArbeidstid =
         Opplysningstype.desimaltall(
-            samordnetFastsattArbeidstidId,
+            OpplysningsTyper.samordnetFastsattArbeidstidId,
             "Samordnet fastsatt arbeidstid",
             synlig = visesHvisSamordning,
             enhet = Enhet.Timer,
@@ -238,7 +198,7 @@ object Samordning {
         )
     val utfallEtterSamordning =
         Opplysningstype.boolsk(
-            utfallEtterSamordningId,
+            OpplysningsTyper.utfallEtterSamordningId,
             "Utfall etter samordning",
             synlig = visesHvisSamordning,
             overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
@@ -248,7 +208,7 @@ object Samordning {
     // avrundetDagsUtenBarnetillegg - sykepenger - pleiepenger - omsorgspenger - opplæringspenger - uføre - foreldrepenger - svangerskapspenger
 
     val regelsett by lazy {
-        vilkår(
+        fastsettelse(
             folketrygden.hjemmel(
                 kapittel = 4,
                 paragraf = 25,
@@ -258,18 +218,23 @@ object Samordning {
         ) {
             forutsetter(Porter.minsteinntektEllerVerneplikt)
 
-            regel(sykepenger) { innhentMed(prøvingsdato) }
-            regel(pleiepenger) { innhentMed(prøvingsdato) }
-            regel(omsorgspenger) { innhentMed(prøvingsdato) }
-            regel(opplæringspenger) { innhentMed(prøvingsdato) }
-            regel(foreldrepenger) { innhentMed(prøvingsdato) }
-            regel(svangerskapspenger) { innhentMed(prøvingsdato) }
+            regel(sykepenger) { innhentMed(Søknadstidspunkt.prøvingsdato) }
+            regel(pleiepenger) { innhentMed(Søknadstidspunkt.prøvingsdato) }
+            regel(omsorgspenger) { innhentMed(Søknadstidspunkt.prøvingsdato) }
+            regel(opplæringspenger) { innhentMed(Søknadstidspunkt.prøvingsdato) }
+            regel(foreldrepenger) { innhentMed(Søknadstidspunkt.prøvingsdato) }
+            regel(svangerskapspenger) { innhentMed(Søknadstidspunkt.prøvingsdato) }
 
-            regel(uføre) { innhentMed(prøvingsdato) }
+            regel(uføre) { innhentMed(Søknadstidspunkt.prøvingsdato) }
             regel(skalUføreSamordnes) { erSann(uføre) }
 
             regel(samordnetArbeidstid) { somUtgangspunkt(0.0) }
-            regel(samordnetBeregnetArbeidstid) { substraksjonTilNull(beregnetArbeidstid, samordnetArbeidstid) }
+            regel(samordnetBeregnetArbeidstid) {
+                substraksjonTilNull(
+                    TapAvArbeidsinntektOgArbeidstid.beregnetArbeidstid,
+                    samordnetArbeidstid,
+                )
+            }
 
             regel(sykepengerDagsats) { somUtgangspunkt(Beløp(0.0)) }
             regel(pleiepengerDagsats) { somUtgangspunkt(Beløp(0.0)) }
@@ -299,10 +264,7 @@ object Samordning {
                 )
             }
 
-            regel(samordnetDagsats) { substraksjonTilNull(dagsatsEtterNittiProsent, sumAndreYtelser) }
-            regel(kanUtbetale) { størreEnnEllerLik(dagsatsEtterNittiProsent, sumAndreYtelser) }
-
-            utfall(utfallEtterSamordning) { enAv(kanUtbetale, harBarnetillegg) }
+            regel(samordnetDagsats) { substraksjonTilNull(DagpengenesStørrelse.dagsatsEtterNittiProsent, sumAndreYtelser) }
 
             regel(skalSamordnes) {
                 enAv(
@@ -320,7 +282,7 @@ object Samordning {
                 opplysninger.finnAlle(skalSamordnes).any { it.verdi }
             }
 
-            ønsketResultat(samordnetDagsats, skalSamordnes, utfallEtterSamordning)
+            ønsketResultat(skalSamordnes, utfallEtterSamordning)
 
             avklaring(Avklaringspunkter.Samordning)
         }

@@ -9,7 +9,7 @@ import no.nav.dagpenger.regel.OpplysningsTyper.IkkeFulleYtelserId
 import no.nav.dagpenger.regel.Porter
 import no.nav.dagpenger.regel.oppfyllerKravetTilMinsteinntektEllerVerneplikt
 import no.nav.dagpenger.regel.regelsett.fastsetting.SamordingUtenforFolketrygden.skalSamordnesUtenforFolketrygden
-import no.nav.dagpenger.regel.regelsett.vilkår.Samordning.skalSamordnes
+import no.nav.dagpenger.regel.regelsett.fastsetting.Samordning.skalSamordnes
 
 object FulleYtelser {
     val ikkeFulleYtelser = boolsk(IkkeFulleYtelserId, "Oppfyller vilkåret om å ikke motta andre fulle ytelser")
