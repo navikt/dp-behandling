@@ -24,6 +24,7 @@ import no.nav.dagpenger.regel.DagpengerRegistrering
 import no.nav.dagpenger.regel.hendelse.SøknadInnsendtHendelse
 import no.nav.dagpenger.regel.hendelse.Søknadstype
 import no.nav.dagpenger.uuid.UUIDv7
+import org.junit.jupiter.api.Tag
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.parallel.Isolated
 import java.time.LocalDate
@@ -42,6 +43,7 @@ import kotlin.system.measureTimeMillis
  * @Isolated: kjører alene, uten andre tester samtidig, slik at tidsmålingene ikke støyes av parallelle tester.
  */
 @Isolated
+@Tag("ytelse")
 class BehandlingRepositoryPostgresPerformanceTest {
     private val ident = "12345678901"
 
