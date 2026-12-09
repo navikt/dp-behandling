@@ -24,6 +24,7 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.YearMonth
 import java.util.UUID
+import kotlin.jvm.java
 import kotlin.random.Random
 import no.nav.dagpenger.ferietillegg.Behov as FerietilleggBehov
 
@@ -375,7 +376,7 @@ internal class Mennesket(
                         ),
                     ),
                 "Beregnet vanlig arbeidstid per uke før tap" to Behovsløsning.Statisk(40),
-                Behov.Sykepenger to Behovsløsning.Statisk(false),
+                Behov.Sykepenger to Behovsløsning.Statisk(scenario.sykepenger),
                 Behov.Omsorgspenger to Behovsløsning.Statisk(false),
                 Behov.Svangerskapspenger to Behovsløsning.Statisk(false),
                 Behov.Foreldrepenger to Behovsløsning.Statisk(false),

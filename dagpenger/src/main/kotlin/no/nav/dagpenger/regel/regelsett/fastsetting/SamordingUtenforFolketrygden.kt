@@ -1,4 +1,5 @@
 package no.nav.dagpenger.regel.regelsett.fastsetting
+
 import no.nav.dagpenger.avklaring.Kontrollpunkt
 import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.aldriSynlig
@@ -42,11 +43,10 @@ import no.nav.dagpenger.regel.OpplysningsTyper.skalSamordnesMedYtelserUtenforFol
 import no.nav.dagpenger.regel.OpplysningsTyper.sumYtelserUtenforFolketrygdenId
 import no.nav.dagpenger.regel.OpplysningsTyper.terskelVedSamordningId
 import no.nav.dagpenger.regel.Porter
-import no.nav.dagpenger.regel.kravPåDagpenger
 import no.nav.dagpenger.regel.oppfyllerKravetTilMinsteinntektEllerVerneplikt
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag.grunnbeløpForDagpengeGrunnlag
 import no.nav.dagpenger.regel.regelsett.fastsetting.DagpengenesStørrelse.arbeidsdagerPerUke
-import no.nav.dagpenger.regel.regelsett.vilkår.Samordning.samordnetDagsats
+import no.nav.dagpenger.regel.regelsett.fastsetting.Samordning.samordnetDagsats
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.prøvingsdato
 
 object SamordingUtenforFolketrygden {

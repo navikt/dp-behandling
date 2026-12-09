@@ -15,7 +15,7 @@ import no.nav.dagpenger.regel.regelsett.fastsetting.DagpengenesStørrelse.antall
 import no.nav.dagpenger.regel.regelsett.fastsetting.DagpengenesStørrelse.dagsatsEtterSamordningMedBarnetillegg
 import no.nav.dagpenger.regel.regelsett.fastsetting.DagpengenesStørrelse.dagsatsUtenBarnetillegg
 import no.nav.dagpenger.regel.regelsett.fastsetting.DagpengenesStørrelse.ukessats
-import no.nav.dagpenger.regel.regelsett.vilkår.Samordning.uføre
+import no.nav.dagpenger.regel.regelsett.fastsetting.Samordning.uføre
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.prøvingsdato
 
 class DagpengensStørrelseSteg : No {

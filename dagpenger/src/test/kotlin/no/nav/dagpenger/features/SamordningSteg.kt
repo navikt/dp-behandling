@@ -15,7 +15,8 @@ import no.nav.dagpenger.regel.RegelverkDagpenger
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag
 import no.nav.dagpenger.regel.regelsett.fastsetting.DagpengenesStørrelse
 import no.nav.dagpenger.regel.regelsett.fastsetting.DagpengenesStørrelse.ukessats
-import no.nav.dagpenger.regel.regelsett.vilkår.Samordning
+import no.nav.dagpenger.regel.regelsett.fastsetting.Samordning
+import no.nav.dagpenger.regel.regelsett.vilkår.SamordningVilkår
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt
 import no.nav.dagpenger.uuid.UUIDv7
 import java.time.LocalDate
@@ -25,7 +26,7 @@ class SamordningSteg : No {
     private val regelsett =
         RegelverkDagpenger.regelsettFor(
             ukessats,
-        )
+        ) + SamordningVilkår.regelsett
     private val opplysninger: Opplysninger = Opplysninger()
     private lateinit var regelkjøring: Regelkjøring
 

@@ -151,6 +151,7 @@ internal class SimulertDagpengerSystem(
         var adminGrupper: List<String> = listOf("enkel-admin"),
         var barn: List<ScenarioBarn> = listOf(),
         var lesGruppe: String = "dagpenger-les",
+        var sykepenger: Boolean = false,
     ) {
         inline fun test(crossinline block: SimulertDagpengerSystem.() -> Unit) {
             withMigratedDb {
