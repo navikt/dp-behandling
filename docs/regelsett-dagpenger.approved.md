@@ -47,7 +47,7 @@ graph LR
   R24["Registrert som arbeidssøker (Vilkår)"]:::Vilkår
   R25["Rettighetstype (Fastsettelse)"]:::Fastsettelse
   R26["Samordning utenfor folketrygden (Fastsettelse)"]:::Fastsettelse
-  R27["Samordning reduserte ytelser (Fastsettelse)"]:::Fastsettelse
+  R27["Samordning reduserte ytelser (Fastsettelse) (Fastsettelse)"]:::Fastsettelse
   R28["Samordning reduserte ytelser (Vilkår)"]:::Vilkår
   R29["Sanksjonsperiode (Fastsettelse)"]:::Fastsettelse
   R30["Streik og lock-out (Vilkår)"]:::Vilkår
@@ -255,9 +255,9 @@ graph LR
 | Reell arbeidssøker (Vilkår) | Søknadstidspunkt (Fastsettelse) | Alder (Vilkår), Rettighetstype (Fastsettelse) | Alder (Vilkår), Minsteinntekt (Vilkår), Rettighetstype (Fastsettelse), Verneplikt (Vilkår) |
 | Registrert som arbeidssøker (Vilkår) | Søknadstidspunkt (Fastsettelse) | Alder (Vilkår) | Alder (Vilkår), Rettighetstype (Fastsettelse) |
 | Rettighetstype (Fastsettelse) | Søknadstidspunkt (Fastsettelse), Verneplikt (Vilkår) | Alder (Vilkår) | - |
-| Samordning utenfor folketrygden (Fastsettelse) | Dagpengegrunnlag (Fastsettelse), Samordning reduserte ytelser (Fastsettelse), Sats og barnetillegg (Fastsettelse), Søknadstidspunkt (Fastsettelse) | kravPåDagpenger | Minsteinntekt (Vilkår), Verneplikt (Vilkår) |
-| Samordning reduserte ytelser (Fastsettelse) | Sats og barnetillegg (Fastsettelse), Søknadstidspunkt (Fastsettelse), Tap av arbeidsinntekt og arbeidstid (Vilkår) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) | - |
-| Samordning reduserte ytelser (Vilkår) | Samordning reduserte ytelser (Fastsettelse), Sats og barnetillegg (Fastsettelse) | kravPåDagpenger | - |
+| Samordning utenfor folketrygden (Fastsettelse) | Dagpengegrunnlag (Fastsettelse), Samordning reduserte ytelser (Fastsettelse) (Fastsettelse), Sats og barnetillegg (Fastsettelse), Søknadstidspunkt (Fastsettelse) | kravPåDagpenger | Minsteinntekt (Vilkår), Verneplikt (Vilkår) |
+| Samordning reduserte ytelser (Fastsettelse) (Fastsettelse) | Sats og barnetillegg (Fastsettelse), Søknadstidspunkt (Fastsettelse), Tap av arbeidsinntekt og arbeidstid (Vilkår) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) | - |
+| Samordning reduserte ytelser (Vilkår) | Samordning reduserte ytelser (Fastsettelse) (Fastsettelse), Sats og barnetillegg (Fastsettelse) | kravPåDagpenger | - |
 | Sanksjonsperiode (Fastsettelse) | Periode (Fastsettelse), Søknadstidspunkt (Fastsettelse) | kravPåDagpenger | - |
 | Streik og lock-out (Vilkår) | - | Minsteinntekt (Vilkår), Verneplikt (Vilkår) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) |
 | Søknad (Vilkår) | Søknadstidspunkt (Fastsettelse) | - | - |
@@ -268,6 +268,6 @@ graph LR
 | Uriktige opplysninger og tilbakeholdelse (Vilkår) | - | - | - |
 | Utdanning (Vilkår) | Søknadstidspunkt (Fastsettelse) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) |
 | Utestengning (Vilkår) | Søknadstidspunkt (Fastsettelse) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) |
-| Fastsettelse av arbeidstid (Fastsettelse) | Reell arbeidssøker (Vilkår), Samordning reduserte ytelser (Fastsettelse), Tap av arbeidsinntekt og arbeidstid (Vilkår) | kravPåDagpenger | Minsteinntekt (Vilkår), Verneplikt (Vilkår) |
+| Fastsettelse av arbeidstid (Fastsettelse) | Reell arbeidssøker (Vilkår), Samordning reduserte ytelser (Fastsettelse) (Fastsettelse), Tap av arbeidsinntekt og arbeidstid (Vilkår) | kravPåDagpenger | Minsteinntekt (Vilkår), Verneplikt (Vilkår) |
 | Verneplikt (Vilkår) | Dagpengegrunnlag (Fastsettelse), Søknadstidspunkt (Fastsettelse) | Alder (Vilkår) | Minsteinntekt (Vilkår), Rettighetstype (Fastsettelse) |
 | Verneplikt (fastsetting) (Fastsettelse) | Dagpengegrunnlag (Fastsettelse), Søknadstidspunkt (Fastsettelse) | Rettighetstype (Fastsettelse) | Verneplikt (Vilkår) |
