@@ -2,7 +2,10 @@ package no.nav.dagpenger.scenario
 
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
+import no.nav.dagpenger.mediator.desember
+import no.nav.dagpenger.mediator.januar
 import no.nav.dagpenger.mediator.november
+import no.nav.dagpenger.opplysning.Gyldighetsperiode
 import no.nav.dagpenger.opplysning.verdier.Beløp
 import no.nav.dagpenger.regel.regelsett.fastsetting.DagpengenesStørrelse.dagsatsEtterSamordningMedBarnetillegg
 import no.nav.dagpenger.regel.regelsett.fastsetting.Samordning.sykepenger
@@ -83,6 +86,42 @@ class SamordningTest {
                 opplysninger(utfallEtterSamordning) {
                     this shouldHaveSize 1
                     single().verdi.verdi shouldBe false
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `Samordning i en periode skal redusere satsen`() {
+        nyttScenario {
+            inntektSiste12Mnd = 500000
+            sykepenger = true
+        }.test {
+            person.søkDagpenger(2.november(2026))
+            behovsløsere.løsTilForslag()
+
+            behandlingsresultatForslag(1) {
+                opplysninger(dagsatsEtterSamordningMedBarnetillegg).single().verdi.verdi shouldBe 1200
+            }
+
+            saksbehandler.leggTilOpplysning(
+                sykepengerDagsats,
+                Beløp(600),
+                "Saksbehandler har lagt til opplysning om dagsats for sykepenger",
+                gyldighetsperiode = Gyldighetsperiode(12.november(2026), 31.desember(2026)),
+            )
+
+            behovsløsere.løsTilForslag()
+
+            behandlingsresultatForslag(2) {
+                rettighetsperioder {
+                    fra(2.november(2026)) harRett true
+                }
+
+                opplysning(dagsatsEtterSamordningMedBarnetillegg) {
+                    fra(2.november(2026)) til 11.november(2026) verdi Beløp(1200)
+                    fra(12.november(2026)) til 31.desember(2026) verdi Beløp(600)
+                    fra(1.januar(2027)) verdi Beløp(1200)
                 }
             }
         }

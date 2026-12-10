@@ -10,6 +10,7 @@ import no.nav.dagpenger.opplysning.Opplysningstype.Companion.beløp
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.boolsk
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.desimaltall
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.heltall
+import no.nav.dagpenger.opplysning.OverlappStrategi
 import no.nav.dagpenger.opplysning.TemporalCollection
 import no.nav.dagpenger.opplysning.dsl.fastsettelse
 import no.nav.dagpenger.opplysning.folketrygden
@@ -144,10 +145,15 @@ object DagpengenesStørrelse {
     private val avrundetMaksSats =
         beløp(AvrundetMaksSatsId, "Avrundet maksimal mulig dagsats avgrenset til 90% av dagpengegrunnlaget", synlig = aldriSynlig)
     internal val harBarnetillegg = boolsk(HarBarnetilleggId, "Har barnetillegg", synlig = aldriSynlig)
-    private val samordnetDagsatsMedBarnetillegg = beløp(SamordnetDagsatsMedBarnetilleggId, "Samordnet dagsats med barnetillegg")
+    private val samordnetDagsatsMedBarnetillegg =
+        beløp(SamordnetDagsatsMedBarnetilleggId, "Samordnet dagsats med barnetillegg", overlappStrategi = OverlappStrategi.BEVAR_HØYRE)
     val ukessats = beløp(UkessatsId, "Ukessats med barnetillegg etter samordning", Legacy, aldriSynlig)
     val dagsatsEtterSamordningMedBarnetillegg =
-        beløp(DagsatsEtterSamordningMedBarnetilleggId, "Dagsats med barnetillegg etter samordning og 90 % regel")
+        beløp(
+            DagsatsEtterSamordningMedBarnetilleggId,
+            "Dagsats med barnetillegg etter samordning og 90 % regel",
+            overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
+        )
     val harSamordnet = boolsk(HarSamordnetId, "Har samordnet")
 
     val regelsett by lazy {

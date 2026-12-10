@@ -3,6 +3,7 @@ package no.nav.dagpenger.regel.regelsett.fastsetting
 import no.nav.dagpenger.avklaring.Kontrollpunkt
 import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.aldriSynlig
+import no.nav.dagpenger.opplysning.OverlappStrategi
 import no.nav.dagpenger.opplysning.dsl.fastsettelse
 import no.nav.dagpenger.opplysning.folketrygden
 import no.nav.dagpenger.opplysning.regel.divisjon
@@ -130,25 +131,33 @@ object SamordingUtenforFolketrygden {
             id = samordnetUkessatsUtenBarnetilleggId,
             beskrivelse = "Samordnet ukessats uten barnetillegg",
             synlig = { it.erSann(skalSamordnesUtenforFolketrygden) },
+            overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
         )
     private val minsteMuligeUkessats =
         Opplysningstype.beløp(
             id = minsteMuligeUkessatsSomKanBrukesId,
             beskrivelse = "Minste mulige ukessats som som kan brukes",
             synlig = aldriSynlig,
+            overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
         )
     private val samordnetUkessatsUtenforFolketrygden =
         Opplysningstype.beløp(
             id = samordnetUkessatsUtenforFolketrygdenId,
             beskrivelse = "Ukessats trukket ned for ytelser utenfor folketrygden",
             synlig = aldriSynlig,
+            overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
         )
     val samordnetUkessats =
-        Opplysningstype.beløp(samordnetUkessatsMedFolketrygdenId, "Samordnet ukessats med ytelser utenfor folketrygden")
+        Opplysningstype.beløp(
+            samordnetUkessatsMedFolketrygdenId,
+            "Samordnet ukessats med ytelser utenfor folketrygden",
+            overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
+        )
     val dagsatsSamordnetUtenforFolketrygden =
         Opplysningstype.beløp(
             dagsatsSamordnetUtenforFolketrygdenId,
             "Dagsats uten barnetillegg samordnet",
+            overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
         )
 
     val regelsett by lazy {
