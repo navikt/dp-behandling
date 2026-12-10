@@ -213,7 +213,7 @@ object Samordning {
                 kapittel = 4,
                 paragraf = 25,
                 tittel = "Samordning med reduserte ytelser fra folketrygden, eller redusert avtalefestet pensjon",
-                kortnavn = "Samordning reduserte ytelser",
+                kortnavn = "Samordning reduserte ytelser (Fastsettelse)",
             ),
         ) {
             forutsetter(Porter.minsteinntektEllerVerneplikt)
