@@ -71,7 +71,7 @@ object Dagpengeperiode {
     private val overterskel12 = boolsk(Overterskel12Id, "Over terskel for 12 måneder", synlig = aldriSynlig)
     private val overterskel36 = boolsk(Overterskel36Id, "Over terskel for 36 måneder", synlig = aldriSynlig)
 
-    private val antallStønadsuker = heltall(AntallStønadsukerId, "Antall stønadsuker", synlig = aldriSynlig, enhet = Enhet.Uker)
+    val antallStønadsuker = heltall(AntallStønadsukerId, "Antall stønadsuker", synlig = aldriSynlig, enhet = Enhet.Uker)
     val antallStønadsdager = heltall(GjenståendeStønadsdagerId, "Antall stønadsdager", synlig = aldriSynlig, enhet = Enhet.Dager)
     private val ingenOrdinærPeriode =
         heltall(

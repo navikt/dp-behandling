@@ -297,6 +297,30 @@ class MigrerYtelseMottakTest {
 
     @ParameterizedTest
     @ValueSource(booleans = [true, false])
+    fun `krever innvilgede verdier og forbrukt egenandel før migrering eller simulering`(simulering: Boolean) {
+        val krav = setOf(Egenandel.egenandel, Dagpengeperiode.antallStønadsuker, Beregning.forbruktEgenandel)
+        val faktagrunnlag =
+            lagFerdigFaktagrunnlag(
+                fødselsdato = LocalDate.of(1990, 1, 1),
+                overstyringer = listOf(Tilleggsopplysning(RegistrertArbeidssøker.registrertArbeidssøker, true)),
+            )
+        val opplysninger =
+            faktagrunnlag.opplysninger
+                .filterNot { (type, _) -> type in krav }
+                .map { (type, verdi) -> opplysning(type, jsonVerdi(verdi)) }
+
+        rapid.sendTestMessage(melding(opplysninger = opplysninger, simulering = simulering))
+
+        verify(exactly = 0) { hendelseMottaker.behandle(any(), any(), any()) }
+        rapid.inspektør.size shouldBe 1
+        val svar = rapid.inspektør.message(0)
+        svar["@event_name"].asString() shouldBe "migrering_manglende_opplysninger"
+        svar["manglendeOpplysninger"].values().map { it["uuid"].asString() }.toSet() shouldBe
+            krav.map { it.id.uuid.toString() }.toSet()
+    }
+
+    @ParameterizedTest
+    @ValueSource(booleans = [true, false])
     @NullSource
     fun `simulering publiserer simulerteOpplysninger mens false og utelatt felt starter behandling`(simulering: Boolean?) {
         val faktagrunnlag = lagFerdigFaktagrunnlag(LocalDate.of(1990, 1, 1))
@@ -838,6 +862,9 @@ class MigrerYtelseMottakTest {
                     Tilleggsopplysning(Beregning.gjenståendeDager, 520, Gyldighetsperiode.kun(LocalDate.of(2026, 1, 4))),
                     Tilleggsopplysning(Beregning.forbrukt, 0, Gyldighetsperiode.kun(LocalDate.of(2026, 1, 4))),
                     Tilleggsopplysning(Beregning.gjenståendeEgenandel, Beløp(0), Gyldighetsperiode.kun(LocalDate.of(2026, 1, 4))),
+                    Tilleggsopplysning(Beregning.forbruktEgenandel, Beløp(0), Gyldighetsperiode.kun(LocalDate.of(2026, 1, 4))),
+                    Tilleggsopplysning(Egenandel.egenandel, Beløp(3000)),
+                    Tilleggsopplysning(Dagpengeperiode.antallStønadsuker, 104),
                 ),
             )
         val opplysninger = event.lagFaktagrunnlag()
@@ -946,6 +973,7 @@ class MigrerYtelseMottakTest {
                     opplysning(Beregning.gjenståendeDager, 3) - "gyldigFraOgMed" - "gyldigTilOgMed",
                     opplysning(Beregning.forbrukt, 257) - "gyldigFraOgMed" - "gyldigTilOgMed",
                     opplysning(Beregning.gjenståendeEgenandel, 500) - "gyldigFraOgMed" - "gyldigTilOgMed",
+                    opplysning(Beregning.forbruktEgenandel, 2500) - "gyldigFraOgMed" - "gyldigTilOgMed",
                     opplysning(Beregning.sisteForbruksdag, "2026-01-02") - "gyldigFraOgMed" - "gyldigTilOgMed",
                 ),
             )
@@ -960,6 +988,7 @@ class MigrerYtelseMottakTest {
             Beregning.gjenståendeDager,
             Beregning.forbrukt,
             Beregning.gjenståendeEgenandel,
+            Beregning.forbruktEgenandel,
             Beregning.sisteForbruksdag,
         ).forEach { type ->
             opplysninger.finnAlle(type).single().gyldighetsperiode shouldBe Gyldighetsperiode.kun(start.minusDays(1))
@@ -1009,6 +1038,26 @@ class MigrerYtelseMottakTest {
                 }
             }
         }
+    }
+
+    @Test
+    fun `godtar null kroner i forbrukt egenandel på saldodato`() {
+        val node =
+            jsonMapper.valueToTree<JsonNode>(
+                listOf(
+                    mapOf(
+                        "uuid" to
+                            Beregning.forbruktEgenandel.id.uuid
+                                .toString(),
+                        "verdi" to 0,
+                    ),
+                ),
+            )
+
+        val saldo = node.tilleggsopplysninger(migreringTidspunkt, opplysningstyper).single()
+
+        saldo.verdi shouldBe Beløp(0)
+        saldo.gyldighetsperiode shouldBe Gyldighetsperiode.kun(migreringTidspunkt.minusDays(1))
     }
 
     @Test
@@ -1133,6 +1182,7 @@ class MigrerYtelseMottakTest {
         listOf(
             opplysning(Beregning.gjenståendeDager, -1),
             opplysning(Beregning.gjenståendeEgenandel, -500),
+            opplysning(Beregning.forbruktEgenandel, -500),
             opplysning(Beregning.sisteForbruksdag, "2026-01-05"),
         ).forEach { saldo ->
             val packet =
@@ -1370,6 +1420,9 @@ class MigrerYtelseMottakTest {
             Tilleggsopplysning(Beregning.gjenståendeDager, 520),
             Tilleggsopplysning(Beregning.forbrukt, 0),
             Tilleggsopplysning(Beregning.gjenståendeEgenandel, Beløp(0)),
+            Tilleggsopplysning(Beregning.forbruktEgenandel, Beløp(0)),
+            Tilleggsopplysning(Egenandel.egenandel, Beløp(3000)),
+            Tilleggsopplysning(Dagpengeperiode.antallStønadsuker, 104),
         )
 
     @Suppress("UNCHECKED_CAST")

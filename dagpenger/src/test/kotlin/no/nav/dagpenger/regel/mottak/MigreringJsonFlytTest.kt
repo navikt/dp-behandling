@@ -7,12 +7,17 @@ import io.mockk.mockk
 import io.mockk.slot
 import io.mockk.verify
 import no.nav.dagpenger.modell.hendelser.MigreringId
+import no.nav.dagpenger.opplysning.verdier.Beløp
 import no.nav.dagpenger.regel.DagpengerRegistrering
 import no.nav.dagpenger.regel.hendelse.MigrerYtelseHendelse
+import no.nav.dagpenger.regel.regelsett.beregning.Beregning
+import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengeperiode
+import no.nav.dagpenger.regel.regelsett.fastsetting.Egenandel
 import no.nav.dagpenger.regelverk.HendelseMottaker
 import no.nav.dagpenger.uuid.UUIDv7
 import org.junit.jupiter.api.Test
 import tools.jackson.databind.json.JsonMapper
+import java.time.LocalDate
 
 class MigreringJsonFlytTest {
     private val jsonMapper = JsonMapper.builder().build()
@@ -35,12 +40,17 @@ class MigreringJsonFlytTest {
                 verify(exactly = 1) { hendelseMottaker.behandle(capture(startet), any(), any()) }
                 (runde > 2) shouldBe true
                 startet.captured.eksternId shouldBe MigreringId(migreringId)
+                val faktagrunnlag = startet.captured.lagFaktagrunnlag()
                 val rapport =
                     startet.captured.forretningsprosess
-                        .regelkjøring(startet.captured.lagFaktagrunnlag())
+                        .regelkjøring(faktagrunnlag)
                         .evaluer()
                 rapport.erFerdig() shouldBe true
                 rapport.mangler shouldBe emptyList()
+                faktagrunnlag.finnOpplysning(Egenandel.egenandel).verdi shouldBe Beløp(2700)
+                faktagrunnlag.finnOpplysning(Dagpengeperiode.antallStønadsuker).verdi shouldBe 81
+                faktagrunnlag.finnOpplysning(Dagpengeperiode.antallStønadsdager).verdi shouldBe 405
+                faktagrunnlag.finnOpplysning(Beregning.forbruktEgenandel, LocalDate.of(2026, 1, 4)).verdi shouldBe Beløp(0)
                 return
             }
 
@@ -118,7 +128,7 @@ class MigreringJsonFlytTest {
                 [
                   {"uuid": "0194881f-940b-76ff-acf5-ba7bcb367233", "verdi": "1990-01-01"},
                   {"uuid": "01992934-66e4-7606-bdd3-c6c9dd420ffd", "verdi": 0},
-                  {"uuid": "01992956-e349-76b1-8f68-c9d481df3a32", "verdi": 520},
+                  {"uuid": "01992956-e349-76b1-8f68-c9d481df3a32", "verdi": 405},
                   {"uuid": "01997b70-a12c-7622-bff8-82a20687e640", "verdi": 0},
                   {
                     "uuid": "0194881f-9413-77ce-92ec-d29700f04244",
@@ -158,6 +168,9 @@ class MigreringJsonFlytTest {
                   {"uuid": "0194881f-9435-72a8-b1ce-9575cbc2a75e", "verdi": false},
                   {"uuid": "0194881f-9435-72a8-b1ce-9575cbc2a75f", "verdi": 37.5},
                   {"uuid": "0194881f-9435-72a8-b1ce-9575cbc2a767", "verdi": 37.5},
+                  {"uuid": "${Egenandel.egenandel.id.uuid}", "verdi": 2700},
+                  {"uuid": "${Dagpengeperiode.antallStønadsuker.id.uuid}", "verdi": 81},
+                  {"uuid": "${Beregning.forbruktEgenandel.id.uuid}", "verdi": 0},
                   {"uuid": "0194881f-9441-7d1b-a06a-6727543a141e", "verdi": true},
                   {"uuid": "0194881f-9442-707b-a6ee-e96c06877bd9", "verdi": true},
                   {"uuid": "0194881f-9442-707b-a6ee-e96c06877bdc", "verdi": true},

@@ -63,7 +63,12 @@ class MigreringsprosessTest {
         val rapport = Migreringsprosess().regelkjøring(opplysninger).evaluer()
 
         rapport.mangler.intersect(Migreringsprosess.kvoterViSkalMigrere) shouldBe
-            setOf(Beregning.gjenståendeDager, Beregning.forbrukt, Beregning.gjenståendeEgenandel)
+            setOf(
+                Beregning.gjenståendeDager,
+                Beregning.forbrukt,
+                Beregning.gjenståendeEgenandel,
+                Beregning.forbruktEgenandel,
+            )
     }
 
     @Test
@@ -359,6 +364,7 @@ class MigreringsprosessTest {
         leggTil(Faktum(Beregning.gjenståendeDager, 260 - forbrukt, saldoperiode))
         leggTil(Faktum(Beregning.forbrukt, forbrukt, saldoperiode))
         leggTil(Faktum(Beregning.gjenståendeEgenandel, Beløp(500), saldoperiode))
+        leggTil(Faktum(Beregning.forbruktEgenandel, Beløp(0), saldoperiode))
     }
 
     private companion object {

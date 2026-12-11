@@ -11,6 +11,8 @@ import no.nav.dagpenger.opplysning.regel.innhentes
 import no.nav.dagpenger.regel.RegelverkDagpenger
 import no.nav.dagpenger.regel.regelsett.beregning.Beregning
 import no.nav.dagpenger.regel.regelsett.fastsetting.DagpengenesStørrelse
+import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengeperiode
+import no.nav.dagpenger.regel.regelsett.fastsetting.Egenandel
 import no.nav.dagpenger.regel.regelsett.fastsetting.PermitteringFastsetting
 import no.nav.dagpenger.regel.regelsett.fastsetting.SamordingUtenforFolketrygden
 import no.nav.dagpenger.regel.regelsett.fastsetting.Samordning
@@ -102,9 +104,13 @@ class Migreringsprosess(
             setOf(
                 Beregning.gjenståendeDager,
                 Beregning.forbrukt,
+                Beregning.forbruktEgenandel,
                 Beregning.gjenståendeEgenandel,
                 Beregning.sisteForbruksdag,
             ) + kvoterViSetterDersomVilkårErTrue.values.flatMap { listOf(it.forbruksteller, it.gjenstående, it.sisteForbruk) }
+
+        private val fastsettingerViSkalBeOm: Set<Opplysningstype<*>> =
+            setOf(Dagpengeperiode.antallStønadsuker, Egenandel.egenandel)
 
         val setMedopplysningerViAlltidSkalBeOm =
             setOf(
@@ -157,7 +163,11 @@ class Migreringsprosess(
         regelverksdato: LocalDate,
         opplysningerPåPrøvingsdato: LesbarOpplysninger,
     ) = super.produsenter(regelverksdato, opplysningerPåPrøvingsdato).mapValues { (type, regel) ->
-        if (regel is Utgangspunkt<*> && type.id in opplysningerViAlltidSkalBeOm) type.somEkstern() else regel
+        when {
+            type in fastsettingerViSkalBeOm -> type.somEkstern()
+            regel is Utgangspunkt<*> && type.id in opplysningerViAlltidSkalBeOm -> type.somEkstern()
+            else -> regel
+        }
     } +
         (manglendeKvoter(opplysningerPåPrøvingsdato) + betingedeOpplysninger(opplysningerPåPrøvingsdato))
             .associateWith { it.somEkstern() }
@@ -181,6 +191,7 @@ class Migreringsprosess(
             mutableSetOf<Opplysningstype<*>>(
                 Beregning.gjenståendeDager,
                 Beregning.forbrukt,
+                Beregning.forbruktEgenandel,
                 Beregning.gjenståendeEgenandel,
             )
         if (harForbruk(Beregning.forbrukt)) nødvendige.add(Beregning.sisteForbruksdag)

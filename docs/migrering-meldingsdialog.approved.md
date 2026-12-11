@@ -6,14 +6,14 @@ Opplysningstype-UUID-er, faktaverdier og gyldighetsdatoer er beholdt.
 | Runde | Retning | Melding | Opplysninger |
 | --- | --- | --- | --- |
 | 1 | Avsender → mottak | `migrering_startet` | 0 totalt (nye: 0) |
-| 1 | Mottak → avsender | `migrering_manglende_opplysninger` | 4 mangler |
-| 2 | Avsender → mottak | `migrering_startet` | 4 totalt (nye: 4) |
+| 1 | Mottak → avsender | `migrering_manglende_opplysninger` | 5 mangler |
+| 2 | Avsender → mottak | `migrering_startet` | 5 totalt (nye: 5) |
 | 2 | Mottak → avsender | `migrering_manglende_opplysninger` | 10 mangler |
-| 3 | Avsender → mottak | `migrering_startet` | 14 totalt (nye: 10) |
+| 3 | Avsender → mottak | `migrering_startet` | 15 totalt (nye: 10) |
 | 3 | Mottak → avsender | `migrering_manglende_opplysninger` | 19 mangler |
-| 4 | Avsender → mottak | `migrering_startet` | 33 totalt (nye: 19) |
-| 4 | Mottak → avsender | `migrering_manglende_opplysninger` | 3 mangler |
-| 5 | Avsender → mottak | `migrering_startet` | 36 totalt (nye: 3) |
+| 4 | Avsender → mottak | `migrering_startet` | 34 totalt (nye: 19) |
+| 4 | Mottak → avsender | `migrering_manglende_opplysninger` | 5 mangler |
+| 5 | Avsender → mottak | `migrering_startet` | 39 totalt (nye: 5) |
 
 ## Runde 1
 
@@ -46,6 +46,7 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
 | Manglende UUID | Navn |
 | --- | --- |
 | 0194881f-940b-76ff-acf5-ba7bcb367233 | Fødselsdato |
+| 01973a27-d8b3-7ffd-a81a-a3826963b079 | Forbrukt egenandel |
 | 01992934-66e4-7606-bdd3-c6c9dd420ffd | Antall dager som er forbrukt |
 | 01992956-e349-76b1-8f68-c9d481df3a32 | Antall dager som gjenstår |
 | 01997b70-a12c-7622-bff8-82a20687e640 | Gjenstående egenandel |
@@ -75,6 +76,9 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "uuid" : "0194881f-940b-76ff-acf5-ba7bcb367233",
     "navn" : "Fødselsdato"
   }, {
+    "uuid" : "01973a27-d8b3-7ffd-a81a-a3826963b079",
+    "navn" : "Forbrukt egenandel"
+  }, {
     "uuid" : "01992934-66e4-7606-bdd3-c6c9dd420ffd",
     "navn" : "Antall dager som er forbrukt"
   }, {
@@ -103,6 +107,7 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
 | UUID | Navn | Verdi | Fra og med | Til og med |
 | --- | --- | --- | --- | --- |
 | 0194881f-940b-76ff-acf5-ba7bcb367233 | Fødselsdato | "1990-01-01" | 2026-01-05 | Ingen sluttdato |
+| 01973a27-d8b3-7ffd-a81a-a3826963b079 | Forbrukt egenandel | 0 | 2026-01-04 | 2026-01-04 |
 | 01992934-66e4-7606-bdd3-c6c9dd420ffd | Antall dager som er forbrukt | 0 | 2026-01-04 | 2026-01-04 |
 | 01992956-e349-76b1-8f68-c9d481df3a32 | Antall dager som gjenstår | 520 | 2026-01-04 | 2026-01-04 |
 | 01997b70-a12c-7622-bff8-82a20687e640 | Gjenstående egenandel | 0 | 2026-01-04 | 2026-01-04 |
@@ -122,6 +127,12 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "navn" : "Fødselsdato",
     "verdi" : "1990-01-01",
     "gyldigFraOgMed" : "2026-01-05"
+  }, {
+    "uuid" : "01973a27-d8b3-7ffd-a81a-a3826963b079",
+    "navn" : "Forbrukt egenandel",
+    "verdi" : 0,
+    "gyldigFraOgMed" : "2026-01-04",
+    "gyldigTilOgMed" : "2026-01-04"
   }, {
     "uuid" : "01992934-66e4-7606-bdd3-c6c9dd420ffd",
     "navn" : "Antall dager som er forbrukt",
@@ -176,6 +187,12 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "navn" : "Fødselsdato",
     "verdi" : "1990-01-01",
     "gyldigFraOgMed" : "2026-01-05"
+  }, {
+    "uuid" : "01973a27-d8b3-7ffd-a81a-a3826963b079",
+    "navn" : "Forbrukt egenandel",
+    "verdi" : 0,
+    "gyldigFraOgMed" : "2026-01-04",
+    "gyldigTilOgMed" : "2026-01-04"
   }, {
     "uuid" : "01992934-66e4-7606-bdd3-c6c9dd420ffd",
     "navn" : "Antall dager som er forbrukt",
@@ -280,6 +297,12 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "navn" : "Fødselsdato",
     "verdi" : "1990-01-01",
     "gyldigFraOgMed" : "2026-01-05"
+  }, {
+    "uuid" : "01973a27-d8b3-7ffd-a81a-a3826963b079",
+    "navn" : "Forbrukt egenandel",
+    "verdi" : 0,
+    "gyldigFraOgMed" : "2026-01-04",
+    "gyldigTilOgMed" : "2026-01-04"
   }, {
     "uuid" : "01992934-66e4-7606-bdd3-c6c9dd420ffd",
     "navn" : "Antall dager som er forbrukt",
@@ -482,6 +505,12 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "navn" : "Fødselsdato",
     "verdi" : "1990-01-01",
     "gyldigFraOgMed" : "2026-01-05"
+  }, {
+    "uuid" : "01973a27-d8b3-7ffd-a81a-a3826963b079",
+    "navn" : "Forbrukt egenandel",
+    "verdi" : 0,
+    "gyldigFraOgMed" : "2026-01-04",
+    "gyldigTilOgMed" : "2026-01-04"
   }, {
     "uuid" : "01992934-66e4-7606-bdd3-c6c9dd420ffd",
     "navn" : "Antall dager som er forbrukt",
@@ -762,6 +791,12 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "verdi" : "1990-01-01",
     "gyldigFraOgMed" : "2026-01-05"
   }, {
+    "uuid" : "01973a27-d8b3-7ffd-a81a-a3826963b079",
+    "navn" : "Forbrukt egenandel",
+    "verdi" : 0,
+    "gyldigFraOgMed" : "2026-01-04",
+    "gyldigTilOgMed" : "2026-01-04"
+  }, {
     "uuid" : "01992934-66e4-7606-bdd3-c6c9dd420ffd",
     "navn" : "Antall dager som er forbrukt",
     "verdi" : 0,
@@ -1026,6 +1061,8 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
 | 0194881f-9428-74d5-b160-f63a4c61a23b | Barn fra register/søknad/saksbehandler |
 | 0194881f-942e-7cb0-aa59-05ea449d88e0 | Oppgitt andre ytelser utenfor NAV i søknaden |
 | 0194881f-9435-72a8-b1ce-9575cbc2a767 | Beregnet vanlig arbeidstid per uke før tap |
+| 0194881f-943d-77a7-969c-147999f15456 | Antall stønadsuker |
+| 0194881f-943f-78d9-b874-00a4944c54ef | Egenandel |
 
 <details>
 <summary>Hele JSON-meldingen</summary>
@@ -1042,6 +1079,12 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "navn" : "Fødselsdato",
     "verdi" : "1990-01-01",
     "gyldigFraOgMed" : "2026-01-05"
+  }, {
+    "uuid" : "01973a27-d8b3-7ffd-a81a-a3826963b079",
+    "navn" : "Forbrukt egenandel",
+    "verdi" : 0,
+    "gyldigFraOgMed" : "2026-01-04",
+    "gyldigTilOgMed" : "2026-01-04"
   }, {
     "uuid" : "01992934-66e4-7606-bdd3-c6c9dd420ffd",
     "navn" : "Antall dager som er forbrukt",
@@ -1314,6 +1357,12 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
   }, {
     "uuid" : "0194881f-9435-72a8-b1ce-9575cbc2a767",
     "navn" : "Beregnet vanlig arbeidstid per uke før tap"
+  }, {
+    "uuid" : "0194881f-943d-77a7-969c-147999f15456",
+    "navn" : "Antall stønadsuker"
+  }, {
+    "uuid" : "0194881f-943f-78d9-b874-00a4944c54ef",
+    "navn" : "Egenandel"
   } ],
   "@forårsaket_av" : {
     "id" : "<id>",
@@ -1336,6 +1385,8 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
 | 0194881f-9428-74d5-b160-f63a4c61a23b | Barn fra register/søknad/saksbehandler | Strukturert verdi (se JSON) | 2026-01-05 | Ingen sluttdato |
 | 0194881f-942e-7cb0-aa59-05ea449d88e0 | Oppgitt andre ytelser utenfor NAV i søknaden | false | 2026-01-05 | Ingen sluttdato |
 | 0194881f-9435-72a8-b1ce-9575cbc2a767 | Beregnet vanlig arbeidstid per uke før tap | 37.5 | 2026-01-05 | Ingen sluttdato |
+| 0194881f-943d-77a7-969c-147999f15456 | Antall stønadsuker | 104 | 2026-01-05 | Ingen sluttdato |
+| 0194881f-943f-78d9-b874-00a4944c54ef | Egenandel | 3000 | 2026-01-05 | Ingen sluttdato |
 
 <details>
 <summary>Hele JSON-meldingen</summary>
@@ -1352,6 +1403,12 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "navn" : "Fødselsdato",
     "verdi" : "1990-01-01",
     "gyldigFraOgMed" : "2026-01-05"
+  }, {
+    "uuid" : "01973a27-d8b3-7ffd-a81a-a3826963b079",
+    "navn" : "Forbrukt egenandel",
+    "verdi" : 0,
+    "gyldigFraOgMed" : "2026-01-04",
+    "gyldigTilOgMed" : "2026-01-04"
   }, {
     "uuid" : "01992934-66e4-7606-bdd3-c6c9dd420ffd",
     "navn" : "Antall dager som er forbrukt",
@@ -1620,6 +1677,16 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "uuid" : "0194881f-9435-72a8-b1ce-9575cbc2a767",
     "navn" : "Beregnet vanlig arbeidstid per uke før tap",
     "verdi" : 37.5,
+    "gyldigFraOgMed" : "2026-01-05"
+  }, {
+    "uuid" : "0194881f-943d-77a7-969c-147999f15456",
+    "navn" : "Antall stønadsuker",
+    "verdi" : 104,
+    "gyldigFraOgMed" : "2026-01-05"
+  }, {
+    "uuid" : "0194881f-943f-78d9-b874-00a4944c54ef",
+    "navn" : "Egenandel",
+    "verdi" : 3000,
     "gyldigFraOgMed" : "2026-01-05"
   } ]
 }

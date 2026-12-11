@@ -49,7 +49,7 @@ Publiseres når en behandling av en søknad avbrytes uten å bli ferdigstilt
 
 Tynn hendelse med henvisning til søknadId og eventuell årsak. Publiseres på rapid-topicet, ikke via HTTP.
 
-Schema: [`SoknadsbehandlingAvbrutt`](../openapi/src/main/resources/behandling-api.yaml#L2169)
+Schema: [`SoknadsbehandlingAvbrutt`](../openapi/src/main/resources/behandling-api.yaml#L2170)
 
 ### `søknadsbehandling_ferdig`
 
@@ -57,7 +57,7 @@ Publiseres når en behandling av en søknad er ferdigstilt
 
 Tynn hendelse med henvisning til søknadId og utfallet av behandlingen (avgjørelse og rettighetsperioder). Publiseres på rapid-topicet, ikke via HTTP.
 
-Schema: [`SoknadsbehandlingFerdig`](../openapi/src/main/resources/behandling-api.yaml#L2138)
+Schema: [`SoknadsbehandlingFerdig`](../openapi/src/main/resources/behandling-api.yaml#L2139)
 
 ### `søknadsbehandling_opprettet`
 
@@ -65,5 +65,5 @@ Publiseres når en behandling av en søknad opprettes
 
 Tynn hendelse med henvisning til søknadId. Publiseres på rapid-topicet, ikke via HTTP.
 
-Schema: [`SoknadsbehandlingOpprettet`](../openapi/src/main/resources/behandling-api.yaml#L2115)
+Schema: [`SoknadsbehandlingOpprettet`](../openapi/src/main/resources/behandling-api.yaml#L2116)
 
