@@ -70,7 +70,7 @@ internal class OpplysningSvarMottak(
     }
 
     private val skipBehovId = emptyList<String>()
-    private val skipBehandlingsId = listOf("01a17825-1d69-775e-a5b9-3ef7098d9ab2")
+    private val skipBehandlingsId = listOf("01a25fcd-aa0b-76b1-b020-957fe4017235")
 
     @WithSpan
     override fun onPacket(
