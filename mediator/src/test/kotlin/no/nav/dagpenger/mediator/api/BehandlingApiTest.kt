@@ -419,7 +419,7 @@ internal class BehandlingApiTest {
             saksbehandler.beslutt()
 
             // Opprett behandling for arbeidssøkerperiode (denne har avklaring
-            person.avsluttArbeidssøkerperiode(5.januar(2018))
+            saksbehandler.omgjørBehandling(5.januar(2018))
 
             // Send inn meldekort, den blir automatisk ferdig med engang
             person.sendInnMeldekort(1)
@@ -437,7 +437,7 @@ internal class BehandlingApiTest {
 
             behandlinger.map { it.behandletHendelse.type } shouldContainInOrder
                 listOf(
-                    HendelseDTOTypeDTO.ARBEIDSSØKERPERIODE,
+                    HendelseDTOTypeDTO.OMGJØRING,
                     HendelseDTOTypeDTO.MELDEKORT,
                     HendelseDTOTypeDTO.SØKNAD,
                 )
