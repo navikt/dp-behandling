@@ -57,7 +57,21 @@ application {
     mainClass.set("no.nav.dagpenger.mediator.AppKt")
 }
 
+// Ytelsestester (@Tag("ytelse")) kjøres ikke sammen med vanlige tester: `./gradlew :mediator:ytelsestest`
+val ytelsestest by tasks.registering(Test::class) {
+    description = "Kjører ytelsestester"
+    group = "verification"
+    testClassesDirs =
+        sourceSets.test
+            .get()
+            .output.classesDirs
+    classpath = sourceSets.test.get().runtimeClasspath
+    useJUnitPlatform { includeTags("ytelse") }
+    systemProperty("junit.jupiter.execution.parallel.enabled", "false")
+}
+
 tasks.test {
+    useJUnitPlatform { excludeTags("ytelse") }
     val erCI = System.getenv("CI")?.toBoolean() == true
     val defaultParallelism = if (erCI) 1 else 8
     val parallelism = System.getenv("TEST_PARALLELISM")?.toInt() ?: defaultParallelism
