@@ -60,10 +60,11 @@ class Omgjøringsprosess : Forretningsprosess(RegelverkDagpenger) {
         opplysninger: LesbarOpplysninger,
         opplysningstype: Opplysningstype<*>,
     ): Boolean =
-        regelverk.kanOppfriske(opplysningstype) || (
-            // Gjør det mulig å oppfriske vurderingen av minsteinntekt om den siste vurderingen er false (avslag)
-            opplysningstype == minsteinntekt && !opplysninger.finnAlle(minsteinntekt).last().verdi
-        )
+        regelverk.kanOppfriske(opplysningstype) ||
+            (
+                // Gjør det mulig å oppfriske vurderingen av minsteinntekt om den siste vurderingen er false (avslag)
+                opplysningstype == minsteinntekt && !opplysninger.finnAlle(minsteinntekt).last().verdi
+            )
 
     override fun kontrollpunkter() =
         listOf(OmgjøringUtenKlageKontroll, SkalOmgjøringUtenKlageVurderesKontroll, Utdanning.MeldekortMedUtdanningKontroll)
