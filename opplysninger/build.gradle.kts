@@ -11,7 +11,7 @@ dependencies {
     api("org.javamoney:moneta:1.4.5")
     api(libs.dp.grunnbelop)
     api(libs.kotlin.logging)
-    api("no.nav.dagpenger:aktivitetslogg:20261119.51.08deca")
+    api("no.nav.dagpenger:aktivitetslogg:20261211.52.ff3fc7")
     implementation(libs.otel.instrumentation.annotations)
     implementation(libs.otel.api)
 
