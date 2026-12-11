@@ -148,9 +148,9 @@ graph LR
   R0 -->|skalVurderes| R23
   R25 -->|skalVurderes| R23
   R25 -->|påvirkerResultat| R23
+  R0 -->|påvirkerResultat| R23
   R14 -->|påvirkerResultat| R23
   R40 -->|påvirkerResultat| R23
-  R0 -->|påvirkerResultat| R23
   R32 -->|data| R24
   R0 -->|skalVurderes| R24
   R0 -->|påvirkerResultat| R24

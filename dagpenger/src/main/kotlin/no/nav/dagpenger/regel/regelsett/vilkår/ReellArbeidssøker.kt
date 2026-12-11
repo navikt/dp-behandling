@@ -165,7 +165,7 @@ object ReellArbeidssøker {
             avklaring(IkkeRegistrertSomArbeidsøker)
 
             påvirkerResultat {
-                if (!it.erSann(skalReellArbeidssøkerVurderes) && !oppfyllerKravetTilMinsteinntektEllerVerneplikt(it)) {
+                if (!it.erSann(skalReellArbeidssøkerVurderes)) {
                     return@påvirkerResultat false
                 }
                 it.erSann(kravTilAlder) || oppfyllerKravetTilMinsteinntektEllerVerneplikt(it)
