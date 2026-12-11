@@ -20,11 +20,9 @@ import no.nav.dagpenger.regel.OpplysningsTyper.FødselsdatoId
 import no.nav.dagpenger.regel.OpplysningsTyper.KravTilAlderId
 import no.nav.dagpenger.regel.OpplysningsTyper.SisteDagIMånedId
 import no.nav.dagpenger.regel.OpplysningsTyper.SisteMånedId
-import no.nav.dagpenger.regel.regelsett.beregning.Beregning.meldeperiode
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.prøvingsdato
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.søknadIdOpplysningstype
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.søknadsdato
-import java.time.LocalDate
 
 object Alderskrav {
     val fødselsdato = dato(FødselsdatoId, "Fødselsdato", Opplysningsformål.Bruker)
@@ -64,14 +62,4 @@ object Alderskrav {
         }
 
     val TilleggsopplysningsKontroll = Kontrollpunkt(Avklaringspunkter.HarTilleggsopplysninger) { it.har(søknadIdOpplysningstype) }
-
-    val StansAlderKontroll =
-        Kontrollpunkt(Avklaringspunkter.StansAlder) { opplysninger ->
-            // Skal kun kjøre når det er meldekort som beregnes
-            if (opplysninger.mangler(meldeperiode)) {
-                return@Kontrollpunkt false
-            }
-            return@Kontrollpunkt opplysninger.har(kravTilAlder, gjelderFor = LocalDate.MAX) &&
-                !opplysninger.erSann(kravTilAlder, gjelderFor = LocalDate.MAX)
-        }
 }

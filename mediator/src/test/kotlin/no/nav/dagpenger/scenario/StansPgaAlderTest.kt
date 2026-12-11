@@ -1,7 +1,7 @@
 package no.nav.dagpenger.scenario
 
 import com.github.navikt.tbd_libs.rapids_and_rivers.asLocalDate
-import io.kotest.matchers.collections.shouldContain
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import no.nav.dagpenger.mediator.juli
 import no.nav.dagpenger.mediator.juni
@@ -23,7 +23,7 @@ class StansPgaAlderTest {
             saksbehandler.godkjenn()
             saksbehandler.beslutt()
 
-            behandlingsresultat {
+            behandlingsresultat(1) {
                 rettighetsperioder {
                     fra(23.juni(2025)) harRett true
                 }
@@ -32,7 +32,7 @@ class StansPgaAlderTest {
             person.sendInnMeldekort(1)
             meldekortBatch(markerFerdig = false)
 
-            behandlingsresultatForslag {
+            behandlingsresultat(2) {
                 rettighetsperioder {
                     fra(23.juni(2025)) til 30.juni(2025) harRett true
                     fra(1.juli(2025)) harRett false
@@ -50,7 +50,7 @@ class StansPgaAlderTest {
                         .maxOfOrNull { it.path("dato").asLocalDate() }
                 sisteUtbetalteDag shouldBe 30.juni(2025)
             }
-            saksbehandler.åpneAvklaringer().map { it.kode } shouldContain "StansAlder"
+            saksbehandler.åpneAvklaringer().map { it.kode } shouldNotContain "StansAlder"
         }
     }
 }
