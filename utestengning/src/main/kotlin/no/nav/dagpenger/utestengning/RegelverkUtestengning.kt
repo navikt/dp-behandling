@@ -2,6 +2,7 @@ package no.nav.dagpenger.utestengning
 
 import no.nav.dagpenger.opplysning.Avgjørelse
 import no.nav.dagpenger.opplysning.LesbarOpplysninger
+import no.nav.dagpenger.opplysning.OpplysningMigreringer
 import no.nav.dagpenger.opplysning.Regelverk
 import no.nav.dagpenger.opplysning.RegelverkType
 import no.nav.dagpenger.opplysning.Rettighetsperiode
@@ -17,6 +18,7 @@ val RegelverkUtestengning =
         utbetalingsberegning = Utbetalingsberegning { emptyList() },
         avgjørelsesberegning = ::utestengningAvgjørelse,
         kanOppfriskes = { false },
+        opplysningMigrering = OpplysningMigreringer(),
         UtestengningVilkår.regelsett,
     )
 

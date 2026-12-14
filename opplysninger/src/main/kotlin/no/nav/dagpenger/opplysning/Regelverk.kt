@@ -54,14 +54,38 @@ fun interface Avgjørelsesberegning {
     fun avgjørelse(opplysninger: LesbarOpplysninger): Avgjørelse
 }
 
+interface OpplysningMigrering {
+    fun kjørMigreringer(kontekst: Prosesskontekst)
+}
+
+class OpplysningMigreringer : OpplysningMigrering {
+    private val migreringer: MutableList<Migrering> = mutableListOf()
+    constructor(vararg migrering: Migrering) {
+        migreringer.addAll(migrering)
+    }
+
+    fun registrer(migrering: Migrering) = migreringer.add(migrering)
+
+    /**
+     * Kjøres når en behandling lastes fra lagring. En feil i en migrering skal ikke stoppe lastingen,
+     * så den logges og de andre migreringene kjører videre.
+     */
+    override fun kjørMigreringer(kontekst: Prosesskontekst) =
+        migreringer.filter { it.skalMigrere(kontekst) }.forEach { migrering ->
+
+            migrering.migrer(kontekst)
+        }
+}
+
 class Regelverk(
     val navn: RegelverkType,
     private val rettighetsperiodeberegning: Rettighetsperiodeberegning = Rettighetsperiodeberegning { emptyList() },
     private val utbetalingsberegning: Utbetalingsberegning = Utbetalingsberegning { emptyList() },
     private val avgjørelsesberegning: Avgjørelsesberegning = Avgjørelsesberegning { Avgjørelse.Uavklart },
     private val kanOppfriskes: (Opplysningstype<*>) -> Boolean = { false },
+    private val opplysningMigrering: OpplysningMigrering = OpplysningMigreringer(),
     vararg regelsett: Regelsett,
-) {
+) : OpplysningMigrering {
     private val produsent = regelsett.flatMap { rs -> rs.produserer.map { it to rs } }.toMap()
     val produserer = regelsett.flatMap { it.produserer }.toSet()
     val regelsett = regelsett.toList()
@@ -83,6 +107,10 @@ class Regelverk(
         }
 
         return nødvendigeRegelsett.toSet()
+    }
+
+    override fun kjørMigreringer(kontekst: Prosesskontekst) {
+        opplysningMigrering.kjørMigreringer(kontekst)
     }
 
     fun regeltreFor(opplysningstype: Opplysningstype<*>): DAG<Regelsett, String> {

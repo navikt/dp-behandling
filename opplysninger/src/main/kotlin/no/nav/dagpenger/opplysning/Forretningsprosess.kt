@@ -1,5 +1,6 @@
 package no.nav.dagpenger.opplysning
 
+import io.github.oshai.kotlinlogging.KotlinLogging
 import io.opentelemetry.api.GlobalOpenTelemetry
 import no.nav.dagpenger.aktivitetslogg.Aktivitetskontekst
 import no.nav.dagpenger.aktivitetslogg.Aktivitetslogg
@@ -10,7 +11,7 @@ import java.time.LocalDate
 
 abstract class Forretningsprosess(
     val regelverk: Regelverk,
-) {
+) : OpplysningMigrering {
     private val plugins: MutableList<ProsessPlugin> = mutableListOf()
 
     val navn: String get() = this.javaClass.simpleName
@@ -39,6 +40,16 @@ abstract class Forretningsprosess(
 
     fun registrer(handler: ProsessPlugin) = plugins.add(handler)
 
+    override fun kjørMigreringer(kontekst: Prosesskontekst) {
+        tracer.medSpan("forretningsprosess.kjørMigreringer", mapOf("prosess" to navn)) {
+            try {
+                regelverk.kjørMigreringer(kontekst)
+            } catch (e: Exception) {
+                logger.error(e) { "Feil i kjøring av migreringer" }
+            }
+        }
+    }
+
     fun kjørUnderOpprettelse(kontekst: Prosesskontekst) =
         tracer.medSpan("forretningsprosess.kjørUnderOpprettelse", mapOf("prosess" to navn)) {
             plugins.forEach { it.underOpprettelse(kontekst) }
@@ -65,6 +76,7 @@ abstract class Forretningsprosess(
             .associateBy { it.produserer }
 
     private companion object {
+        private val logger = KotlinLogging.logger {}
         private val tracer = GlobalOpenTelemetry.getTracer(Forretningsprosess::class.java.name)
     }
 }
@@ -75,6 +87,18 @@ interface ProsessPlugin : Aktivitetskontekst {
     fun etterRegelkjøring(kontekst: Prosesskontekst) {}
 
     fun regelkjøringFerdig(kontekst: Prosesskontekst) {}
+}
+
+/**
+ * Retter opp opplysninger i behandlinger som ble laget før en endring i regelverket eller modellen.
+ * Kjøres hver gang en behandling lastes, så en migrering må være idempotent og bare legge til opplysninger.
+ */
+interface Migrering {
+    val navn: String get() = this.javaClass.simpleName
+
+    fun migrer(kontekst: Prosesskontekst)
+
+    fun skalMigrere(kontekst: Prosesskontekst): Boolean
 }
 
 data class Prosesskontekst(

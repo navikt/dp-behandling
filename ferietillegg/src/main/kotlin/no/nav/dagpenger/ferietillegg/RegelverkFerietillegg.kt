@@ -3,6 +3,7 @@ package no.nav.dagpenger.ferietillegg
 import no.nav.dagpenger.opplysning.Avgjørelse
 import no.nav.dagpenger.opplysning.LesbarOpplysninger
 import no.nav.dagpenger.opplysning.LesbarOpplysninger.Filter.Egne
+import no.nav.dagpenger.opplysning.OpplysningMigreringer
 import no.nav.dagpenger.opplysning.Regelverk
 import no.nav.dagpenger.opplysning.RegelverkType
 import no.nav.dagpenger.opplysning.Rettighetsperiode
@@ -17,6 +18,7 @@ val RegelverkFerietillegg =
         utbetalingsberegning = ::ferietilleggUtbetalinger,
         avgjørelsesberegning = ::ferietilleggAvgjørelse,
         kanOppfriskes = { false },
+        opplysningMigrering = OpplysningMigreringer(),
         KravPåFerietillegg.regelsett,
         FerietilleggBeløp.regelsett,
     )

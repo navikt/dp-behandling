@@ -8,6 +8,7 @@ import no.nav.dagpenger.opplysning.RegelverkType
 import no.nav.dagpenger.opplysning.Rettighetsperiode
 import no.nav.dagpenger.opplysning.Utbetaling
 import no.nav.dagpenger.opplysning.Ytelsestype
+import no.nav.dagpenger.regel.migrering.SisteForbruksdagMigrering
 import no.nav.dagpenger.regel.regelsett.beregning.Beregning
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag.grunnbeløpForDagpengeGrunnlag
@@ -66,6 +67,11 @@ private val kanOppfriskes =
         registrertArbeidssøker,
     )
 
+val regelverkDagpenger =
+    no.nav.dagpenger.opplysning.OpplysningMigreringer(
+        SisteForbruksdagMigrering(),
+    )
+
 val RegelverkDagpengerNavn = RegelverkType("Dagpenger")
 val RegelverkDagpenger =
     Regelverk(
@@ -74,6 +80,7 @@ val RegelverkDagpenger =
         utbetalingsberegning = ::dagpengerUtbetalinger,
         avgjørelsesberegning = ::dagpengerAvgjørelse,
         kanOppfriskes = { kanOppfriskes.contains(it) },
+        opplysningMigrering = regelverkDagpenger,
         Alderskrav.regelsett,
         Beregning.regelsett,
         Dagpengegrunnlag.regelsett,

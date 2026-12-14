@@ -47,8 +47,6 @@ class Søknadsprosess : Forretningsprosess(RegelverkDagpenger) {
         registrer(RettighetsperiodePlugin(regelverk, slåSammenLike = false))
         // Denne flytter prøvinsgdato når rettighetsperiode endres. Det fører til at opptjeningstid og andre tidssensitive behov blir løst på nytt
         registrer(PrøvingsdatoPlugin())
-        // Eldre saker mangler siste forbruksdag, som trengs for å vurdere gjenopptak
-        registrer(SisteForbruksdagPlugin())
     }
 
     override fun regelkjøring(opplysninger: Opplysninger): Regelkjøring {

@@ -142,7 +142,7 @@ class Behandling private constructor(
             besluttet = besluttet,
             tilstand = fraType(tilstand, sistEndretTilstand),
             avklaringer = avklaringer,
-        )
+        ).also { it.migrer() }
 
         fun List<Behandlingkjede>.finn(behandlingId: UUID) =
             try {
@@ -153,6 +153,11 @@ class Behandling private constructor(
     }
 
     fun tilstand() = Pair(tilstand.type, tilstand.opprettet)
+
+    private fun migrer() {
+        if (tilstand is Avbrutt || tilstand is Ferdig) return
+        forretningsprosess.kjørMigreringer(Prosesskontekst(opplysninger))
+    }
 
     val sistEndret get() = tilstand.opprettet
 

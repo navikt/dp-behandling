@@ -1,9 +1,8 @@
-package no.nav.dagpenger.regel.prosess
+package no.nav.dagpenger.regel.migrering
 
-import no.nav.dagpenger.aktivitetslogg.SpesifikkKontekst
 import no.nav.dagpenger.opplysning.Faktum
 import no.nav.dagpenger.opplysning.Gyldighetsperiode
-import no.nav.dagpenger.opplysning.ProsessPlugin
+import no.nav.dagpenger.opplysning.Migrering
 import no.nav.dagpenger.opplysning.Prosesskontekst
 import no.nav.dagpenger.regel.regelsett.beregning.Beregning
 
@@ -11,10 +10,9 @@ import no.nav.dagpenger.regel.regelsett.beregning.Beregning
  * Saker som ble beregnet før [Beregning.sisteForbruksdag] ble skrevet av kvotetellingen mangler opplysningen.
  * Gjenopptak er avhengig av den, så vi utleder den fra dagene som har ført til forbruk.
  */
-class SisteForbruksdagPlugin : ProsessPlugin {
-    override fun underOpprettelse(kontekst: Prosesskontekst) {
+class SisteForbruksdagMigrering : Migrering {
+    override fun migrer(kontekst: Prosesskontekst) {
         val opplysninger = kontekst.opplysninger
-        if (opplysninger.har(Beregning.sisteForbruksdag)) return
 
         val sisteForbruksdag =
             opplysninger
@@ -23,10 +21,9 @@ class SisteForbruksdagPlugin : ProsessPlugin {
                 .maxOfOrNull { it.gyldighetsperiode.tilOgMed }
                 ?: return
 
-        kontekst.kontekst(this)
-        kontekst.info("Utleder ${Beregning.sisteForbruksdag.navn} til $sisteForbruksdag fra dager med forbruk")
         opplysninger.leggTil(Faktum(Beregning.sisteForbruksdag, sisteForbruksdag, Gyldighetsperiode(sisteForbruksdag)))
     }
 
-    override fun toSpesifikkKontekst() = SpesifikkKontekst("SisteForbruksdagPlugin")
+    override fun skalMigrere(kontekst: Prosesskontekst): Boolean =
+        kontekst.opplysninger.har(Beregning.meldeperiode) && kontekst.opplysninger.mangler(Beregning.sisteForbruksdag)
 }
