@@ -3,6 +3,7 @@ package no.nav.dagpenger.regel
 import no.nav.dagpenger.opplysning.Avgjørelse
 import no.nav.dagpenger.opplysning.LesbarOpplysninger
 import no.nav.dagpenger.opplysning.LesbarOpplysninger.Filter.Egne
+import no.nav.dagpenger.opplysning.OpplysningMigreringer
 import no.nav.dagpenger.opplysning.Regelverk
 import no.nav.dagpenger.opplysning.RegelverkType
 import no.nav.dagpenger.opplysning.Rettighetsperiode
@@ -69,7 +70,7 @@ private val kanOppfriskes =
     )
 
 val regelverkDagpenger =
-    no.nav.dagpenger.opplysning.OpplysningMigreringer(
+    OpplysningMigreringer(
         SisteForbruksdagMigrering(),
         SisteGjenståendeDagerMigrering(),
     )

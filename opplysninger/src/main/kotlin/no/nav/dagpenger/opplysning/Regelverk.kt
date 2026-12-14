@@ -60,6 +60,7 @@ interface OpplysningMigrering {
 
 class OpplysningMigreringer : OpplysningMigrering {
     private val migreringer: MutableList<Migrering> = mutableListOf()
+
     constructor(vararg migrering: Migrering) {
         migreringer.addAll(migrering)
     }
@@ -72,7 +73,6 @@ class OpplysningMigreringer : OpplysningMigrering {
      */
     override fun kjørMigreringer(kontekst: Prosesskontekst) =
         migreringer.filter { it.skalMigrere(kontekst) }.forEach { migrering ->
-
             migrering.migrer(kontekst)
         }
 }

@@ -13,8 +13,7 @@ class SisteGjenståendeDagerMigrering : Migrering {
         val sisteForbruksdag =
             opplysninger
                 .finnAlle(Beregning.gjenståendeDager)
-                .sortedBy { it.gyldighetsperiode.fraOgMed }
-                .lastOrNull()
+                .maxByOrNull { it.gyldighetsperiode.fraOgMed }
                 ?: return
 
         opplysninger.leggTil(
@@ -27,5 +26,5 @@ class SisteGjenståendeDagerMigrering : Migrering {
     }
 
     override fun skalMigrere(kontekst: Prosesskontekst): Boolean =
-        kontekst.opplysninger.har(Beregning.meldeperiode) && kontekst.opplysninger.mangler(Beregning.sisteForbruksdag)
+        kontekst.opplysninger.har(Beregning.meldeperiode) && kontekst.opplysninger.mangler(Beregning.sisteGjenståendeDager)
 }
