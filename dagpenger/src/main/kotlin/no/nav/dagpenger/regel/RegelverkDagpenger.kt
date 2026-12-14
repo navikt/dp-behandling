@@ -9,6 +9,7 @@ import no.nav.dagpenger.opplysning.Rettighetsperiode
 import no.nav.dagpenger.opplysning.Utbetaling
 import no.nav.dagpenger.opplysning.Ytelsestype
 import no.nav.dagpenger.regel.migrering.SisteForbruksdagMigrering
+import no.nav.dagpenger.regel.migrering.SisteGjenståendeDagerMigrering
 import no.nav.dagpenger.regel.regelsett.beregning.Beregning
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag.grunnbeløpForDagpengeGrunnlag
@@ -70,6 +71,7 @@ private val kanOppfriskes =
 val regelverkDagpenger =
     no.nav.dagpenger.opplysning.OpplysningMigreringer(
         SisteForbruksdagMigrering(),
+        SisteGjenståendeDagerMigrering(),
     )
 
 val RegelverkDagpengerNavn = RegelverkType("Dagpenger")
