@@ -1,13 +1,16 @@
 package no.nav.dagpenger.scenario
 
+import com.github.navikt.tbd_libs.rapids_and_rivers.asLocalDate
 import io.kotest.matchers.ints.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import no.nav.dagpenger.mediator.juli
 import no.nav.dagpenger.mediator.juni
+import no.nav.dagpenger.opplysning.Gyldighetsperiode
 import no.nav.dagpenger.regel.regelsett.beregning.Beregning
-import no.nav.dagpenger.regel.regelsett.fastsetting.Sanksjonsperiode
 import no.nav.dagpenger.regel.regelsett.fastsetting.TidsbegrensetBortfall
+import no.nav.dagpenger.regel.regelsett.vilkår.RegistrertArbeidssøker.oppyllerKravTilRegistrertArbeidssøker
 import no.nav.dagpenger.scenario.SimulertDagpengerSystem.Companion.nyttScenario
+import no.nav.dagpenger.scenario.assertions.Opplysningsperiode.Periodestatus.Ny
 import org.junit.jupiter.api.Test
 
 class TidsbegrensetBortfallTest {
@@ -18,14 +21,6 @@ class TidsbegrensetBortfallTest {
         }.test {
             person.søkDagpenger(21.juni(2018))
             behovsløsere.løsTilForslag()
-
-            // Saksbehandler ilegger tidsbegrenset bortfall på 5 dager
-            saksbehandler.leggTilOpplysning(TidsbegrensetBortfall.harTidsbegrensetBortfall, true)
-            saksbehandler.leggTilOpplysning(TidsbegrensetBortfall.antallBortfallsdager, 5)
-
-            saksbehandler.leggTilOpplysning(Sanksjonsperiode.harSanksjon, true)
-            saksbehandler.leggTilOpplysning(Sanksjonsperiode.antallSanksjonsdager, 2)
-
             saksbehandler.lukkAlleAvklaringer()
             saksbehandler.godkjenn()
             saksbehandler.beslutt()
@@ -52,15 +47,65 @@ class TidsbegrensetBortfallTest {
                 with(opplysninger(Beregning.gjenståendeSanksjonsdager)) {
                     last().verdi.verdi shouldBe 0
                 }
+            }
+
+            person.avsluttArbeidssøkerperiode(person.fastsattMeldedato(2), 4.juli(2018).atStartOfDay())
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+
+            behandlingsresultat(3) {
+                rettighetsperioder {
+                    fra(21.juni(2018)) til (1.juli(2018)) harRett true
+                    fra(2.juli(2018)) harRett false
+                }
+            }
+
+            person.søkGjenopptak(5.juli(2018))
+            behovsløsere.løsTilForslag()
+
+            // Blir registrert igjen
+            saksbehandler.leggTilOpplysning(oppyllerKravTilRegistrertArbeidssøker, true, "", Gyldighetsperiode(5.juli(2018)))
+            behovsløsere.løsTilForslag()
+
+            // Saksbehandler ilegger tidsbegrenset bortfall på 5 dager
+            saksbehandler.leggTilOpplysning(TidsbegrensetBortfall.harTidsbegrensetBortfall, true, "", Gyldighetsperiode(5.juli(2018)))
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+
+            behandlingsresultat(4) {
+                rettighetsperioder {
+                    fra(21.juni(2018)) til (1.juli(2018)) harRett true
+                    fra(2.juli(2018)) til (4.juli(2018)) harRett false
+                    fra(5.juli(2018)) harRett true
+                }
+            }
+
+            // Meldekort 2 (2.juli- 15.juli):
+            person.sendInnMeldekort(2)
+            meldekortBatch(markerFerdig = true)
+
+            behandlingsresultat(5) {
+                // Stønadsdager forbrukes normalt (alle 7 arbeidsdager)
+                opplysninger(Beregning.forbruk) {
+                    count { it.opprinnelse == Ny && it.verdi.verdi == true } shouldBe 7
+                }
+
+                opplysninger(Beregning.gjenståendeBortfallsdager) {
+                    last().verdi.verdi shouldBe 83
+                }
 
                 // 7 dager markert som bortfall (5 + 2 fra to samtidige sanksjoner)
-                with(opplysninger(Beregning.erSanksjonsdag)) {
-                    count { it.verdi.verdi == true } shouldBe 7
+                opplysninger(Beregning.erSanksjonsdag) {
+                    count { it.opprinnelse == Ny && it.verdi.verdi == true } shouldBe 7
                 }
 
                 // Utbetaling er vesentlig lavere enn uten bortfall (5036)
                 // Med 5 bortfallsdager + egenandel som tar resten → 0 kr
-                val totalUtbetaling = utbetalinger.sumOf { it["utbetaling"].asInt() }
+                val totalUtbetaling =
+                    utbetalinger
+                        .filter { it["dato"].asLocalDate().isAfter(4.juli(2018)) }
+                        .sumOf { it["utbetaling"].asInt() }
                 totalUtbetaling shouldBe 0
             }
         }

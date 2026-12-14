@@ -89,12 +89,17 @@ data class KvoteDefinisjon(
         førsteDag: LocalDate,
         kapasitetFra: LocalDate = førsteDag,
     ): Int {
+        val kapasitet = tildeltKapasitetOppslag(opplysninger)(kapasitetFra)
+        // Gjenstående fra før kapasiteten trådte i kraft er utdatert - ny kapasitet starter tellingen på nytt
         val sisteGjenståendeVerdi =
             opplysninger
                 .finnAlle(gjenstående)
-                .lastOrNull { it.gyldighetsperiode.fraOgMed.isBefore(førsteDag) }
-                ?.verdi
-        return sisteGjenståendeVerdi ?: tildeltKapasitet(opplysninger, kapasitetFra)
+                .lastOrNull {
+                    val erFørMeldeperioden = it.gyldighetsperiode.fraOgMed.isBefore(førsteDag)
+                    val gjelderGjeldendeKapasitet = !it.gyldighetsperiode.fraOgMed.isBefore(kapasitet.virkningsdato)
+                    erFørMeldeperioden && gjelderGjeldendeKapasitet
+                }?.verdi
+        return sisteGjenståendeVerdi ?: kapasitet.verdi
     }
 
     /**
