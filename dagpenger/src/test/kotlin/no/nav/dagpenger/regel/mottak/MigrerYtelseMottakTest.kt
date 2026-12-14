@@ -400,7 +400,7 @@ class MigrerYtelseMottakTest {
             svar["årsak"]["beskrivelse"].asString() shouldBe "Simulering av migreringen feilet."
             svar.has("melding") shouldBe false
             svar.has("opplysninger") shouldBe false
-            svar.has("simulering") shouldBe false
+            svar.has("simulering") shouldBe true
             svar.has("simulerteOpplysninger") shouldBe false
             svar.has("manglendeOpplysninger") shouldBe false
             verify(exactly = 0) { hendelseMottaker.behandle(any(), any(), any()) }
@@ -1138,7 +1138,7 @@ class MigrerYtelseMottakTest {
                             "opplysninger" to listOf(opplysning),
                         ),
                     ).apply {
-                        interestedIn("sakId", "migreringId", "ident", "migreringTidspunkt", "opplysninger")
+                        interestedIn("sakId", "migreringId", "ident", "migreringTidspunkt", "opplysninger", "initiertAv", "simulering")
                     }
             val innkommendeMelding = packet.toJson()
 

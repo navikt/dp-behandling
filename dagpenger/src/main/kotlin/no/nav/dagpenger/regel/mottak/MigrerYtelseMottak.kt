@@ -100,6 +100,10 @@ class MigrerYtelseMottak(
         logger.info { "Mottok melding om migrering av ytelse" }
         val sakId = packet["sakId"].asInt()
         val migreringId = packet["migreringId"].asString()
+        val initiertAv = packet["initiertAv"].asString()
+        val migreringTidspunkt = packet["migreringTidspunkt"].asLocalDate()
+        val simulering = packet["simulering"].asBoolean(false)
+
         if (sakId == 0) {
             logger.info { "Skipper migrering med sakId $sakId" }
             sikkerlogg.info { "Skipper melding : ${packet.toJson()}" }
@@ -125,6 +129,9 @@ class MigrerYtelseMottak(
                     migreringId = migreringId,
                     ident = ident,
                     sakId = sakId,
+                    initiertAv = initiertAv,
+                    migreringTidspunkt = migreringTidspunkt,
+                    simulering = simulering,
                     årsak = "UGYLDIG_GYLDIGHETSPERIODE",
                     melding = "Opplysningstype ${feil.typeId} har en fra-dato ${feil.fom} som er etter til-datoen ${feil.tom}.",
                 )
@@ -138,13 +145,15 @@ class MigrerYtelseMottak(
                     migreringId = migreringId,
                     ident = ident,
                     sakId = sakId,
+                    initiertAv = initiertAv,
+                    migreringTidspunkt = migreringTidspunkt,
+                    simulering = simulering,
                     årsak = "UGYLDIG_TILLEGGSOPPLYSNING",
                     melding = "Kunne ikke opprette tilleggsopplysning av type ${feil.typeId}.",
                 )
                 return@withLoggingContext
             }
         val faktagrunnlag = message.hendelse.lagFaktagrunnlag()
-        val simulering = packet["simulering"].asBoolean(false)
 
         // kjører regelkjøringen. Hvis vi skal simulere kjører vi en egen versjon som gir oss simulerteOpplysniger i tillegg som vi sender tilbake hvis det ikke er noenting som mangler
         val rapport =
@@ -158,6 +167,9 @@ class MigrerYtelseMottak(
                         migreringId = migreringId,
                         ident = ident,
                         sakId = sakId,
+                        initiertAv = initiertAv,
+                        migreringTidspunkt = migreringTidspunkt,
+                        simulering = true,
                         årsak = "SIMULERING_FEILET",
                         melding = "Simulering av migreringen feilet.",
                     )
@@ -206,6 +218,9 @@ class MigrerYtelseMottak(
         migreringId: String,
         ident: String,
         sakId: Int,
+        initiertAv: String,
+        migreringTidspunkt: LocalDate,
+        simulering: Boolean,
         årsak: String,
         melding: String,
     ) {
@@ -215,6 +230,9 @@ class MigrerYtelseMottak(
                     migreringId = migreringId.toUUID(),
                     ident = ident,
                     sakId = sakId,
+                    initiertAv = initiertAv,
+                    migreringTidspunkt = migreringTidspunkt,
+                    simulering = simulering,
                     årsak =
                         AvbrytÅrsak(
                             kode = årsak,
@@ -266,6 +284,9 @@ internal data class AvbrytMigrering(
     val migreringId: UUID,
     val sakId: Int,
     val ident: String,
+    val initiertAv: String,
+    val migreringTidspunkt: LocalDate,
+    val simulering: Boolean,
     val årsak: AvbrytÅrsak,
 ) {
     @get:JsonProperty("@event_name")
