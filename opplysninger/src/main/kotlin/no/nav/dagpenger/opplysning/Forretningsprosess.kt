@@ -39,6 +39,30 @@ abstract class Forretningsprosess(
 
     fun regelsett() = regelverk.regelsett
 
+    fun kanLeggeTil(
+        opplysninger: Opplysninger,
+        opplysningstype: Opplysningstype<*>,
+        påDato: LocalDate?,
+    ): Boolean {
+        if (påDato == null || påDato == LocalDate.MIN) return true
+        val produserende = regelsett().single { it.produserer.contains(opplysningstype) }
+        val forDato = opplysninger.forDato(påDato)
+
+        val regelsettKanKjøres = produserende.skalKjøres(forDato)
+        val kanEndreEksisterende = forDato.har(opplysningstype) || erMaskert(opplysninger, produserende, opplysningstype, påDato)
+
+        return regelsettKanKjøres || kanEndreEksisterende
+    }
+
+    // Maskerte opplysninger finnes fortsatt som rådata, og kan korrigeres selv om regelsettet er avskrudd
+    private fun erMaskert(
+        opplysninger: Opplysninger,
+        regelsett: Regelsett,
+        opplysningstype: Opplysningstype<*>,
+        påDato: LocalDate,
+    ) = regelsett.aktivOpplysning != null &&
+        opplysninger.alleRå().any { it.opplysningstype == opplysningstype && it.gyldighetsperiode.inneholder(påDato) }
+
     fun registrer(handler: ProsessPlugin) = plugins.add(handler)
 
     override fun kjørMigreringer(kontekst: Prosesskontekst) {
