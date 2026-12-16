@@ -12,7 +12,6 @@ import no.nav.dagpenger.opplysning.LesbarOpplysninger
 import no.nav.dagpenger.opplysning.Opplysning
 import no.nav.dagpenger.opplysning.Opplysninger
 import no.nav.dagpenger.opplysning.Opplysningstype
-import no.nav.dagpenger.opplysning.Regelsett
 import no.nav.dagpenger.opplysning.Saksbehandlerkilde
 import no.nav.dagpenger.opplysning.Systemkilde
 import no.nav.dagpenger.opplysning.medSpan
@@ -32,7 +31,7 @@ class Regelkjøring(
     private val opplysninger: Opplysninger,
     private val forretningsprosess: Forretningsprosess,
 ) {
-    private val observatører: MutableSet<RegelkjøringObserver> = mutableSetOf()
+    private val observatører: MutableSet<RegelkjøringObserver> = mutableSetOf(LoggingObserver, TracingObserver)
 
     // Setter opp hvilke regler som skal gjelde
     private val gjeldendeRegler get() = forretningsprosess.regelsett().flatMap { it.regler(regelverksdato) }.toSet()
@@ -52,18 +51,9 @@ class Regelkjøring(
     }
 
     fun evaluer(): Regelkjøringsrapport =
-        tracer.medSpan("regelkjøring.evaluer", mapOf("regelverksdato" to regelverksdato.toString())) { span ->
+        tracer.medSpan("regelkjøring.evaluer", mapOf("regelverksdato" to regelverksdato.toString())) {
             evaluerPrøvingsperiode(prøvingsperiode).also { rapport ->
-                span.loggRapport(rapport)
-                if (rapport.prøvingsdato.size > 365) {
-                    logger.warn { "Kjørte på mer enn 365 datoer. Antall: ${rapport.prøvingsdato.size}" }
-                }
-                logger.info {
-                    """Kjørte ${rapport.kjørteRegler.size} regler for følgende datoer: ${rapport.prøvingsdato.joinToString(", ")}
-                    |Regler:
-                    |${rapport.kjørteRegler.joinToString("\n") { "- $it" }}
-                    """.trimMargin()
-                }
+                observatører.forEach { it.evaluertPeriode(rapport) }
             }
         }
 
@@ -77,27 +67,6 @@ class Regelkjøring(
                 if (rapport.informasjonsbehov.isNotEmpty()) return@sequence
             }
         }.reduce(Regelkjøringsrapport::plus)
-
-    private fun Span.loggRapport(regelkjøringsrapport: Regelkjøringsrapport) {
-        setAttribute("regelkjøring.kjørteRegler", regelkjøringsrapport.kjørteRegler.joinToString { it.toString() })
-        addEvent(
-            "regelkjøring.resultat",
-            Attributes.of(
-                AttributeKey.stringArrayKey("prøvingsdato"),
-                regelkjøringsrapport.prøvingsdato.map { it.toString() },
-                AttributeKey.stringArrayKey("kjørteRegler"),
-                regelkjøringsrapport.kjørteRegler.map { it.toString() },
-                AttributeKey.longKey("antallKjørteRegler"),
-                regelkjøringsrapport.kjørteRegler.size.toLong(),
-                AttributeKey.longKey("antallDatoer"),
-                regelkjøringsrapport.prøvingsdato.size.toLong(),
-                AttributeKey.longKey("mangler"),
-                regelkjøringsrapport.mangler.size.toLong(),
-                AttributeKey.longKey("fjernet"),
-                regelkjøringsrapport.fjernet.size.toLong(),
-            ),
-        )
-    }
 
     private fun evaluerDag(prøvingsdato: LocalDate): Regelkjøringsrapport {
         val (kjøreplan, regelresultater) = planleggOgUtfør(prøvingsdato)
@@ -229,29 +198,6 @@ class Regelkjøring(
             throw err
         }
     }
-
-    fun kanKjøre(
-        opplysningstype: Opplysningstype<*>,
-        påDato: LocalDate?,
-    ): Boolean {
-        if (påDato == null || påDato == LocalDate.MIN) return true
-        val regelsett = forretningsprosess.regelsett()
-        val produserende = regelsett.single { it.produserer.contains(opplysningstype) }
-        val forDato = opplysninger.forDato(påDato)
-
-        val regelsettKanKjøres = produserende.skalKjøres(forDato)
-        val kanEndreEksisterende = forDato.har(opplysningstype) || erMaskert(produserende, opplysningstype, påDato)
-
-        return regelsettKanKjøres || kanEndreEksisterende
-    }
-
-    // Maskerte opplysninger finnes fortsatt som rådata, og kan korrigeres selv om regelsettet er avskrudd
-    private fun erMaskert(
-        regelsett: Regelsett,
-        opplysningstype: Opplysningstype<*>,
-        påDato: LocalDate,
-    ) = regelsett.aktivOpplysning != null &&
-        opplysninger.alleRå().any { it.opplysningstype == opplysningstype && it.gyldighetsperiode.inneholder(påDato) }
 
     private data class Regelkjøringstilstand(
         val prøvingsdato: LocalDate,
@@ -385,7 +331,10 @@ interface RegelkjøringObserver {
         rapport: Regelkjøringsrapport,
         alleOpplysninger: LesbarOpplysninger,
         aktiveOpplysninger: LesbarOpplysninger,
-    )
+    ) {}
+
+    // Kalles én gang per evaluer(), med samlet rapport for hele prøvingsperioden
+    fun evaluertPeriode(rapport: Regelkjøringsrapport) {}
 }
 
 class RegelkjøringLoopException(

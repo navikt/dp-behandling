@@ -298,8 +298,7 @@ class Behandling private constructor(
             // Prosessopplysninger skal ikke valideres mot regelkjøring, da de ikke er nødvendige for å kjøre regler og kan legges til når som helst i behandlingen. De er kun ment for å gi ekstra kontekst i behandlingen og skal ikke påvirke utfallet av regelkjøringen.
             return
         }
-        val skalKjøres = regelkjøring.kanKjøre(opplysningstype, fraOgMed)
-        if (!skalKjøres) {
+        if (!forretningsprosess.kanLeggeTil(opplysninger, opplysningstype, fraOgMed)) {
             throw IllegalArgumentException(
                 "Kan ikke legge til $opplysningstype, regelsettet den tilhører kan ikke kjøres fra og med $fraOgMed). Det kan skyldes at opplysningen kun er nødvendig for en periode med rett, mens fraOgMed ligger utenfor en periode med rett.",
             )
