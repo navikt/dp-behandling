@@ -104,7 +104,7 @@ class MigrerYtelseMottak(
         val migreringTidspunkt = packet["migreringTidspunkt"].asLocalDate()
         val simulering = packet["simulering"].asBoolean(false)
 
-        if (sakId == 13827405) {
+        if (sakId == 0) {
             logger.info { "Skipper migrering med sakId $sakId" }
             sikkerlogg.info { "Skipper melding : ${packet.toJson()}" }
             return@withLoggingContext
