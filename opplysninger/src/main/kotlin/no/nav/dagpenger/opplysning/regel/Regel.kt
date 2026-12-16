@@ -8,7 +8,7 @@ import no.nav.dagpenger.opplysning.Opplysning
 import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.OverlappStrategi
 import no.nav.dagpenger.opplysning.Utledning
-import no.nav.dagpenger.opplysning.regelkjøring.Regelplanlegger
+import no.nav.dagpenger.opplysning.regelkjøring.Planutkast
 import java.time.LocalDate
 
 abstract class Regel<T : Any> internal constructor(
@@ -24,7 +24,7 @@ abstract class Regel<T : Any> internal constructor(
 
     internal open fun lagPlan(
         opplysninger: LesbarOpplysninger,
-        plan: Regelplanlegger,
+        plan: Planutkast,
         produsenter: Map<Opplysningstype<out Any>, Regel<*>>,
         besøkt: MutableSet<Regel<*>>,
     ) {
@@ -48,7 +48,7 @@ abstract class Regel<T : Any> internal constructor(
 
     private fun lagPlanNårProduktMangler(
         opplysninger: LesbarOpplysninger,
-        plan: Regelplanlegger,
+        plan: Planutkast,
         produsenter: Map<Opplysningstype<out Any>, Regel<*>>,
         besøkt: MutableSet<Regel<*>>,
     ) {
@@ -57,32 +57,32 @@ abstract class Regel<T : Any> internal constructor(
         }
 
         // Hvis noen avhengigheter er planlagt, men ikke ferdig, må vi vente med å planlegge denne regelen
-        if (avhengerAv.any { produsenter[it]?.let(plan::avventer) == true }) {
-            plan.avvent(this)
+        if (avhengerAv.any { produsenter[it]?.let(plan::erUtsatt) == true }) {
+            plan.utsett(this)
             return
         }
 
         val avhengigheter = opplysninger.finnFlere(avhengerAv)
 
         if (avhengigheter.size == avhengerAv.size) {
-            plan.add(this)
+            plan.inkluder(this)
         } else {
-            plan.avvent(this)
+            plan.utsett(this)
         }
     }
 
     private fun lagPlanFraUtledning(
         utledning: Utledning,
         opplysninger: LesbarOpplysninger,
-        plan: Regelplanlegger,
+        plan: Planutkast,
         produsenter: Map<Opplysningstype<out Any>, Regel<*>>,
         besøkt: MutableSet<Regel<*>>,
     ) {
         // Oppstrøms regler planlegges først, slik at utdaterte produkter oppdages transitivt
         avhengerAv.forEach { produsenter[it]?.lagPlan(opplysninger, plan, produsenter, besøkt) }
 
-        if (avhengerAv.any { produsenter[it]?.let(plan::avventer) == true }) {
-            plan.avvent(this)
+        if (avhengerAv.any { produsenter[it]?.let(plan::erUtsatt) == true }) {
+            plan.utsett(this)
             return
         }
 
@@ -94,7 +94,7 @@ abstract class Regel<T : Any> internal constructor(
 
                 produsent !is Ekstern<*> &&
                     type.overlappStrategi != OverlappStrategi.KUN_SISTE &&
-                    plan.planlegger(produsent)
+                    plan.erInkludert(produsent)
             }
 
         // Produktet er utdatert om det er utledet av noe annet enn det som gjelder nå
@@ -108,11 +108,11 @@ abstract class Regel<T : Any> internal constructor(
 
     protected open fun lagPlanNårAvhengerErErstattet(
         opplysninger: LesbarOpplysninger,
-        plan: Regelplanlegger,
+        plan: Planutkast,
         produsenter: Map<Opplysningstype<out Any>, Regel<*>>,
         besøkt: MutableSet<Regel<*>>,
     ) {
-        if (opplysninger.finnFlere(avhengerAv).size == avhengerAv.size) plan.add(this)
+        if (opplysninger.finnFlere(avhengerAv).size == avhengerAv.size) plan.inkluder(this)
     }
 
     // Tidligere regler i samme runde kan ha gjort inndata ugyldig (f.eks. via tombstones). Da planlegges regelen på nytt neste runde.

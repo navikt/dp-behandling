@@ -10,8 +10,8 @@ import no.nav.dagpenger.opplysning.Penger
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.a
 import no.nav.dagpenger.opplysning.dsl.vilkår
 import no.nav.dagpenger.opplysning.mai
+import no.nav.dagpenger.opplysning.regelkjøring.Planutkast
 import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
-import no.nav.dagpenger.opplysning.regelkjøring.Regelplanlegger
 import no.nav.dagpenger.opplysning.verdier.Beløp
 import no.nav.dagpenger.uuid.UUIDv7
 import org.junit.jupiter.api.BeforeEach
@@ -162,11 +162,11 @@ internal class HvisSannMedResultatTest {
     fun `planlegger ingenting når produsenten av sjekk mangler i regelkartet`() {
         // F.eks. når regelsettet som produserer sjekk ikke kan kjøre fordi det den avhenger av er skjult
         val regel = HvisSannMedResultat(resultat, a, hvisSannVerdi, hvisUsannVerdi)
-        val plan = Regelplanlegger()
+        val plan = Planutkast()
 
         shouldNotThrowAny { regel.lagPlan(Opplysninger(), plan, emptyMap(), mutableSetOf()) }
 
-        plan.lagProduksjonsplan().intern shouldBe emptySet()
+        plan.ferdigstill().intern shouldBe emptySet()
     }
 
     @Test
@@ -174,10 +174,10 @@ internal class HvisSannMedResultatTest {
         val opplysninger = Opplysninger()
         opplysninger.leggTil(Faktum(a, true))
         val regel = HvisSannMedResultat(resultat, a, hvisSannVerdi, hvisUsannVerdi)
-        val plan = Regelplanlegger()
+        val plan = Planutkast()
 
         shouldNotThrowAny { regel.lagPlan(opplysninger, plan, emptyMap(), mutableSetOf()) }
 
-        plan.lagProduksjonsplan().intern shouldBe emptySet()
+        plan.ferdigstill().intern shouldBe emptySet()
     }
 }

@@ -6,6 +6,7 @@ import no.nav.dagpenger.opplysning.LesbarOpplysninger
 import no.nav.dagpenger.opplysning.LesbarOpplysninger.Filter.Egne
 import no.nav.dagpenger.opplysning.Opplysninger
 import no.nav.dagpenger.opplysning.Saksbehandlerkilde
+import no.nav.dagpenger.opplysning.regelkjøring.Prøvingsperiode
 import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.regel.RegelverkDagpenger
 import java.time.LocalDate
@@ -29,7 +30,7 @@ class Stansprosess : Forretningsprosess(RegelverkDagpenger) {
 
         return Regelkjøring(
             regelverksdato = første,
-            prøvingsperiode = Regelkjøring.Periode(start = første, endInclusive = siste),
+            prøvingsperiode = Prøvingsperiode(start = første, endInclusive = siste),
             opplysninger = opplysninger,
             forretningsprosess = this,
         )

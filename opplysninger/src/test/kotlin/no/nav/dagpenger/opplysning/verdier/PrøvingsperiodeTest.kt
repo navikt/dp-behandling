@@ -8,7 +8,7 @@ import io.kotest.matchers.ints.shouldBeExactly
 import no.nav.dagpenger.opplysning.januar
 import org.junit.jupiter.api.Test
 
-class PeriodeTest {
+class PrøvingsperiodeTest {
     @Test
     fun `likhet test`() {
         val periode1 = Periode(1.januar, 3.januar)

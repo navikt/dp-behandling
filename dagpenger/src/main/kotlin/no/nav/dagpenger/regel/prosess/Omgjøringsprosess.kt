@@ -13,6 +13,7 @@ import no.nav.dagpenger.opplysning.Opplysninger.Companion.sisteEndring
 import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.ProsessPlugin
 import no.nav.dagpenger.opplysning.Prosesskontekst
+import no.nav.dagpenger.opplysning.regelkjøring.Prøvingsperiode
 import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.regel.RegelverkDagpenger
 import no.nav.dagpenger.regel.prosess.PeriodeOverskrivingsStrategi.Companion.OVERSKRIV_ALLTID
@@ -50,7 +51,7 @@ class Omgjøringsprosess : Forretningsprosess(RegelverkDagpenger) {
 
         return Regelkjøring(
             regelverksdato = førsteDagMedRett,
-            prøvingsperiode = Regelkjøring.Periode(start = førsteDagMedRett, endInclusive = regelkjøringSluttDato),
+            prøvingsperiode = Prøvingsperiode(start = førsteDagMedRett, endInclusive = regelkjøringSluttDato),
             opplysninger = opplysninger,
             forretningsprosess = this,
         )

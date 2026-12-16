@@ -8,6 +8,7 @@ import no.nav.dagpenger.opplysning.LesbarOpplysninger
 import no.nav.dagpenger.opplysning.Opplysninger
 import no.nav.dagpenger.opplysning.Saksbehandlerkilde
 import no.nav.dagpenger.opplysning.regel.Ekstern
+import no.nav.dagpenger.opplysning.regelkjøring.Prøvingsperiode
 import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.regel.RegelverkDagpenger
 import no.nav.dagpenger.regel.regelsett.beregning.Beregning
@@ -42,7 +43,7 @@ class Meldekortprosess : Forretningsprosess(RegelverkDagpenger) {
 
         return Regelkjøring(
             regelverksdato = regelverksdato,
-            prøvingsperiode = Regelkjøring.Periode(start = førsteMeldedagMedRett, endInclusive = meldeperiode.tilOgMed),
+            prøvingsperiode = Prøvingsperiode(start = førsteMeldedagMedRett, endInclusive = meldeperiode.tilOgMed),
             opplysninger = opplysninger,
             forretningsprosess = this,
         )

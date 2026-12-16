@@ -5,6 +5,7 @@ import no.nav.dagpenger.opplysning.Forretningsprosess
 import no.nav.dagpenger.opplysning.LesbarOpplysninger
 import no.nav.dagpenger.opplysning.LesbarOpplysninger.Filter.Egne
 import no.nav.dagpenger.opplysning.Opplysninger
+import no.nav.dagpenger.opplysning.regelkjøring.Enkeltdager
 import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.regel.RegelverkDagpenger
 import no.nav.dagpenger.regel.oppfyllerKravetTilMinsteinntektEllerVerneplikt
@@ -72,7 +73,7 @@ class Søknadsprosess : Forretningsprosess(RegelverkDagpenger) {
 
         return Regelkjøring(
             regelverksdato = virkningsdato(opplysninger),
-            prøvingsperiode = Regelkjøring.Enkeltdager(regelkjøringsdato),
+            prøvingsperiode = Enkeltdager(regelkjøringsdato),
             opplysninger = opplysninger,
             forretningsprosess = this,
         )

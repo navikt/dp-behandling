@@ -4,6 +4,7 @@ import no.nav.dagpenger.opplysning.Forretningsprosess
 import no.nav.dagpenger.opplysning.LesbarOpplysninger
 import no.nav.dagpenger.opplysning.Opplysninger
 import no.nav.dagpenger.opplysning.Saksbehandlerkilde
+import no.nav.dagpenger.opplysning.regelkjøring.Prøvingsperiode
 import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.regel.RegelverkDagpenger
 import no.nav.dagpenger.regel.regelsett.fastsetting.DagpengenesStørrelse.BarnetilleggKontroll
@@ -42,7 +43,7 @@ class Manuellprosess : Forretningsprosess(RegelverkDagpenger) {
         val dato = prøvingsdato(opplysninger)
         return Regelkjøring(
             regelverksdato = dato,
-            prøvingsperiode = Regelkjøring.Periode(dato),
+            prøvingsperiode = Prøvingsperiode(dato),
             opplysninger = opplysninger,
             forretningsprosess = this,
         )
