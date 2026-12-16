@@ -147,6 +147,7 @@ class MigrerYtelseMottakTest {
     fun `frode`() {
         val oppgitt =
             listOf(
+                Tilleggsopplysning(Søknadstidspunkt.prøvingsdato, LocalDate.of(2026, 1, 5)),
                 Tilleggsopplysning(
                     Alderskrav.fødselsdato,
                     LocalDate.of(1950, 1, 1),
@@ -799,74 +800,8 @@ class MigrerYtelseMottakTest {
 
     @Test
     fun `migrerte råfakta gir rett til dagpenger med tilstrekkelig inntekt alder og registrert arbeidssøker`() {
-        val sisteInntektsmåned = YearMonth.of(2025, 11)
-        val inntekt =
-            Inntekt(
-                InntektV1(
-                    inntektsId = UUIDv7.ny().toString(),
-                    sisteAvsluttendeKalenderMåned = sisteInntektsmåned,
-                    inntektsListe =
-                        (0L..11L).map { måned ->
-                            KlassifisertInntektMåned(
-                                årMåned = sisteInntektsmåned.minusMonths(måned),
-                                klassifiserteInntekter =
-                                    listOf(
-                                        KlassifisertInntekt(
-                                            beløp = 50000.toBigDecimal(),
-                                            inntektKlasse = InntektKlasse.ARBEIDSINNTEKT,
-                                        ),
-                                    ),
-                                harAvvik = false,
-                            )
-                        },
-                ),
-            )
-        val event =
-            hendelse(
-                listOf(
-                    Tilleggsopplysning(Alderskrav.fødselsdato, LocalDate.of(1990, 1, 1)),
-                    Tilleggsopplysning(Søknadstidspunkt.ønsketdato, LocalDate.of(2026, 1, 5)),
-                    Tilleggsopplysning(Minsteinntekt.inntektFraSkatt, inntekt),
-                    Tilleggsopplysning(RegistrertArbeidssøker.registrertArbeidssøker, true),
-                    Tilleggsopplysning(ReellArbeidssøker.kanJobbeDeltid, true),
-                    Tilleggsopplysning(ReellArbeidssøker.kanJobbeHvorSomHelst, true),
-                    Tilleggsopplysning(ReellArbeidssøker.erArbeidsfør, true),
-                    Tilleggsopplysning(ReellArbeidssøker.villigTilEthvertArbeid, true),
-                    Tilleggsopplysning(ReellArbeidssøker.ønsketArbeidstid, 37.5),
-                    Tilleggsopplysning(TapAvArbeidsinntektOgArbeidstid.beregnetArbeidstid, 37.5),
-                    Tilleggsopplysning(TapAvArbeidsinntektOgArbeidstid.beregningsregel6mnd, true),
-                    Tilleggsopplysning(TapAvArbeidsinntektOgArbeidstid.beregningsregel12mnd, false),
-                    Tilleggsopplysning(TapAvArbeidsinntektOgArbeidstid.beregningsregel36mnd, false),
-                    Tilleggsopplysning(Rettighetstype.skalPermitteringVurderes, false),
-                    Tilleggsopplysning(Rettighetstype.skalPermitteringFiskeforedlingVurderes, false),
-                    Tilleggsopplysning(Rettighetstype.ordinærArbeid, true),
-                    Tilleggsopplysning(Rettighetstype.lønnsgaranti, false),
-                    Tilleggsopplysning(Verneplikt.avtjentVerneplikt, false),
-                    Tilleggsopplysning(Opphold.bostedsland, true),
-                    Tilleggsopplysning(TapAvArbeidsinntektOgArbeidstid.kravPåLønn, false),
-                    Tilleggsopplysning(Utdanning.tarUtdanning, false),
-                    Tilleggsopplysning(Utestengning.utestengt, false),
-                    Tilleggsopplysning(Samordning.sykepenger, false),
-                    Tilleggsopplysning(Samordning.omsorgspenger, false),
-                    Tilleggsopplysning(Samordning.svangerskapspenger, false),
-                    Tilleggsopplysning(Samordning.foreldrepenger, false),
-                    Tilleggsopplysning(Samordning.opplæringspenger, false),
-                    Tilleggsopplysning(Samordning.pleiepenger, false),
-                    Tilleggsopplysning(Samordning.uføre, false),
-                    Tilleggsopplysning(SamordingUtenforFolketrygden.andreYtelser, false),
-                    Tilleggsopplysning(DagpengenesStørrelse.barn, BarnListe(barn = emptyList())),
-                    Tilleggsopplysning(Sanksjonsperiode.oppgirSelvforskyldtArbeidsløshet, false),
-                    Tilleggsopplysning(Rettighetstype.skalEtableringVurderes, false),
-                    Tilleggsopplysning(Rettighetstype.skalEksportVurderes, false),
-                    Tilleggsopplysning(Rettighetstype.skalReellArbeidssøkerVurderes, true),
-                    Tilleggsopplysning(Beregning.gjenståendeDager, 520, Gyldighetsperiode.kun(LocalDate.of(2026, 1, 4))),
-                    Tilleggsopplysning(Beregning.forbrukt, 0, Gyldighetsperiode.kun(LocalDate.of(2026, 1, 4))),
-                    Tilleggsopplysning(Beregning.gjenståendeEgenandel, Beløp(0), Gyldighetsperiode.kun(LocalDate.of(2026, 1, 4))),
-                    Tilleggsopplysning(Beregning.forbruktEgenandel, Beløp(0), Gyldighetsperiode.kun(LocalDate.of(2026, 1, 4))),
-                    Tilleggsopplysning(Egenandel.egenandel, Beløp(3000)),
-                    Tilleggsopplysning(Dagpengeperiode.antallStønadsuker, 104),
-                ),
-            )
+        val prøvingsdato = LocalDate.of(2026, 1, 5)
+        val event = hendelse(migrerteRåfakta(prøvingsdato, migrertInntekt(YearMonth.of(2025, 11))))
         val opplysninger = event.lagFaktagrunnlag()
         val beregnedeVilkår =
             listOf(
@@ -888,6 +823,119 @@ class MigrerYtelseMottakTest {
         opplysninger.finnOpplysning(Minsteinntekt.inntekt12).verdi shouldBe Beløp(600000)
         beregnedeVilkår.forEach { opplysninger.finnOpplysning(it).verdi shouldBe true }
     }
+
+    @Test
+    fun `samme migrerte inntekt gir ulik dagsats når prøvingsdatoen krysser en G-regulering`() {
+        val migreringsdato = LocalDate.of(2026, 1, 5)
+        val historiskPrøvingsdato = LocalDate.of(2025, 4, 30)
+        val inntekt = migrertInntekt(YearMonth.of(2025, 3))
+        val faktaperiode = Gyldighetsperiode(historiskPrøvingsdato)
+        val historiskSaldoperiode = Gyldighetsperiode.kun(historiskPrøvingsdato.minusDays(1))
+
+        fun <T : Any> medPerioderForBeggeDatoer(opplysning: Tilleggsopplysning<T>): List<Tilleggsopplysning<T>> {
+            fun forPeriode(periode: Gyldighetsperiode) = Tilleggsopplysning(opplysning.opplysningstype, opplysning.verdi, periode)
+
+            return if (opplysning.opplysningstype in Migreringsprosess.kvoterViSkalMigrere) {
+                listOf(opplysning, forPeriode(historiskSaldoperiode))
+            } else {
+                listOf(forPeriode(faktaperiode))
+            }
+        }
+
+        fun dagsats(prøvingsdato: LocalDate): Beløp {
+            val fakta = migrerteRåfakta(prøvingsdato, inntekt).flatMap { medPerioderForBeggeDatoer(it) }
+            val event = hendelse(fakta, migreringsdato = migreringsdato)
+            val opplysninger = event.lagFaktagrunnlag()
+            // Hendelsen gir søknads-ID-en gyldighet fra migreringsdatoen. Testen isolerer satsberegningen fra dette.
+            opplysninger.leggTil(
+                Faktum(
+                    Søknadstidspunkt.søknadIdOpplysningstype,
+                    opplysninger.finnOpplysning(Søknadstidspunkt.søknadIdOpplysningstype).verdi,
+                    Gyldighetsperiode(historiskPrøvingsdato, migreringsdato.minusDays(1)),
+                ),
+            )
+            val rapport = event.forretningsprosess.regelkjøring(opplysninger).evaluer()
+            withClue("Mangler på $prøvingsdato: ${rapport.mangler.map { it.navn }}") {
+                rapport.erFerdig() shouldBe true
+            }
+
+            return opplysninger.finnOpplysning(DagpengenesStørrelse.dagsatsEtterSamordningMedBarnetillegg, prøvingsdato).verdi
+        }
+
+        dagsats(migreringsdato) shouldBe Beløp(1517)
+        dagsats(historiskPrøvingsdato) shouldBe Beløp(1445)
+    }
+
+    private fun migrertInntekt(sisteInntektsmåned: YearMonth): Inntekt =
+        Inntekt(
+            InntektV1(
+                inntektsId = UUIDv7.ny().toString(),
+                sisteAvsluttendeKalenderMåned = sisteInntektsmåned,
+                inntektsListe =
+                    (0L..11L).map { måned ->
+                        KlassifisertInntektMåned(
+                            årMåned = sisteInntektsmåned.minusMonths(måned),
+                            klassifiserteInntekter =
+                                listOf(
+                                    KlassifisertInntekt(
+                                        beløp = 50000.toBigDecimal(),
+                                        inntektKlasse = InntektKlasse.ARBEIDSINNTEKT,
+                                    ),
+                                ),
+                            harAvvik = false,
+                        )
+                    },
+            ),
+        )
+
+    private fun migrerteRåfakta(
+        prøvingsdato: LocalDate,
+        inntekt: Inntekt,
+    ): List<Tilleggsopplysning<*>> =
+        listOf(
+            Tilleggsopplysning(Alderskrav.fødselsdato, LocalDate.of(1990, 1, 1)),
+            Tilleggsopplysning(Søknadstidspunkt.ønsketdato, LocalDate.of(2026, 1, 5)),
+            Tilleggsopplysning(Søknadstidspunkt.prøvingsdato, prøvingsdato),
+            Tilleggsopplysning(Minsteinntekt.inntektFraSkatt, inntekt),
+            Tilleggsopplysning(RegistrertArbeidssøker.registrertArbeidssøker, true),
+            Tilleggsopplysning(ReellArbeidssøker.kanJobbeDeltid, true),
+            Tilleggsopplysning(ReellArbeidssøker.kanJobbeHvorSomHelst, true),
+            Tilleggsopplysning(ReellArbeidssøker.erArbeidsfør, true),
+            Tilleggsopplysning(ReellArbeidssøker.villigTilEthvertArbeid, true),
+            Tilleggsopplysning(ReellArbeidssøker.ønsketArbeidstid, 37.5),
+            Tilleggsopplysning(TapAvArbeidsinntektOgArbeidstid.beregnetArbeidstid, 37.5),
+            Tilleggsopplysning(TapAvArbeidsinntektOgArbeidstid.beregningsregel6mnd, true),
+            Tilleggsopplysning(TapAvArbeidsinntektOgArbeidstid.beregningsregel12mnd, false),
+            Tilleggsopplysning(TapAvArbeidsinntektOgArbeidstid.beregningsregel36mnd, false),
+            Tilleggsopplysning(Rettighetstype.skalPermitteringVurderes, false),
+            Tilleggsopplysning(Rettighetstype.skalPermitteringFiskeforedlingVurderes, false),
+            Tilleggsopplysning(Rettighetstype.ordinærArbeid, true),
+            Tilleggsopplysning(Rettighetstype.lønnsgaranti, false),
+            Tilleggsopplysning(Verneplikt.avtjentVerneplikt, false),
+            Tilleggsopplysning(Opphold.bostedsland, true),
+            Tilleggsopplysning(TapAvArbeidsinntektOgArbeidstid.kravPåLønn, false),
+            Tilleggsopplysning(Utdanning.tarUtdanning, false),
+            Tilleggsopplysning(Utestengning.utestengt, false),
+            Tilleggsopplysning(Samordning.sykepenger, false),
+            Tilleggsopplysning(Samordning.omsorgspenger, false),
+            Tilleggsopplysning(Samordning.svangerskapspenger, false),
+            Tilleggsopplysning(Samordning.foreldrepenger, false),
+            Tilleggsopplysning(Samordning.opplæringspenger, false),
+            Tilleggsopplysning(Samordning.pleiepenger, false),
+            Tilleggsopplysning(Samordning.uføre, false),
+            Tilleggsopplysning(SamordingUtenforFolketrygden.andreYtelser, false),
+            Tilleggsopplysning(DagpengenesStørrelse.barn, BarnListe(barn = emptyList())),
+            Tilleggsopplysning(Sanksjonsperiode.oppgirSelvforskyldtArbeidsløshet, false),
+            Tilleggsopplysning(Rettighetstype.skalEtableringVurderes, false),
+            Tilleggsopplysning(Rettighetstype.skalEksportVurderes, false),
+            Tilleggsopplysning(Rettighetstype.skalReellArbeidssøkerVurderes, true),
+            Tilleggsopplysning(Beregning.gjenståendeDager, 520, Gyldighetsperiode.kun(LocalDate.of(2026, 1, 4))),
+            Tilleggsopplysning(Beregning.forbrukt, 0, Gyldighetsperiode.kun(LocalDate.of(2026, 1, 4))),
+            Tilleggsopplysning(Beregning.gjenståendeEgenandel, Beløp(0), Gyldighetsperiode.kun(LocalDate.of(2026, 1, 4))),
+            Tilleggsopplysning(Beregning.forbruktEgenandel, Beløp(0), Gyldighetsperiode.kun(LocalDate.of(2026, 1, 4))),
+            Tilleggsopplysning(Egenandel.egenandel, Beløp(3000)),
+            Tilleggsopplysning(Dagpengeperiode.antallStønadsuker, 104),
+        )
 
     @Test
     fun `migrering etterspør sanksjonsuker når selvforskyldt arbeidsløshet er oppgitt`() {
@@ -1353,15 +1401,17 @@ class MigrerYtelseMottakTest {
         }
     }
 
-    private fun hendelse(tilleggsopplysninger: List<Tilleggsopplysning<*>> = emptyList()) =
-        MigrerYtelseHendelse(
-            meldingsreferanseId = UUIDv7.ny(),
-            ident = "12345678910",
-            eksternId = MigreringId(migreringId),
-            opprettet = LocalDateTime.now(),
-            ytelse = MigrertYtelse(LocalDate.of(2026, 1, 5), null, 13699879),
-            tilleggsopplysninger = tilleggsopplysninger,
-        )
+    private fun hendelse(
+        tilleggsopplysninger: List<Tilleggsopplysning<*>> = emptyList(),
+        migreringsdato: LocalDate = LocalDate.of(2026, 1, 5),
+    ) = MigrerYtelseHendelse(
+        meldingsreferanseId = UUIDv7.ny(),
+        ident = "12345678910",
+        eksternId = MigreringId(migreringId),
+        opprettet = LocalDateTime.now(),
+        ytelse = MigrertYtelse(migreringsdato, null, 13699879),
+        tilleggsopplysninger = tilleggsopplysninger,
+    )
 
     private fun lagFerdigFaktagrunnlag(
         fødselsdato: LocalDate,
@@ -1396,6 +1446,7 @@ class MigrerYtelseMottakTest {
 
     private fun standardfakta(): List<Tilleggsopplysning<*>> =
         listOf(
+            Tilleggsopplysning(Søknadstidspunkt.prøvingsdato, LocalDate.of(2026, 1, 5)),
             Tilleggsopplysning(Søknadstidspunkt.ønsketdato, LocalDate.of(2026, 1, 5)),
             Tilleggsopplysning(Opphold.bostedsland, true),
             Tilleggsopplysning(ReellArbeidssøker.kanJobbeDeltid, true),

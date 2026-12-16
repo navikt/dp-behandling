@@ -115,6 +115,7 @@ class Migreringsprosess(
         val setMedopplysningerViAlltidSkalBeOm =
             setOf(
                 Søknadstidspunkt.ønsketdato,
+                Søknadstidspunkt.prøvingsdato,
                 Verneplikt.avtjentVerneplikt,
                 DagpengenesStørrelse.barn,
                 Opphold.bostedsland,
@@ -165,7 +166,8 @@ class Migreringsprosess(
     ) = super.produsenter(regelverksdato, opplysningerPåPrøvingsdato).mapValues { (type, regel) ->
         when {
             type in fastsettingerViSkalBeOm -> type.somEkstern()
-            regel is Utgangspunkt<*> && type.id in opplysningerViAlltidSkalBeOm -> type.somEkstern()
+            type.id in opplysningerViAlltidSkalBeOm &&
+                (regel is Utgangspunkt<*> || type == Søknadstidspunkt.prøvingsdato) -> type.somEkstern()
             else -> regel
         }
     } +

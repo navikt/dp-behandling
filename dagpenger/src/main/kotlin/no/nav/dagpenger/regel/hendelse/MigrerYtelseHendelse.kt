@@ -126,7 +126,6 @@ class MigrerYtelseHendelse(
     private fun leggTilFakta(opplysninger: Opplysninger) {
         val standardfakta =
             listOf(
-                Tilleggsopplysning(Søknadstidspunkt.prøvingsdato, ytelse.migreringTidspunkt),
                 Tilleggsopplysning(Søknadstidspunkt.søknadIdOpplysningstype, søknadId),
                 Tilleggsopplysning(SøknadInnsendtHendelse.fagsakIdOpplysningstype, ytelse.sakId),
                 Tilleggsopplysning(Rettighetstype.skalGjenopptakVurderes, false),
@@ -141,7 +140,6 @@ class MigrerYtelseHendelse(
 
         val eksplisitteTyper =
             listOf(
-                Søknadstidspunkt.prøvingsdato,
                 Søknadstidspunkt.søknadIdOpplysningstype,
                 SøknadInnsendtHendelse.fagsakIdOpplysningstype,
                 Rettighetstype.skalGjenopptakVurderes,

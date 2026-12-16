@@ -24,6 +24,7 @@ import no.nav.dagpenger.regel.regelsett.vilkår.Etablering
 import no.nav.dagpenger.regel.regelsett.vilkår.Permittering
 import no.nav.dagpenger.regel.regelsett.vilkår.ReellArbeidssøker
 import no.nav.dagpenger.regel.regelsett.vilkår.Rettighetstype
+import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt
 import no.nav.dagpenger.regel.regelsett.vilkår.Utdanning
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -379,7 +380,11 @@ class MigreringsprosessTest {
                     eksternId = MigreringId(UUID.randomUUID()),
                     opprettet = LocalDateTime.now(),
                     ytelse = MigrertYtelse(migreringTidspunkt = prøvingsdato, innvilgetTilOgMed = null, sakId = 13699879),
-                    tilleggsopplysninger = listOf(Tilleggsopplysning(Alderskrav.fødselsdato, LocalDate.of(1990, 1, 1))),
+                    tilleggsopplysninger =
+                        listOf(
+                            Tilleggsopplysning(Søknadstidspunkt.prøvingsdato, prøvingsdato),
+                            Tilleggsopplysning(Alderskrav.fødselsdato, LocalDate.of(1990, 1, 1)),
+                        ),
                 ).lagFaktagrunnlag()
     }
 }

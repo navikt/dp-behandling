@@ -13,6 +13,7 @@ import no.nav.dagpenger.regel.hendelse.MigrerYtelseHendelse
 import no.nav.dagpenger.regel.regelsett.beregning.Beregning
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengeperiode
 import no.nav.dagpenger.regel.regelsett.fastsetting.Egenandel
+import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt
 import no.nav.dagpenger.regelverk.HendelseMottaker
 import no.nav.dagpenger.uuid.UUIDv7
 import org.junit.jupiter.api.Test
@@ -47,6 +48,7 @@ class MigreringJsonFlytTest {
                         .evaluer()
                 rapport.erFerdig() shouldBe true
                 rapport.mangler shouldBe emptyList()
+                faktagrunnlag.finnOpplysning(Søknadstidspunkt.prøvingsdato).verdi shouldBe LocalDate.of(2026, 1, 5)
                 faktagrunnlag.finnOpplysning(Egenandel.egenandel).verdi shouldBe Beløp(2700)
                 faktagrunnlag.finnOpplysning(Dagpengeperiode.antallStønadsuker).verdi shouldBe 81
                 faktagrunnlag.finnOpplysning(Dagpengeperiode.antallStønadsdager).verdi shouldBe 405
@@ -71,6 +73,12 @@ class MigreringJsonFlytTest {
             }
 
             val manglende = svar["manglendeOpplysninger"].values().map { it["uuid"].asString() }
+            if (runde == 1) {
+                (
+                    Søknadstidspunkt.prøvingsdato.id.uuid
+                        .toString() in manglende
+                ) shouldBe true
+            }
             manglende.isNotEmpty() shouldBe true
             manglende.distinct() shouldBe manglende
             val tidligere =
@@ -126,6 +134,7 @@ class MigreringJsonFlytTest {
             .readTree(
                 """
                 [
+                  {"uuid": "0194881f-91d1-7df2-ba1d-4533f37fcc76", "verdi": "2026-01-05"},
                   {"uuid": "0194881f-940b-76ff-acf5-ba7bcb367233", "verdi": "1990-01-01"},
                   {"uuid": "01992934-66e4-7606-bdd3-c6c9dd420ffd", "verdi": 0},
                   {"uuid": "01992956-e349-76b1-8f68-c9d481df3a32", "verdi": 405},

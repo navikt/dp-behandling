@@ -6,14 +6,14 @@ Opplysningstype-UUID-er, faktaverdier og gyldighetsdatoer er beholdt.
 | Runde | Retning | Melding | Opplysninger |
 | --- | --- | --- | --- |
 | 1 | Avsender → mottak | `migrering_startet` | 0 totalt (nye: 0) |
-| 1 | Mottak → avsender | `migrering_manglende_opplysninger` | 5 mangler |
-| 2 | Avsender → mottak | `migrering_startet` | 5 totalt (nye: 5) |
+| 1 | Mottak → avsender | `migrering_manglende_opplysninger` | 6 mangler |
+| 2 | Avsender → mottak | `migrering_startet` | 6 totalt (nye: 6) |
 | 2 | Mottak → avsender | `migrering_manglende_opplysninger` | 10 mangler |
-| 3 | Avsender → mottak | `migrering_startet` | 15 totalt (nye: 10) |
+| 3 | Avsender → mottak | `migrering_startet` | 16 totalt (nye: 10) |
 | 3 | Mottak → avsender | `migrering_manglende_opplysninger` | 19 mangler |
-| 4 | Avsender → mottak | `migrering_startet` | 34 totalt (nye: 19) |
+| 4 | Avsender → mottak | `migrering_startet` | 35 totalt (nye: 19) |
 | 4 | Mottak → avsender | `migrering_manglende_opplysninger` | 5 mangler |
-| 5 | Avsender → mottak | `migrering_startet` | 39 totalt (nye: 5) |
+| 5 | Avsender → mottak | `migrering_startet` | 40 totalt (nye: 5) |
 
 ## Runde 1
 
@@ -45,6 +45,7 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
 
 | Manglende UUID | Navn |
 | --- | --- |
+| 0194881f-91d1-7df2-ba1d-4533f37fcc76 | Prøvingsdato |
 | 0194881f-940b-76ff-acf5-ba7bcb367233 | Fødselsdato |
 | 01973a27-d8b3-7ffd-a81a-a3826963b079 | Forbrukt egenandel |
 | 01992934-66e4-7606-bdd3-c6c9dd420ffd | Antall dager som er forbrukt |
@@ -73,6 +74,9 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "time" : "<time>"
   } ],
   "manglendeOpplysninger" : [ {
+    "uuid" : "0194881f-91d1-7df2-ba1d-4533f37fcc76",
+    "navn" : "Prøvingsdato"
+  }, {
     "uuid" : "0194881f-940b-76ff-acf5-ba7bcb367233",
     "navn" : "Fødselsdato"
   }, {
@@ -106,6 +110,7 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
 
 | UUID | Navn | Verdi | Fra og med | Til og med |
 | --- | --- | --- | --- | --- |
+| 0194881f-91d1-7df2-ba1d-4533f37fcc76 | Prøvingsdato | "2026-01-05" | 2026-01-05 | Ingen sluttdato |
 | 0194881f-940b-76ff-acf5-ba7bcb367233 | Fødselsdato | "1990-01-01" | 2026-01-05 | Ingen sluttdato |
 | 01973a27-d8b3-7ffd-a81a-a3826963b079 | Forbrukt egenandel | 0 | 2026-01-04 | 2026-01-04 |
 | 01992934-66e4-7606-bdd3-c6c9dd420ffd | Antall dager som er forbrukt | 0 | 2026-01-04 | 2026-01-04 |
@@ -123,6 +128,11 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
   "ident" : "<ident>",
   "migreringTidspunkt" : "2026-01-05",
   "opplysninger" : [ {
+    "uuid" : "0194881f-91d1-7df2-ba1d-4533f37fcc76",
+    "navn" : "Prøvingsdato",
+    "verdi" : "2026-01-05",
+    "gyldigFraOgMed" : "2026-01-05"
+  }, {
     "uuid" : "0194881f-940b-76ff-acf5-ba7bcb367233",
     "navn" : "Fødselsdato",
     "verdi" : "1990-01-01",
@@ -183,6 +193,11 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
   "ident" : "<ident>",
   "migreringTidspunkt" : "2026-01-05",
   "opplysninger" : [ {
+    "uuid" : "0194881f-91d1-7df2-ba1d-4533f37fcc76",
+    "navn" : "Prøvingsdato",
+    "verdi" : "2026-01-05",
+    "gyldigFraOgMed" : "2026-01-05"
+  }, {
     "uuid" : "0194881f-940b-76ff-acf5-ba7bcb367233",
     "navn" : "Fødselsdato",
     "verdi" : "1990-01-01",
@@ -293,6 +308,11 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
   "ident" : "<ident>",
   "migreringTidspunkt" : "2026-01-05",
   "opplysninger" : [ {
+    "uuid" : "0194881f-91d1-7df2-ba1d-4533f37fcc76",
+    "navn" : "Prøvingsdato",
+    "verdi" : "2026-01-05",
+    "gyldigFraOgMed" : "2026-01-05"
+  }, {
     "uuid" : "0194881f-940b-76ff-acf5-ba7bcb367233",
     "navn" : "Fødselsdato",
     "verdi" : "1990-01-01",
@@ -501,6 +521,11 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
   "ident" : "<ident>",
   "migreringTidspunkt" : "2026-01-05",
   "opplysninger" : [ {
+    "uuid" : "0194881f-91d1-7df2-ba1d-4533f37fcc76",
+    "navn" : "Prøvingsdato",
+    "verdi" : "2026-01-05",
+    "gyldigFraOgMed" : "2026-01-05"
+  }, {
     "uuid" : "0194881f-940b-76ff-acf5-ba7bcb367233",
     "navn" : "Fødselsdato",
     "verdi" : "1990-01-01",
@@ -786,6 +811,11 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
   "ident" : "<ident>",
   "migreringTidspunkt" : "2026-01-05",
   "opplysninger" : [ {
+    "uuid" : "0194881f-91d1-7df2-ba1d-4533f37fcc76",
+    "navn" : "Prøvingsdato",
+    "verdi" : "2026-01-05",
+    "gyldigFraOgMed" : "2026-01-05"
+  }, {
     "uuid" : "0194881f-940b-76ff-acf5-ba7bcb367233",
     "navn" : "Fødselsdato",
     "verdi" : "1990-01-01",
@@ -1075,6 +1105,11 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
   "ident" : "<ident>",
   "migreringTidspunkt" : "2026-01-05",
   "opplysninger" : [ {
+    "uuid" : "0194881f-91d1-7df2-ba1d-4533f37fcc76",
+    "navn" : "Prøvingsdato",
+    "verdi" : "2026-01-05",
+    "gyldigFraOgMed" : "2026-01-05"
+  }, {
     "uuid" : "0194881f-940b-76ff-acf5-ba7bcb367233",
     "navn" : "Fødselsdato",
     "verdi" : "1990-01-01",
@@ -1399,6 +1434,11 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
   "ident" : "<ident>",
   "migreringTidspunkt" : "2026-01-05",
   "opplysninger" : [ {
+    "uuid" : "0194881f-91d1-7df2-ba1d-4533f37fcc76",
+    "navn" : "Prøvingsdato",
+    "verdi" : "2026-01-05",
+    "gyldigFraOgMed" : "2026-01-05"
+  }, {
     "uuid" : "0194881f-940b-76ff-acf5-ba7bcb367233",
     "navn" : "Fødselsdato",
     "verdi" : "1990-01-01",
