@@ -38,6 +38,7 @@ import no.nav.dagpenger.regel.hendelse.MigrerYtelseHendelse
 import no.nav.dagpenger.regel.hendelse.MigrertYtelse
 import no.nav.dagpenger.regel.hendelse.Tilleggsopplysning
 import no.nav.dagpenger.regel.prosess.Migreringsprosess
+import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt
 import no.nav.dagpenger.regelverk.HendelseMottaker
 import no.nav.dagpenger.regelverk.melding.KafkaMelding
 import no.nav.dagpenger.uuid.UUIDv7
@@ -48,6 +49,7 @@ import tools.jackson.module.kotlin.kotlinModule
 import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.YearMonth
+import java.time.format.DateTimeParseException
 import java.util.UUID
 import kotlin.jvm.optionals.getOrNull
 import no.nav.dagpenger.inntekt.v1.Inntekt as InntektV1
@@ -310,7 +312,33 @@ internal fun JsonNode.tilleggsopplysninger(
 ): List<Tilleggsopplysning<*>> {
     if (isMissingNode) return emptyList()
     require(isArray) { "opplysninger må være en liste" }
-    return values().map { it.tilleggsopplysning(migreringTidspunkt, opplysningstyper) }
+    val opplysninger = values().map { it.opplysningstypeId() to it }
+    val prøvingsdatoId = Søknadstidspunkt.prøvingsdato.id.uuid
+    val prøvingsdatoer =
+        opplysninger
+            .filter { (typeId, _) -> typeId == prøvingsdatoId }
+            .map { (_, opplysning) ->
+                val verdi =
+                    opplysning.get("verdi")?.takeIf { it.isString }
+                        ?: throw UgyldigTilleggsopplysning(prøvingsdatoId)
+                try {
+                    LocalDate.parse(verdi.asString())
+                } catch (_: DateTimeParseException) {
+                    throw UgyldigTilleggsopplysning(prøvingsdatoId)
+                }
+            }.distinct()
+    if (prøvingsdatoer.size > 1) throw UgyldigTilleggsopplysning(prøvingsdatoId)
+    val prøvingsdato = prøvingsdatoer.singleOrNull()
+    val antallPerType = opplysninger.groupingBy { (typeId, _) -> typeId }.eachCount()
+    return opplysninger.map { (typeId, opplysning) ->
+        opplysning.tilleggsopplysning(
+            typeId,
+            migreringTidspunkt,
+            prøvingsdato,
+            beholdFraOgMed = antallPerType.getValue(typeId) > 1,
+            opplysningstyper = opplysningstyper,
+        )
+    }
 }
 
 private class UgyldigGyldighetsperiode(
@@ -323,17 +351,22 @@ private class UgyldigTilleggsopplysning(
     val typeId: UUID,
 ) : IllegalArgumentException()
 
+private fun JsonNode.opplysningstypeId(): UUID {
+    require(isObject) { "Hver opplysning må være et objekt" }
+    return get("uuid")
+        ?.takeIf { it.isString }
+        ?.asString()
+        ?.let(UUID::fromString)
+        ?: throw IllegalArgumentException("Opplysning mangler gyldig uuid")
+}
+
 private fun JsonNode.tilleggsopplysning(
+    uuid: UUID,
     migreringTidspunkt: LocalDate,
+    prøvingsdato: LocalDate?,
+    beholdFraOgMed: Boolean,
     opplysningstyper: Set<Opplysningstype<*>>,
 ): Tilleggsopplysning<*> {
-    require(isObject) { "Hver opplysning må være et objekt" }
-    val uuid =
-        get("uuid")
-            ?.takeIf { it.isString }
-            ?.asString()
-            ?.let(UUID::fromString)
-            ?: throw IllegalArgumentException("Opplysning mangler gyldig uuid")
     val type =
         opplysningstyper.singleOrNull { it.id.uuid == uuid }
             ?: throw IllegalArgumentException("Ukjent opplysningstype: $uuid")
@@ -344,13 +377,10 @@ private fun JsonNode.tilleggsopplysning(
     val erMigreringssaldo = type in Migreringsprosess.kvoterViSkalMigrere
     val saldodato = migreringTidspunkt.minusDays(1)
     val gyldigFraOgMed =
-        if (erMigreringssaldo) {
-            saldodato
-        } else {
-            get("gyldigFraOgMed")
-                ?.takeIf { it.isString }
-                ?.asLocalDate()
-                ?: migreringTidspunkt
+        when {
+            erMigreringssaldo -> saldodato
+            prøvingsdato != null && !beholdFraOgMed -> prøvingsdato
+            else -> get("gyldigFraOgMed")?.takeIf { it.isString }?.asLocalDate() ?: prøvingsdato ?: migreringTidspunkt
         }
     val gyldigTilOgMed =
         if (erMigreringssaldo) {

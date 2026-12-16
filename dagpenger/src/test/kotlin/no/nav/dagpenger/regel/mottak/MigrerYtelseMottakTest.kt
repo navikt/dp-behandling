@@ -1294,6 +1294,57 @@ class MigrerYtelseMottakTest {
     }
 
     @Test
+    fun `bruker prøvingsdato for enkeltverdier men bevarer flere perioder og saldodato`() {
+        val prøvingsdato = migreringTidspunkt.minusMonths(1)
+        val node =
+            jsonMapper.valueToTree<JsonNode>(
+                listOf(
+                    opplysning(Alderskrav.fødselsdato, "1990-01-01", "2026-01-11", "2026-06-30"),
+                    opplysning(Verneplikt.avtjentVerneplikt, false, "2024-01-01", "2024-12-31"),
+                    opplysning(Verneplikt.avtjentVerneplikt, true, "2025-01-01"),
+                    opplysning(Beregning.forbrukt, 2),
+                    opplysning(Søknadstidspunkt.prøvingsdato, prøvingsdato.toString(), "2026-01-11"),
+                ),
+            )
+
+        val lest =
+            node
+                .tilleggsopplysninger(migreringTidspunkt, opplysningstyper)
+                .groupBy({ it.opplysningstype }, { it.gyldighetsperiode })
+
+        lest.getValue(Alderskrav.fødselsdato) shouldBe listOf(Gyldighetsperiode(prøvingsdato, LocalDate.of(2026, 6, 30)))
+        lest.getValue(Verneplikt.avtjentVerneplikt) shouldBe
+            listOf(
+                Gyldighetsperiode(LocalDate.of(2024, 1, 1), LocalDate.of(2024, 12, 31)),
+                Gyldighetsperiode(LocalDate.of(2025, 1, 1)),
+            )
+        lest.getValue(Beregning.forbrukt) shouldBe listOf(Gyldighetsperiode.kun(migreringTidspunkt.minusDays(1)))
+        lest.getValue(Søknadstidspunkt.prøvingsdato) shouldBe listOf(Gyldighetsperiode(prøvingsdato))
+    }
+
+    @Test
+    fun `ber ikke om levert fødselsdato på nytt når avsender satte en senere fra dato`() {
+        rapid.sendTestMessage(
+            melding(
+                listOf(
+                    opplysning(Søknadstidspunkt.prøvingsdato, "2026-01-05"),
+                    opplysning(Alderskrav.fødselsdato, "1990-01-01", "2026-01-07"),
+                ),
+                simulering = true,
+            ),
+        )
+
+        rapid.inspektør.size shouldBe 1
+        val svar = rapid.inspektør.message(0)
+        svar["@event_name"].asString() shouldBe "migrering_manglende_opplysninger"
+        val manglendeTyper = svar["manglendeOpplysninger"].values().map { it["uuid"].asString() }
+        (
+            Alderskrav.fødselsdato.id.uuid
+                .toString() in manglendeTyper
+        ) shouldBe false
+    }
+
+    @Test
     fun `leser påkrevd barneliste med fødselsdato og forsørgeransvar`() {
         val verdi =
             mapOf(
