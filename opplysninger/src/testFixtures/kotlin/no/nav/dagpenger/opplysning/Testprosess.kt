@@ -39,6 +39,11 @@ class Testprosess private constructor(
     override fun ønsketResultat(opplysninger: LesbarOpplysninger): Set<Opplysningstype<*>> = ønsketResultat
 
     companion object {
+        fun lagProsess(
+            vararg regelsett: Regelsett,
+            ønsketResultat: Set<Opplysningstype<*>>? = null,
+        ): Forretningsprosess = Testprosess(regelsett.toList(), ønsketResultat)
+
         fun lagTestprosess(
             regelverksdato: LocalDate,
             opplysninger: Opplysninger,
