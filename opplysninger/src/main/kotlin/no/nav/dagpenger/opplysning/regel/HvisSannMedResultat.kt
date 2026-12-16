@@ -2,7 +2,6 @@ package no.nav.dagpenger.opplysning.regel
 
 import no.nav.dagpenger.opplysning.LesbarOpplysninger
 import no.nav.dagpenger.opplysning.Opplysningstype
-import no.nav.dagpenger.opplysning.regelkjøring.Planutkast
 import java.time.LocalDate
 
 class HvisSannMedResultat<T : Any>(
@@ -11,22 +10,13 @@ class HvisSannMedResultat<T : Any>(
     private val hvisSann: Opplysningstype<T>,
     private val hvisUsann: Opplysningstype<T>,
 ) : Regel<T>(produserer, listOf(sjekk, hvisSann, hvisUsann)) {
-    override fun lagPlan(
-        opplysninger: LesbarOpplysninger,
-        plan: Planutkast,
-        produsenter: Map<Opplysningstype<out Any>, Regel<*>>,
-        besøkt: MutableSet<Regel<*>>,
-    ) {
-        if (besøkt.contains(this)) return else besøkt.add(this)
-
-        if (opplysninger.har(produserer)) {
-            // Deleger til Regel sin logikk for endringer
-            besøkt.remove(this)
-            return super.lagPlan(opplysninger, plan, produsenter, besøkt)
-        }
-
-        lagPlanForValgtGren(opplysninger, plan, produsenter, besøkt)
+    // Bare sjekken og grenen den velger er relevante, ikke begge grenene
+    override fun relevanteAvhengigheter(opplysninger: LesbarOpplysninger): List<Opplysningstype<out Any>> {
+        if (opplysninger.mangler(sjekk)) return listOf(sjekk)
+        return listOf(sjekk, valgtGren(opplysninger))
     }
+
+    private fun valgtGren(opplysninger: LesbarOpplysninger) = if (opplysninger.finnOpplysning(sjekk).verdi) hvisSann else hvisUsann
 
     override fun kjør(
         opplysninger: LesbarOpplysninger,
@@ -41,42 +31,9 @@ class HvisSannMedResultat<T : Any>(
         }
     }
 
-    override fun lagPlanNårAvhengerErErstattet(
-        opplysninger: LesbarOpplysninger,
-        plan: Planutkast,
-        produsenter: Map<Opplysningstype<out Any>, Regel<*>>,
-        besøkt: MutableSet<Regel<*>>,
-    ) {
-        lagPlanForValgtGren(opplysninger, plan, produsenter, besøkt)
-    }
-
-    private fun lagPlanForValgtGren(
-        opplysninger: LesbarOpplysninger,
-        plan: Planutkast,
-        produsenter: Map<Opplysningstype<out Any>, Regel<*>>,
-        besøkt: MutableSet<Regel<*>>,
-    ) {
-        // Produsenten kan mangle midlertidig når regelsettet ikke kan kjøre (f.eks. fordi søknadId er endret
-        // og det utledede er skjult). Da planlegges regelen først når avhengigheten kan beregnes igjen.
-        if (opplysninger.mangler(sjekk)) {
-            produsenter[sjekk]?.lagPlan(opplysninger, plan, produsenter, besøkt)
-            return
-        }
-
-        val sjekkVerdi = opplysninger.finnOpplysning(sjekk).verdi
-        val valgtGren = if (sjekkVerdi) hvisSann else hvisUsann
-
-        if (opplysninger.mangler(valgtGren)) {
-            produsenter[valgtGren]?.lagPlan(opplysninger, plan, produsenter, besøkt)
-            return
-        }
-
-        plan.inkluder(this)
-    }
-
     override fun erKlarTilKjøring(opplysninger: LesbarOpplysninger): Boolean {
         if (opplysninger.mangler(sjekk)) return false
-        return opplysninger.har(if (opplysninger.finnOpplysning(sjekk).verdi) hvisSann else hvisUsann)
+        return opplysninger.har(valgtGren(opplysninger))
     }
 
     override fun toString() = "Hvis $sjekk er sann, returner $hvisSann, ellers returner $hvisUsann"

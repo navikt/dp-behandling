@@ -19,8 +19,8 @@ class LoopbeskyttetPlanleggerTest {
     private val regelA = regelsett.regler().first { it.produserer == a }
     private val regelB = regelsett.regler().first { it.produserer == b }
 
-    private val planMedB = Produksjonsplan(ekstern = emptySet(), intern = setOf(regelB))
-    private val tomPlan = Produksjonsplan(ekstern = emptySet(), intern = emptySet())
+    private val planMedB = Produksjonsplan(ekstern = emptySet(), intern = listOf(regelB))
+    private val tomPlan = Produksjonsplan(ekstern = emptySet(), intern = emptyList())
 
     private fun planlegger(vararg planer: Produksjonsplan): Planlegger {
         val køen = planer.toMutableList()
@@ -58,8 +58,8 @@ class LoopbeskyttetPlanleggerTest {
     fun `ekstern del av planen påvirker ikke loopdeteksjonen`() {
         val planlegger =
             planlegger(
-                Produksjonsplan(ekstern = setOf(regelA), intern = setOf(regelB)),
-                Produksjonsplan(ekstern = emptySet(), intern = setOf(regelB)),
+                Produksjonsplan(ekstern = setOf(regelA), intern = listOf(regelB)),
+                Produksjonsplan(ekstern = emptySet(), intern = listOf(regelB)),
             )
         planlegger.planlegg()
 
@@ -68,7 +68,7 @@ class LoopbeskyttetPlanleggerTest {
 
     @Test
     fun `historikken inneholder tidligere planer, men ikke den som feilet`() {
-        val førstePlan = Produksjonsplan(ekstern = setOf(regelA), intern = emptySet())
+        val førstePlan = Produksjonsplan(ekstern = setOf(regelA), intern = emptyList())
         val planlegger = planlegger(førstePlan, planMedB, planMedB)
         planlegger.planlegg()
         planlegger.planlegg()

@@ -2,7 +2,6 @@ package no.nav.dagpenger.opplysning.regelkjøring
 
 import no.nav.dagpenger.opplysning.Forretningsprosess
 import no.nav.dagpenger.opplysning.Opplysninger
-import no.nav.dagpenger.opplysning.regel.Regel
 import java.time.LocalDate
 
 interface Planlegger {
@@ -23,15 +22,9 @@ internal class Dagsplanlegger(
         val produsenter = forretningsprosess.produsenter(regelverksdato, opplysningerPåPrøvingsdato)
         val ønsketResultat = forretningsprosess.ønsketResultat(opplysningerPåPrøvingsdato)
 
-        val utkast = Planutkast()
-        val besøkt = mutableSetOf<Regel<*>>()
+        val traverserer = Plantraverserer(opplysningerPåPrøvingsdato, produsenter)
+        ønsketResultat.mapNotNull { produsenter[it] }.forEach(traverserer::planlegg)
 
-        ønsketResultat
-            .mapNotNull { produsenter[it] }
-            .forEach { produsent ->
-                produsent.lagPlan(opplysningerPåPrøvingsdato, utkast, produsenter, besøkt)
-            }
-
-        return utkast.ferdigstill()
+        return traverserer.plan()
     }
 }

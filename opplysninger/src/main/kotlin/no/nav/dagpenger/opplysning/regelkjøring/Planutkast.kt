@@ -3,8 +3,8 @@ package no.nav.dagpenger.opplysning.regelkjøring
 import no.nav.dagpenger.opplysning.regel.Ekstern
 import no.nav.dagpenger.opplysning.regel.Regel
 
-class Planutkast {
-    private val inkludert = mutableSetOf<Regel<*>>()
+internal class Planutkast {
+    private val inkludert = linkedSetOf<Regel<*>>()
     private val utsatt = mutableSetOf<Regel<*>>()
 
     fun inkluder(regel: Regel<*>) {
@@ -25,6 +25,6 @@ class Planutkast {
     fun ferdigstill(): Produksjonsplan {
         val (ekstern, intern) = inkludert.partition { it is Ekstern<*> }
 
-        return Produksjonsplan(ekstern = ekstern.toSet(), intern = intern.toSet())
+        return Produksjonsplan(ekstern = ekstern.toSet(), intern = intern)
     }
 }

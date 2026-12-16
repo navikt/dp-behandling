@@ -2,30 +2,19 @@ package no.nav.dagpenger.opplysning.regel.dato
 
 import no.nav.dagpenger.opplysning.LesbarOpplysninger
 import no.nav.dagpenger.opplysning.Opplysningstype
+import no.nav.dagpenger.opplysning.regel.Planvalg
 import no.nav.dagpenger.opplysning.regel.Regel
-import no.nav.dagpenger.opplysning.regelkjøring.Planutkast
 import java.time.LocalDate
 
 class DagensDato internal constructor(
     produserer: Opplysningstype<LocalDate>,
 ) : Regel<LocalDate>(produserer) {
-    override fun lagPlan(
-        opplysninger: LesbarOpplysninger,
-        plan: Planutkast,
-        produsenter: Map<Opplysningstype<out Any>, Regel<*>>,
-        besøkt: MutableSet<Regel<*>>,
-    ) {
-        val dagensDato = LocalDate.now()
-        if (opplysninger.mangler(produserer)) {
-            plan.inkluder(this)
-            return
-        }
+    override fun planvalg(opplysninger: LesbarOpplysninger): Planvalg {
+        if (opplysninger.mangler(produserer)) return Planvalg.INKLUDER
 
         // Sjekk om dagens dato har endret seg siden sist
-        val dag = opplysninger.finnOpplysning(produserer).verdi
-        if (dagensDato.isEqual(dag)) {
-            plan.inkluder(this)
-        }
+        val erUendret = LocalDate.now().isEqual(opplysninger.finnOpplysning(produserer).verdi)
+        return if (erUendret) Planvalg.INKLUDER else Planvalg.UTELAT
     }
 
     override fun kjør(

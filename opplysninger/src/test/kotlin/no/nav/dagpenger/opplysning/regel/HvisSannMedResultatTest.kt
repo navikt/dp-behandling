@@ -12,7 +12,7 @@ import no.nav.dagpenger.opplysning.Testprosess
 import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.opplysning.dsl.vilkår
 import no.nav.dagpenger.opplysning.mai
-import no.nav.dagpenger.opplysning.regelkjøring.Planutkast
+import no.nav.dagpenger.opplysning.regelkjøring.Plantraverserer
 import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.opplysning.verdier.Beløp
 import no.nav.dagpenger.uuid.UUIDv7
@@ -164,11 +164,11 @@ internal class HvisSannMedResultatTest {
     fun `planlegger ingenting når produsenten av sjekk mangler i regelkartet`() {
         // F.eks. når regelsettet som produserer sjekk ikke kan kjøre fordi det den avhenger av er skjult
         val regel = HvisSannMedResultat(resultat, a, hvisSannVerdi, hvisUsannVerdi)
-        val plan = Planutkast()
+        val traverserer = Plantraverserer(Opplysninger(), emptyMap())
 
-        shouldNotThrowAny { regel.lagPlan(Opplysninger(), plan, emptyMap(), mutableSetOf()) }
+        shouldNotThrowAny { traverserer.planlegg(regel) }
 
-        plan.ferdigstill().intern shouldBe emptySet()
+        traverserer.plan().intern shouldBe emptyList()
     }
 
     @Test
@@ -176,10 +176,10 @@ internal class HvisSannMedResultatTest {
         val opplysninger = Opplysninger()
         opplysninger.leggTil(Faktum(a, true))
         val regel = HvisSannMedResultat(resultat, a, hvisSannVerdi, hvisUsannVerdi)
-        val plan = Planutkast()
+        val traverserer = Plantraverserer(opplysninger, emptyMap())
 
-        shouldNotThrowAny { regel.lagPlan(opplysninger, plan, emptyMap(), mutableSetOf()) }
+        shouldNotThrowAny { traverserer.planlegg(regel) }
 
-        plan.ferdigstill().intern shouldBe emptySet()
+        traverserer.plan().intern shouldBe emptyList()
     }
 }

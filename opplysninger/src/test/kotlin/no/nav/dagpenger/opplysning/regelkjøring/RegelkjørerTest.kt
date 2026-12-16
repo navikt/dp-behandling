@@ -25,7 +25,7 @@ class RegelkjørerTest {
 
     private fun regel(type: Opplysningstype<*>) = regelsett.regler().first { it.produserer == type }
 
-    private fun plan(vararg typer: Opplysningstype<*>) = Produksjonsplan(emptySet(), typer.map(::regel).toSet())
+    private fun plan(vararg typer: Opplysningstype<*>) = Produksjonsplan(emptySet(), typer.map(::regel))
 
     @Test
     fun `kjører reglene i planen og legger til produktene`() {
