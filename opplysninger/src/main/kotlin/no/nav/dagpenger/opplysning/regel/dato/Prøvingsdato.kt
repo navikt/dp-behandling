@@ -2,8 +2,8 @@ package no.nav.dagpenger.opplysning.regel.dato
 
 import no.nav.dagpenger.opplysning.LesbarOpplysninger
 import no.nav.dagpenger.opplysning.Opplysningstype
-import no.nav.dagpenger.opplysning.Regelplanlegger
 import no.nav.dagpenger.opplysning.regel.Regel
+import no.nav.dagpenger.opplysning.regelkjøring.Regelplanlegger
 import java.time.LocalDate
 
 class Prøvingsdato internal constructor(

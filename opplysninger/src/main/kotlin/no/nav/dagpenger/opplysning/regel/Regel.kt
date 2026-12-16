@@ -7,8 +7,8 @@ import no.nav.dagpenger.opplysning.LesbarOpplysninger
 import no.nav.dagpenger.opplysning.Opplysning
 import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.OverlappStrategi
-import no.nav.dagpenger.opplysning.Regelplanlegger
 import no.nav.dagpenger.opplysning.Utledning
+import no.nav.dagpenger.opplysning.regelkjøring.Regelplanlegger
 import java.time.LocalDate
 
 abstract class Regel<T : Any> internal constructor(

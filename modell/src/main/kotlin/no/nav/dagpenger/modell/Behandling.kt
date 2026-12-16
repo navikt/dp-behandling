@@ -44,12 +44,12 @@ import no.nav.dagpenger.opplysning.Opplysninger.Companion.forkortetTil
 import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.OpplysningstypeKategori
 import no.nav.dagpenger.opplysning.Prosesskontekst
-import no.nav.dagpenger.opplysning.Regelkjøring
-import no.nav.dagpenger.opplysning.RegelkjøringLoopException
 import no.nav.dagpenger.opplysning.RegelverkType
 import no.nav.dagpenger.opplysning.Rettighetsperiode
 import no.nav.dagpenger.opplysning.Saksbehandlerkilde
 import no.nav.dagpenger.opplysning.egneForFlytting
+import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
+import no.nav.dagpenger.opplysning.regelkjøring.RegelkjøringLoopException
 import no.nav.dagpenger.uuid.UUIDv7
 import java.time.Duration
 import java.time.LocalDate

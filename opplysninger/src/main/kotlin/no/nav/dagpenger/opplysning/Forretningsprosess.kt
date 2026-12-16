@@ -7,6 +7,7 @@ import no.nav.dagpenger.aktivitetslogg.Aktivitetslogg
 import no.nav.dagpenger.aktivitetslogg.IAktivitetslogg
 import no.nav.dagpenger.aktivitetslogg.SpesifikkKontekst
 import no.nav.dagpenger.opplysning.regel.Regel
+import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import java.time.LocalDate
 
 abstract class Forretningsprosess(
