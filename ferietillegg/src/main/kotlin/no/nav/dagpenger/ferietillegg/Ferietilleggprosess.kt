@@ -5,6 +5,7 @@ import no.nav.dagpenger.modell.hendelser.hendelseTypeOpplysningstype
 import no.nav.dagpenger.opplysning.Forretningsprosess
 import no.nav.dagpenger.opplysning.LesbarOpplysninger
 import no.nav.dagpenger.opplysning.Opplysninger
+import no.nav.dagpenger.opplysning.regelkjøring.Prøvingsperiode
 import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import java.time.LocalDate
 
@@ -22,13 +23,13 @@ class Ferietilleggprosess : Forretningsprosess(RegelverkFerietillegg) {
 
     override fun virkningsdato(opplysninger: LesbarOpplysninger): LocalDate = LocalDate.now()
 
-    private fun prøvingsperiode(opplysninger: LesbarOpplysninger): Regelkjøring.Periode {
+    private fun prøvingsperiode(opplysninger: LesbarOpplysninger): Prøvingsperiode {
         // TODO: Finn en enda riktigere dato?
         val skjedde =
             opplysninger.kunEgne
                 .finnOpplysning(hendelseTypeOpplysningstype)
                 .gyldighetsperiode.fraOgMed
-        return Regelkjøring.Periode(skjedde)
+        return Prøvingsperiode(skjedde)
     }
 
     override fun kontrollpunkter() =

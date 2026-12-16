@@ -13,6 +13,7 @@ import no.nav.dagpenger.opplysning.regel.Regel
 import no.nav.dagpenger.opplysning.regel.enAv
 import no.nav.dagpenger.opplysning.regel.innhentes
 import no.nav.dagpenger.opplysning.regel.minstAv
+import no.nav.dagpenger.opplysning.regelkjøring.Prøvingsperiode
 import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.uuid.UUIDv7
 import org.junit.jupiter.api.Disabled
@@ -138,47 +139,47 @@ class RegelkjøringTest {
 
     @Test
     fun `kan iterere over en periode`() {
-        val periode = Regelkjøring.Periode(1.januar, 3.januar)
+        val prøvingsperiode = Prøvingsperiode(1.januar, 3.januar)
 
-        periode shouldHaveSize 3
+        prøvingsperiode shouldHaveSize 3
 
-        periode shouldContainExactly listOf(1.januar, 2.januar, 3.januar)
+        prøvingsperiode shouldContainExactly listOf(1.januar, 2.januar, 3.januar)
     }
 
     @Test
     fun `en periode med samme fom og tom skal bare være en dag`() {
-        val periode = Regelkjøring.Periode(1.januar, 1.januar)
+        val prøvingsperiode = Prøvingsperiode(1.januar, 1.januar)
 
-        periode shouldHaveSize 1
+        prøvingsperiode shouldHaveSize 1
 
-        periode shouldContainExactly listOf(1.januar)
+        prøvingsperiode shouldContainExactly listOf(1.januar)
     }
 
     @Test
     fun `periode med LocalDate MIN som start er ikke tillatt`() {
         assertThrows<IllegalArgumentException> {
-            Regelkjøring.Periode(LocalDate.MIN, 1.januar)
+            Prøvingsperiode(LocalDate.MIN, 1.januar)
         }
     }
 
     @Test
     fun `periode med LocalDate MAX som start er ikke tillatt`() {
         assertThrows<IllegalArgumentException> {
-            Regelkjøring.Periode(LocalDate.MAX, 1.januar)
+            Prøvingsperiode(LocalDate.MAX, 1.januar)
         }
     }
 
     @Test
     fun `periode med LocalDate MIN som endInclusive er ikke tillatt`() {
         assertThrows<IllegalArgumentException> {
-            Regelkjøring.Periode(1.januar, LocalDate.MIN)
+            Prøvingsperiode(1.januar, LocalDate.MIN)
         }
     }
 
     @Test
     fun `periode med LocalDate MAX som endInclusive er ikke tillatt`() {
         assertThrows<IllegalArgumentException> {
-            Regelkjøring.Periode(1.januar, LocalDate.MAX)
+            Prøvingsperiode(1.januar, LocalDate.MAX)
         }
     }
 

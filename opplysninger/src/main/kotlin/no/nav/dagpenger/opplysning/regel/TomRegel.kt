@@ -2,7 +2,7 @@ package no.nav.dagpenger.opplysning.regel
 
 import no.nav.dagpenger.opplysning.LesbarOpplysninger
 import no.nav.dagpenger.opplysning.Opplysningstype
-import no.nav.dagpenger.opplysning.regelkjøring.Regelplanlegger
+import no.nav.dagpenger.opplysning.regelkjøring.Planutkast
 import java.time.LocalDate
 
 class TomRegel<T : Any> internal constructor(
@@ -11,7 +11,7 @@ class TomRegel<T : Any> internal constructor(
 ) : Regel<T>(produserer, avhengigheter) {
     override fun lagPlan(
         opplysninger: LesbarOpplysninger,
-        plan: Regelplanlegger,
+        plan: Planutkast,
         produsenter: Map<Opplysningstype<out Any>, Regel<*>>,
         besøkt: MutableSet<Regel<*>>,
     ) {

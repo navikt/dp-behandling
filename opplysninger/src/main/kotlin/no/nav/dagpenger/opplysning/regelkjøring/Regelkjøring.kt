@@ -19,55 +19,12 @@ import no.nav.dagpenger.opplysning.RegelverkType
 import no.nav.dagpenger.opplysning.Saksbehandlerkilde
 import no.nav.dagpenger.opplysning.Systemkilde
 import no.nav.dagpenger.opplysning.medSpan
-import no.nav.dagpenger.opplysning.regel.Ekstern
 import no.nav.dagpenger.opplysning.regel.Regel
 import java.time.LocalDate
 
 typealias Informasjonsbehov = Map<Opplysningstype<*>, Set<Opplysning<*>>>
 
 typealias Regelkart = Map<Opplysningstype<out Any>, Regel<*>>
-
-typealias Regelkjøringsdato = Iterable<LocalDate>
-
-class Regelplanlegger {
-    private val regler = mutableSetOf<Regel<*>>()
-    private val ventende = mutableSetOf<Regel<*>>()
-
-    fun add(regel: Regel<*>) {
-        regler.add(regel)
-    }
-
-    fun planlegger(regel: Regel<*>) = regel in regler
-
-    fun avvent(regel: Regel<*>) {
-        ventende.add(regel)
-    }
-
-    fun avventer(regel: Regel<*>) = regel in ventende || (regel is Ekstern<*> && planlegger(regel))
-
-    fun lagProduksjonsplan(): Produksjonsplan {
-        val (ekstern, intern) = regler.partition { it is Ekstern<*> }
-
-        // Om en regel avhenger av en opplysningstype som en ANNEN regel i samme runde produserer,
-        // planlegger vi den samme regelen på nytt senere (etter at avhengigheten faktisk er
-        // oppdatert) i stedet for å kjøre den nå mot en verdi som er i ferd med å bli erstattet.
-        val produsertDenneRunden = intern.map { it.produserer }.toSet()
-        val (kanKjøres, ventende) = intern.partition { it.avhengerAv.none { avhengighet -> avhengighet in produsertDenneRunden } }
-
-        return Produksjonsplan(ekstern = ekstern.toSet(), intern = kanKjøres.toSet()).also {
-            if (ventende.isNotEmpty()) {
-                logger.debug {
-                    "Utsetter ${ventende.size} regler til neste runde, siden de avhenger av opplysninger " +
-                        "som produseres i samme runde: ${ventende.joinToString { it.produserer.navn }}"
-                }
-            }
-        }
-    }
-
-    private companion object {
-        val logger = KotlinLogging.logger {}
-    }
-}
 
 data class Produksjonsplan(
     val ekstern: Set<Regel<*>>,
@@ -76,7 +33,7 @@ data class Produksjonsplan(
 
 class Regelkjøring(
     private val regelverksdato: LocalDate,
-    private val prøvingsperiode: Regelkjøringsdato,
+    private val prøvingsperiode: Prøvingsdatoer,
     private val opplysninger: Opplysninger,
     private val forretningsprosess: Forretningsprosess,
 ) {
@@ -87,7 +44,7 @@ class Regelkjøring(
         vararg regelsett: Regelsett,
     ) : this(
         regelverksdato = regelverksdato,
-        prøvingsperiode = Periode(regelverksdato),
+        prøvingsperiode = Prøvingsperiode(regelverksdato),
         opplysninger = opplysninger,
         forretningsprosess = Regelsettprosess(regelsett.toList(), regelsett.flatMapTo(mutableSetOf()) { it.produserer }),
     )
@@ -99,7 +56,7 @@ class Regelkjøring(
         forretningsprosess: Forretningsprosess,
     ) : this(
         regelverksdato = regelverksdato,
-        prøvingsperiode = Periode(regelverksdato),
+        prøvingsperiode = Prøvingsperiode(regelverksdato),
         opplysninger = opplysninger,
         forretningsprosess = forretningsprosess,
     )
@@ -357,7 +314,7 @@ class Regelkjøring(
                 val produsenter = forretningsprosess.produsenter(regelverksdato, opplysningerPåPrøvingsdato)
                 val ønsketResultat = forretningsprosess.ønsketResultat(opplysningerPåPrøvingsdato)
 
-                val planlegger = Regelplanlegger()
+                val planlegger = Planutkast()
                 val besøkt = mutableSetOf<Regel<*>>()
 
                 // Kjør de reglene som skal kjøres
@@ -367,7 +324,7 @@ class Regelkjøring(
                         produsent.lagPlan(opplysningerPåPrøvingsdato, planlegger, produsenter, besøkt)
                     }
 
-                val (ekstern, intern) = planlegger.lagProduksjonsplan()
+                val (ekstern, intern) = planlegger.ferdigstill()
                 return Regelkjøringstilstand(
                     prøvingsdato = prøvingsdato,
                     opplysningerPåPrøvingsdato = opplysningerPåPrøvingsdato,
@@ -467,36 +424,6 @@ class Regelkjøring(
             .associateBy { it.produserer }
 
         override fun ønsketResultat(opplysninger: LesbarOpplysninger): Set<Opplysningstype<*>> = opplysningstypes
-    }
-
-    data class Periode(
-        private val start: LocalDate,
-        private val endInclusive: LocalDate,
-    ) : Iterable<LocalDate> {
-        constructor(dag: LocalDate) : this(dag, dag)
-
-        init {
-            require(start != LocalDate.MIN) { "Periode.start kan ikke være LocalDate.MIN" }
-            require(start != LocalDate.MAX) { "Periode.start kan ikke være LocalDate.MAX" }
-            require(endInclusive != LocalDate.MIN) { "Periode.endInclusive $endInclusive kan ikke være LocalDate.MIN" }
-            require(endInclusive != LocalDate.MAX) { "Periode.endInclusive $endInclusive kan ikke være LocalDate.MAX" }
-            require(start <= endInclusive) { "Periode.endInclusive $endInclusive kan ikke være før Periode.start $start" }
-        }
-
-        override fun iterator() =
-            object : Iterator<LocalDate> {
-                private var current = start
-
-                override fun hasNext() = current <= endInclusive
-
-                override fun next(): LocalDate = current.apply { current = current.plusDays(1) }
-            }
-    }
-
-    class Enkeltdager(
-        private val datoer: Collection<LocalDate>,
-    ) : Iterable<LocalDate> by datoer {
-        constructor(vararg dato: LocalDate) : this(dato.toList())
     }
 }
 

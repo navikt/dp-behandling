@@ -2,7 +2,7 @@ package no.nav.dagpenger.opplysning.regel
 
 import no.nav.dagpenger.opplysning.LesbarOpplysninger
 import no.nav.dagpenger.opplysning.Opplysningstype
-import no.nav.dagpenger.opplysning.regelkjøring.Regelplanlegger
+import no.nav.dagpenger.opplysning.regelkjøring.Planutkast
 import java.time.LocalDate
 
 class HvisSannMedResultat<T : Any>(
@@ -13,7 +13,7 @@ class HvisSannMedResultat<T : Any>(
 ) : Regel<T>(produserer, listOf(sjekk, hvisSann, hvisUsann)) {
     override fun lagPlan(
         opplysninger: LesbarOpplysninger,
-        plan: Regelplanlegger,
+        plan: Planutkast,
         produsenter: Map<Opplysningstype<out Any>, Regel<*>>,
         besøkt: MutableSet<Regel<*>>,
     ) {
@@ -43,7 +43,7 @@ class HvisSannMedResultat<T : Any>(
 
     override fun lagPlanNårAvhengerErErstattet(
         opplysninger: LesbarOpplysninger,
-        plan: Regelplanlegger,
+        plan: Planutkast,
         produsenter: Map<Opplysningstype<out Any>, Regel<*>>,
         besøkt: MutableSet<Regel<*>>,
     ) {
@@ -52,7 +52,7 @@ class HvisSannMedResultat<T : Any>(
 
     private fun lagPlanForValgtGren(
         opplysninger: LesbarOpplysninger,
-        plan: Regelplanlegger,
+        plan: Planutkast,
         produsenter: Map<Opplysningstype<out Any>, Regel<*>>,
         besøkt: MutableSet<Regel<*>>,
     ) {
@@ -71,7 +71,7 @@ class HvisSannMedResultat<T : Any>(
             return
         }
 
-        plan.add(this)
+        plan.inkluder(this)
     }
 
     override fun erKlarTilKjøring(opplysninger: LesbarOpplysninger): Boolean {

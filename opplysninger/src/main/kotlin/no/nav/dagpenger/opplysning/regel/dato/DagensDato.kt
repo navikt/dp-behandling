@@ -3,7 +3,7 @@ package no.nav.dagpenger.opplysning.regel.dato
 import no.nav.dagpenger.opplysning.LesbarOpplysninger
 import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.regel.Regel
-import no.nav.dagpenger.opplysning.regelkjøring.Regelplanlegger
+import no.nav.dagpenger.opplysning.regelkjøring.Planutkast
 import java.time.LocalDate
 
 class DagensDato internal constructor(
@@ -11,20 +11,20 @@ class DagensDato internal constructor(
 ) : Regel<LocalDate>(produserer) {
     override fun lagPlan(
         opplysninger: LesbarOpplysninger,
-        plan: Regelplanlegger,
+        plan: Planutkast,
         produsenter: Map<Opplysningstype<out Any>, Regel<*>>,
         besøkt: MutableSet<Regel<*>>,
     ) {
         val dagensDato = LocalDate.now()
         if (opplysninger.mangler(produserer)) {
-            plan.add(this)
+            plan.inkluder(this)
             return
         }
 
         // Sjekk om dagens dato har endret seg siden sist
         val dag = opplysninger.finnOpplysning(produserer).verdi
         if (dagensDato.isEqual(dag)) {
-            plan.add(this)
+            plan.inkluder(this)
         }
     }
 

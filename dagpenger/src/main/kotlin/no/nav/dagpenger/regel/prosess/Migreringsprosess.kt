@@ -7,6 +7,7 @@ import no.nav.dagpenger.opplysning.Opplysninger
 import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.regel.Utgangspunkt
 import no.nav.dagpenger.opplysning.regel.innhentes
+import no.nav.dagpenger.opplysning.regelkjøring.Prøvingsperiode
 import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.regel.RegelverkDagpenger
 import no.nav.dagpenger.regel.regelsett.beregning.Beregning
@@ -146,7 +147,7 @@ class Migreringsprosess(
         val dato = prøvingsdato(opplysninger)
         return Regelkjøring(
             regelverksdato = dato,
-            prøvingsperiode = Regelkjøring.Periode(dato),
+            prøvingsperiode = Prøvingsperiode(dato),
             opplysninger = opplysninger,
             forretningsprosess = this,
         )

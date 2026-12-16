@@ -3,7 +3,7 @@ package no.nav.dagpenger.opplysning.regel.dato
 import no.nav.dagpenger.opplysning.LesbarOpplysninger
 import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.regel.Regel
-import no.nav.dagpenger.opplysning.regelkjøring.Regelplanlegger
+import no.nav.dagpenger.opplysning.regelkjøring.Planutkast
 import java.time.LocalDate
 
 class Prøvingsdato internal constructor(
@@ -26,7 +26,7 @@ class Prøvingsdato internal constructor(
     // produsert, og lar replanleggingen gå sin vante gang bare hvis kandidaten kan dekke dagen.
     override fun lagPlanNårAvhengerErErstattet(
         opplysninger: LesbarOpplysninger,
-        plan: Regelplanlegger,
+        plan: Planutkast,
         produsenter: Map<Opplysningstype<out Any>, Regel<*>>,
         besøkt: MutableSet<Regel<*>>,
     ) {
