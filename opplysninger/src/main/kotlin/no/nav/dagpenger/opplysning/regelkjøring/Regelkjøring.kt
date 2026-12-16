@@ -24,8 +24,6 @@ import java.time.LocalDate
 
 typealias Informasjonsbehov = Map<Opplysningstype<*>, Set<Opplysning<*>>>
 
-typealias Regelkart = Map<Opplysningstype<out Any>, Regel<*>>
-
 data class Produksjonsplan(
     val ekstern: Set<Regel<*>>,
     val intern: Set<Regel<*>>,
@@ -455,9 +453,6 @@ interface RegelkjøringObserver {
         aktiveOpplysninger: LesbarOpplysninger,
     )
 }
-
-fun Regelkart.finn(opplysningstype: Opplysningstype<*>) =
-    get(opplysningstype) ?: throw IllegalStateException("Fant ikke produsent for $opplysningstype")
 
 class RegelkjøringLoopException(
     message: String,
