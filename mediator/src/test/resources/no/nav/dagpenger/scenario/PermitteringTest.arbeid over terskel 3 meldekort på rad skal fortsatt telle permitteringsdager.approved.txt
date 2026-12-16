@@ -26,7 +26,6 @@ Laget avklaring om JobbetUtenforNorge
 Laget avklaring om HarOppgittPermittering
 Laget avklaring om BeregnetArbeidstid
 Behov:
-- AndreØkonomiskeYtelser
 - BostedslandErNorge
 - ErUtestengt
 - Foreldrepenger
@@ -71,7 +70,6 @@ Opprettet ny behandling
 Behandling endret tilstand til: UnderBehandling
 melding: søknadsbehandling_opprettet
 Behov:
-- AndreØkonomiskeYtelser
 - BostedslandErNorge
 - HelseTilAlleTyperJobb
 - KanJobbeDeltid

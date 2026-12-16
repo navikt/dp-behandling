@@ -10,10 +10,10 @@ class HvisSannMedResultat<T : Any>(
     private val hvisSann: Opplysningstype<T>,
     private val hvisUsann: Opplysningstype<T>,
 ) : Regel<T>(produserer, listOf(sjekk, hvisSann, hvisUsann)) {
-    // Bare sjekken og grenen den velger er relevante, ikke begge grenene
-    override fun relevanteAvhengigheter(opplysninger: LesbarOpplysninger): List<Opplysningstype<out Any>> {
-        if (opplysninger.mangler(sjekk)) return listOf(sjekk)
-        return listOf(sjekk, valgtGren(opplysninger))
+    // Bare sjekken og grenen den velger gjelder, ikke begge grenene
+    override fun avhengigheter(opplysninger: LesbarOpplysninger): Set<Opplysningstype<*>> {
+        if (opplysninger.mangler(sjekk)) return setOf(sjekk)
+        return setOf(sjekk, valgtGren(opplysninger))
     }
 
     private fun valgtGren(opplysninger: LesbarOpplysninger) = if (opplysninger.finnOpplysning(sjekk).verdi) hvisSann else hvisUsann
@@ -29,11 +29,6 @@ class HvisSannMedResultat<T : Any>(
         } else {
             opplysninger.finnOpplysning(hvisUsann).verdi
         }
-    }
-
-    override fun erKlarTilKjøring(opplysninger: LesbarOpplysninger): Boolean {
-        if (opplysninger.mangler(sjekk)) return false
-        return opplysninger.har(valgtGren(opplysninger))
     }
 
     override fun toString() = "Hvis $sjekk er sann, returner $hvisSann, ellers returner $hvisUsann"

@@ -42,7 +42,7 @@ internal class Plantraverserer(
     }
 
     private fun planleggNårProduktMangler(regel: Regel<*>) {
-        val avhengigheter = regel.relevanteAvhengigheter(opplysninger)
+        val avhengigheter = regel.avhengigheter(opplysninger)
         planleggOppstrøms(avhengigheter)
 
         if (venterPåOppstrøms(avhengigheter) || !regel.erKlarTilKjøring(opplysninger)) {
@@ -56,23 +56,24 @@ internal class Plantraverserer(
         regel: Regel<*>,
         utledning: Utledning,
     ) {
-        planleggOppstrøms(regel.avhengerAv)
+        val avhengigheter = regel.avhengigheter(opplysninger)
+        planleggOppstrøms(avhengigheter)
 
-        if (venterPåOppstrøms(regel.avhengerAv)) {
+        if (venterPåOppstrøms(avhengigheter)) {
             utkast.utsett(regel)
             return
         }
 
-        val sammeGrunnlag = opplysninger.finnFlere(regel.avhengerAv).toSet() == utledning.opplysninger.toSet()
-        if (sammeGrunnlag && !internOppstrømsSkalBeregnesPåNytt(regel)) return
+        val sammeGrunnlag = opplysninger.finnFlere(avhengigheter).toSet() == utledning.opplysninger.toSet()
+        if (sammeGrunnlag && !internOppstrømsSkalBeregnesPåNytt(avhengigheter)) return
 
         if (regel.skalBeregnesPåNytt(opplysninger) && regel.erKlarTilKjøring(opplysninger)) utkast.inkluder(regel)
     }
 
     // Planlegges en intern oppstrøms regel blir også dette produktet utdatert, selv om det fortsatt
     // stemmer overens med oppstrøms produkter som snart erstattes
-    private fun internOppstrømsSkalBeregnesPåNytt(regel: Regel<*>) =
-        regel.avhengerAv.any { type ->
+    private fun internOppstrømsSkalBeregnesPåNytt(avhengigheter: Set<Opplysningstype<*>>) =
+        avhengigheter.any { type ->
             val produsent = produsenter[type] ?: return@any false
 
             produsent !is Ekstern<*> &&
@@ -80,11 +81,11 @@ internal class Plantraverserer(
                 utkast.erInkludert(produsent)
         }
 
-    private fun planleggOppstrøms(avhengigheter: List<Opplysningstype<out Any>>) {
+    private fun planleggOppstrøms(avhengigheter: Set<Opplysningstype<*>>) {
         avhengigheter.forEach { produsenter[it]?.let(::planlegg) }
     }
 
     // Hvis noen avhengigheter er planlagt, men ikke ferdig, må vi vente med å planlegge regelen
-    private fun venterPåOppstrøms(avhengigheter: List<Opplysningstype<out Any>>) =
+    private fun venterPåOppstrøms(avhengigheter: Set<Opplysningstype<*>>) =
         avhengigheter.any { produsenter[it]?.let(utkast::erUtsatt) == true }
 }

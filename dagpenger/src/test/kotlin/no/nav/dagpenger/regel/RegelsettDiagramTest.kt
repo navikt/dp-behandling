@@ -196,7 +196,7 @@ class RegelsettDiagramTest {
 
         override fun erSann(opplysningstype: Opplysningstype<Boolean>) = svarFor(opplysningstype)
 
-        override fun finnFlere(opplysningstyper: List<Opplysningstype<*>>): List<Opplysning<*>> {
+        override fun finnFlere(opplysningstyper: Collection<Opplysningstype<*>>): List<Opplysning<*>> {
             leste += opplysningstyper
             return emptyList()
         }

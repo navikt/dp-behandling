@@ -207,7 +207,7 @@ class Opplysninger private constructor(
         gjelderFor: LocalDate,
     ) = finnNullableOpplysningMedFiltre(opplysningstype, gjelderFor, false) != null
 
-    override fun finnFlere(opplysningstyper: List<Opplysningstype<*>>) =
+    override fun finnFlere(opplysningstyper: Collection<Opplysningstype<*>>) =
         opplysningstyper.mapNotNull { type -> indeks.gjeldende(type).lastOrNull() }
 
     override fun <T : Any> finnAlle(opplysningstyper: List<Opplysningstype<T>>) = opplysningstyper.flatMap { type -> finnAlle(type) }
