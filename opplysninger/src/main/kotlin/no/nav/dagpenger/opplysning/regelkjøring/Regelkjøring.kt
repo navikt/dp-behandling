@@ -39,11 +39,11 @@ class Regelkjøring(
     private val avhengighetsgraf = Avhengighetsgraf(gjeldendeRegler)
 
     init {
-        val duplikate = gjeldendeRegler.groupBy { it.produserer }.filter { it.value.size > 1 }
+        val duplikateRegler = gjeldendeRegler.groupBy { it.produserer }.filter { it.value.size > 1 }
 
-        require(duplikate.isEmpty()) {
+        require(duplikateRegler.isEmpty()) {
             "Regelsett inneholder flere regler som produserer samme opplysningstype. " +
-                "Regler: ${duplikate.map { it.key.navn }}."
+                "Regler: ${duplikateRegler.map { it.key.navn }}."
         }
     }
 
@@ -53,24 +53,8 @@ class Regelkjøring(
 
     fun evaluer(): Regelkjøringsrapport =
         tracer.medSpan("regelkjøring.evaluer", mapOf("regelverksdato" to regelverksdato.toString())) { span ->
-            var totalRapport: Regelkjøringsrapport? = null
-            var aktiveDatoer = 0
-            for (dato in prøvingsperiode) {
-                val rapport =
-                    evaluerDag(dato).also {
-                        span.loggRapport(it, dato)
-                        span.setAttribute("regelkjøring.kjørteRegler", it.kjørteRegler.joinToString { regel -> regel.toString() })
-                    }
-                if (rapport.kjørteRegler.isNotEmpty()) aktiveDatoer++
-                totalRapport = totalRapport?.plus(rapport) ?: rapport
-
-                if (rapport.informasjonsbehov.isNotEmpty()) {
-                    // Om en dag sier den har behov må de løses før vi kan videre til neste dag
-                    break
-                }
-            }
-
-            totalRapport!!.also { rapport ->
+            evaluerPrøvingsperiode(prøvingsperiode).also { rapport ->
+                span.loggRapport(rapport)
                 if (rapport.prøvingsdato.size > 365) {
                     logger.warn { "Kjørte på mer enn 365 datoer. Antall: ${rapport.prøvingsdato.size}" }
                 }
@@ -83,15 +67,24 @@ class Regelkjøring(
             }
         }
 
-    private fun Span.loggRapport(
-        regelkjøringsrapport: Regelkjøringsrapport,
-        dato: LocalDate,
-    ) {
+    private fun evaluerPrøvingsperiode(prøvingsdatoer: Prøvingsdatoer): Regelkjøringsrapport =
+        sequence {
+            for (dato in prøvingsdatoer) {
+                val rapport = evaluerDag(dato)
+                yield(rapport)
+
+                // Om en dag sier den har behov må de løses før vi kan videre til neste dag
+                if (rapport.informasjonsbehov.isNotEmpty()) return@sequence
+            }
+        }.reduce(Regelkjøringsrapport::plus)
+
+    private fun Span.loggRapport(regelkjøringsrapport: Regelkjøringsrapport) {
+        setAttribute("regelkjøring.kjørteRegler", regelkjøringsrapport.kjørteRegler.joinToString { it.toString() })
         addEvent(
             "regelkjøring.resultat",
             Attributes.of(
-                AttributeKey.stringKey("prøvingsdato"),
-                dato.toString(),
+                AttributeKey.stringArrayKey("prøvingsdato"),
+                regelkjøringsrapport.prøvingsdato.map { it.toString() },
                 AttributeKey.stringArrayKey("kjørteRegler"),
                 regelkjøringsrapport.kjørteRegler.map { it.toString() },
                 AttributeKey.longKey("antallKjørteRegler"),
