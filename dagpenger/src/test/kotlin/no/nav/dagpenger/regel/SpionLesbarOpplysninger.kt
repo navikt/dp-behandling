@@ -59,7 +59,7 @@ class SpionLesbarOpplysninger : LesbarOpplysninger {
 
     override fun forDato(gjelderFor: LocalDate): LesbarOpplysninger = this
 
-    override fun finnFlere(opplysningstyper: List<Opplysningstype<*>>): List<Opplysning<*>> {
+    override fun finnFlere(opplysningstyper: Collection<Opplysningstype<*>>): List<Opplysning<*>> {
         _brukedeTyper.addAll(opplysningstyper)
         return emptyList()
     }

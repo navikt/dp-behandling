@@ -32,7 +32,7 @@ interface LesbarOpplysninger {
 
     fun <T : Any> mangler(opplysningstype: Opplysningstype<T>): Boolean = !har(opplysningstype)
 
-    fun finnFlere(opplysningstyper: List<Opplysningstype<*>>): List<Opplysning<*>>
+    fun finnFlere(opplysningstyper: Collection<Opplysningstype<*>>): List<Opplysning<*>>
 
     fun <T : Any> finnAlle(opplysningstyper: List<Opplysningstype<T>>): List<Opplysning<T>>
 

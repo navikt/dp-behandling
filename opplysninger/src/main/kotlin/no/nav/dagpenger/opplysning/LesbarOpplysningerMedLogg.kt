@@ -69,7 +69,7 @@ class LesbarOpplysningerMedLogg(
         }
     }
 
-    override fun finnFlere(opplysningstyper: List<Opplysningstype<*>>) = TODO("Not yet implemented")
+    override fun finnFlere(opplysningstyper: Collection<Opplysningstype<*>>) = TODO("Not yet implemented")
 
     override fun <T : Any> finnAlle(opplysningstyper: List<Opplysningstype<T>>) = TODO("Not yet implemented")
 

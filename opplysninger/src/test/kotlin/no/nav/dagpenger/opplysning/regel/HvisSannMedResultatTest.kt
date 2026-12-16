@@ -2,8 +2,11 @@ package no.nav.dagpenger.opplysning.regel
 
 import io.kotest.assertions.throwables.shouldNotThrowAny
 import io.kotest.matchers.shouldBe
+import io.kotest.matchers.types.shouldBeInstanceOf
 import no.nav.dagpenger.opplysning.Desimaltall
 import no.nav.dagpenger.opplysning.Faktum
+import no.nav.dagpenger.opplysning.Gyldighetsperiode
+import no.nav.dagpenger.opplysning.Hypotese
 import no.nav.dagpenger.opplysning.Opplysninger
 import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.Penger
@@ -181,5 +184,99 @@ internal class HvisSannMedResultatTest {
         shouldNotThrowAny { traverserer.planlegg(regel) }
 
         traverserer.plan().intern shouldBe emptyList()
+    }
+
+    @Test
+    fun `endring i ikke-valgt gren gir ikke ny beregning av resultatet`() {
+        opplysninger.leggTil(Faktum(a, true))
+        opplysninger.leggTil(Faktum(hvisSannVerdi, 100.0))
+        opplysninger.leggTil(Faktum(hvisUsannVerdi, 50.0))
+        regelkjøring.evaluer()
+        val førsteResultat = opplysninger.finnOpplysning(resultat)
+
+        opplysninger.leggTil(Faktum(hvisUsannVerdi, 75.0))
+        val rapport = regelkjøring.evaluer()
+
+        rapport.kjørteRegler shouldBe emptyList()
+        opplysninger.finnOpplysning(resultat) shouldBe førsteResultat
+    }
+
+    @Test
+    fun `endring i valgt gren gir ny beregning av resultatet (ønsket)`() {
+        opplysninger.leggTil(Faktum(a, true))
+        opplysninger.leggTil(Faktum(hvisSannVerdi, 100.0))
+        opplysninger.leggTil(Faktum(hvisUsannVerdi, 50.0))
+        regelkjøring.evaluer()
+
+        opplysninger.leggTil(Faktum(hvisSannVerdi, 150.0))
+        val rapport = regelkjøring.evaluer()
+
+        rapport.kjørteRegler.map { it.produserer } shouldBe listOf(resultat)
+        opplysninger.finnOpplysning(resultat).verdi shouldBe 150.0
+    }
+
+    @Test
+    fun `hypotese i ikke-valgt gren gjør ikke resultatet til hypotese`() {
+        opplysninger.leggTil(Faktum(a, true))
+        opplysninger.leggTil(Faktum(hvisSannVerdi, 100.0))
+        opplysninger.leggTil(Hypotese(hvisUsannVerdi, 50.0))
+        regelkjøring.evaluer()
+
+        opplysninger.finnOpplysning(resultat).verdi shouldBe 100.0
+        opplysninger.finnOpplysning(resultat).shouldBeInstanceOf<Faktum<*>>()
+    }
+
+    @Test
+    fun `hypotese i valgt gren gjør resultatet til hypotese (ønsket)`() {
+        opplysninger.leggTil(Faktum(a, true))
+        opplysninger.leggTil(Hypotese(hvisSannVerdi, 100.0))
+        opplysninger.leggTil(Faktum(hvisUsannVerdi, 50.0))
+        regelkjøring.evaluer()
+
+        opplysninger.finnOpplysning(resultat).shouldBeInstanceOf<Hypotese<*>>()
+    }
+
+    @Test
+    fun `gyldighetsperioden til ikke-valgt gren begrenser ikke resultatet`() {
+        opplysninger.leggTil(Faktum(a, true))
+        opplysninger.leggTil(Faktum(hvisSannVerdi, 100.0))
+        opplysninger.leggTil(Faktum(hvisUsannVerdi, 50.0, Gyldighetsperiode(1.mai(2024), 31.mai(2024))))
+        regelkjøring.evaluer()
+
+        opplysninger.finnOpplysning(resultat).gyldighetsperiode shouldBe Gyldighetsperiode(fraOgMed = 23.mai(2024))
+    }
+
+    @Test
+    fun `gyldighetsperioden til valgt gren begrenser resultatet (ønsket)`() {
+        opplysninger.leggTil(Faktum(a, true))
+        opplysninger.leggTil(Faktum(hvisSannVerdi, 100.0, Gyldighetsperiode(1.mai(2024), 31.mai(2024))))
+        opplysninger.leggTil(Faktum(hvisUsannVerdi, 50.0))
+        regelkjøring.evaluer()
+
+        opplysninger.finnOpplysning(resultat).gyldighetsperiode shouldBe Gyldighetsperiode(1.mai(2024), 31.mai(2024))
+    }
+
+    @Test
+    fun `produsent av ikke-valgt gren planlegges ikke når resultatet allerede er utledet`() {
+        val ikkeValgt = Opplysningstype.desimaltall(Opplysningstype.Id(UUIDv7.ny(), Desimaltall), "IkkeValgt")
+        val grunnlag = Opplysningstype.desimaltall(Opplysningstype.Id(UUIDv7.ny(), Desimaltall), "Grunnlag")
+        val regelsett =
+            vilkår("Test") {
+                regel(a) { innhentes }
+                regel(hvisSannVerdi) { innhentes }
+                regel(grunnlag) { innhentes }
+                regel(ikkeValgt) { minstAv(grunnlag) }
+                regel(resultat) { hvisSannMedResultat(a, hvisSannVerdi, ikkeValgt) }
+            }
+        val opplysninger = Opplysninger()
+        val regelkjøring = lagTestprosess(23.mai(2024), opplysninger, setOf(resultat), listOf(regelsett))
+        opplysninger.leggTil(Faktum(a, true))
+        opplysninger.leggTil(Faktum(hvisSannVerdi, 100.0))
+        opplysninger.leggTil(Faktum(grunnlag, 50.4))
+
+        val rapport = regelkjøring.evaluer()
+
+        rapport.kjørteRegler.map { it.produserer } shouldBe listOf(resultat)
+        opplysninger.finnNullableOpplysning(ikkeValgt) shouldBe null
     }
 }

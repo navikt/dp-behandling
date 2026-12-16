@@ -26,7 +26,6 @@ Laget avklaring om JobbetUtenforNorge
 Laget avklaring om HarOppgittPermittering
 Laget avklaring om BeregnetArbeidstid
 Behov:
-- AndreØkonomiskeYtelser
 - BostedslandErNorge
 - ErUtestengt
 - Foreldrepenger
@@ -44,7 +43,6 @@ Behov:
 Behandling endret tilstand til: ForslagTilVedtak
 Behandling endret tilstand til: Redigert
 Behov:
-- AndreØkonomiskeYtelser
 - BarnetilleggV2
 - BostedslandErNorge
 - HelseTilAlleTyperJobb
@@ -71,6 +69,8 @@ Behov:
 - Uføre
 Behandling endret tilstand til: ForslagTilVedtak
 Behandling endret tilstand til: Redigert
+Behov:
+- AndreØkonomiskeYtelser
 Behandling endret tilstand til: ForslagTilVedtak
 Behandling endret tilstand til: Redigert
 Behov:

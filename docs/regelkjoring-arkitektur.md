@@ -32,7 +32,7 @@ sequenceDiagram
         DP->>PT: new Plantraverserer(view, produsenter)
         loop for hver ønsket opplysning med produsent
             DP->>PT: planlegg(regel)
-            PT->>R: planvalg / relevanteAvhengigheter / erKlarTilKjøring
+            PT->>R: planvalg / avhengigheter / erKlarTilKjøring
             PT->>PU: inkluder(regel) eller utsett(regel)
         end
         DP->>PT: plan()
@@ -155,7 +155,7 @@ classDiagram
         +produserer
         +avhengerAv
         +planvalg(opplysninger) Planvalg
-        +relevanteAvhengigheter(opplysninger)
+        +avhengigheter(opplysninger)
         +skalBeregnesPåNytt(opplysninger)
         +erKlarTilKjøring(opplysninger)
         +lagProdukt(opplysninger, dato) Opplysning
@@ -222,7 +222,7 @@ classDiagram
     Regelsett --> Regel
 ```
 
-`Regel` kjenner ikke lenger planleggingen. `Plantraverserer` eier traverseringen, og `Regel` svarer på spørsmål gjennom tre kroker (`planvalg`, `relevanteAvhengigheter`, `skalBeregnesPåNytt`) i tillegg til `erKlarTilKjøring`.
+`Regel` kjenner ikke lenger planleggingen. `Plantraverserer` eier traverseringen, og `Regel` svarer på spørsmål gjennom tre kroker (`planvalg`, `avhengigheter`, `skalBeregnesPåNytt`) i tillegg til `erKlarTilKjøring`.
 
 ## Planlegging: avgjørelse per regel
 
@@ -234,7 +234,7 @@ flowchart TD
     P -- TRAVERSER --> B{"Allerede besøkt?"}
     B -- ja --> Z[Ferdig]
     B -- nei --> C{"Finnes produktet i opplysningene?"}
-    C -- nei --> D["Planlegg relevanteAvhengigheter først"]
+    C -- nei --> D["Planlegg avhengigheter først"]
     D --> E{"Noen avhengighet utsatt?"}
     E -- ja --> U["utsett(regel)"]
     E -- nei --> F{"regel.erKlarTilKjøring?"}
@@ -268,7 +268,7 @@ avhengige regler kan kjøres.
 | **Produksjonsplan** | si hvilke regler som skal kjøres nå, hvilke som venter på utsiden, hva som mangler og hvilket informasjonsbehov det gir | – (ren data) |
 | **Plantraverserer** | traversere regelgrafen fra ønsket resultat, planlegge oppstrøms først og avgjøre inkluder/utsett per regel | `Regel`, `Planutkast`, `LesbarOpplysninger` |
 | **Planutkast** | samle inkluderte og utsatte regler (med bevart rekkefølge) mens traverseringen pågår | `Plantraverserer` |
-| **Regel** | regne ut sitt produkt, si hva den avhenger av, og svare på planleggingsspørsmål (`planvalg`, `relevanteAvhengigheter`, `skalBeregnesPåNytt`, `erKlarTilKjøring`) | `LesbarOpplysninger` |
+| **Regel** | regne ut sitt produkt, si hva den avhenger av, og svare på planleggingsspørsmål (`planvalg`, `avhengigheter`, `skalBeregnesPåNytt`, `erKlarTilKjøring`) | `LesbarOpplysninger` |
 | **Avhengighetsgraf** | finne alle opplysningstyper som trengs for et ønsket resultat | `Regel`, `Opplysninger` |
 | **Forretningsprosess** | si hvilke regelsett og regler som gjelder, hva som ønskes, og om en opplysning kan legges til (`kanLeggeTil`) | `Regelsett`, `Opplysninger` |
 

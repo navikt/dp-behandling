@@ -306,6 +306,8 @@ class PermitteringTest {
                 "Permitteringen er satt på pause",
                 Gyldighetsperiode(2.juli(2018)),
             )
+            // Når permitteringen er pauset må kravet til lønn vurderes, så behovet sendes først nå
+            behovsløsere.løsTilForslag()
             saksbehandler.lukkAlleAvklaringer()
             saksbehandler.godkjenn()
             saksbehandler.beslutt()

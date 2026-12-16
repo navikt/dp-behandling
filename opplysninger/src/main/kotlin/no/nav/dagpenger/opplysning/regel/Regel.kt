@@ -10,9 +10,11 @@ import java.time.LocalDate
 
 abstract class Regel<T : Any> internal constructor(
     internal val produserer: Opplysningstype<T>,
-    // todo: Bør dette være et Set? Vi er ikke avhengig av rekkefølge
-    internal val avhengerAv: List<Opplysningstype<out Any>> = emptyList(),
+    avhengerAv: Collection<Opplysningstype<*>> = emptyList(),
 ) {
+    // Rekkefølgen har ingen betydning, og duplikater skal ikke telle dobbelt
+    internal val avhengerAv: Set<Opplysningstype<*>> = avhengerAv.toSet()
+
     init {
         require(avhengerAv.none { it == produserer }) {
             "Regel ${this::class.java.simpleName} kan ikke produsere samme opplysning ${produserer.navn} den er avhengig av"
@@ -21,14 +23,16 @@ abstract class Regel<T : Any> internal constructor(
 
     internal open fun planvalg(opplysninger: LesbarOpplysninger): Planvalg = Planvalg.TRAVERSER
 
-    // Avhengighetene som må være på plass for at regelen kan planlegges når produktet mangler.
-    internal open fun relevanteAvhengigheter(opplysninger: LesbarOpplysninger): List<Opplysningstype<out Any>> = avhengerAv
+    // Avhengighetene som faktisk gjelder gitt opplysningene. Brukes til planlegging, klarhet og utledning.
+    // avhengerAv er den statiske grafen; denne kan være en delmengde (f.eks. bare valgt gren).
+    internal open fun avhengigheter(opplysninger: LesbarOpplysninger): Set<Opplysningstype<*>> = avhengerAv
 
     // Om et utdatert produkt skal beregnes på nytt. Kan overstyres for å unngå replanlegging som aldri konvergerer.
     internal open fun skalBeregnesPåNytt(opplysninger: LesbarOpplysninger): Boolean = true
 
     // Tidligere regler i samme runde kan ha gjort inndata ugyldig (f.eks. via tombstones). Da planlegges regelen på nytt neste runde.
-    internal open fun erKlarTilKjøring(opplysninger: LesbarOpplysninger) = opplysninger.finnFlere(avhengerAv).size == avhengerAv.size
+    internal open fun erKlarTilKjøring(opplysninger: LesbarOpplysninger) =
+        avhengigheter(opplysninger).let { opplysninger.finnFlere(it).size == it.size }
 
     abstract override fun toString(): String
 
@@ -48,7 +52,7 @@ abstract class Regel<T : Any> internal constructor(
             return Faktum(produserer, produkt)
         }
 
-        val basertPå = opplysninger.finnFlere(avhengerAv)
+        val basertPå = opplysninger.finnFlere(avhengigheter(opplysninger))
 
         val produkt = kjør(opplysninger, prøvingsdato)
         val erAlleFaktum = basertPå.all { it is Faktum<*> }

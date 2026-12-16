@@ -38,7 +38,7 @@ internal class OpplysningerView(
 
     override fun <T : Any> har(opplysningstype: Opplysningstype<T>): Boolean = finnNullableOpplysning(opplysningstype) != null
 
-    override fun finnFlere(opplysningstyper: List<Opplysningstype<*>>): List<Opplysning<*>> =
+    override fun finnFlere(opplysningstyper: Collection<Opplysningstype<*>>): List<Opplysning<*>> =
         opplysningstyper.mapNotNull { type ->
             source.finnAlleMedFiltre(type, gjelderFor, bareEgne).lastOrNull()
         }
