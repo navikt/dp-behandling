@@ -19,8 +19,9 @@ import java.time.LocalDate
 class Meldekortprosess : Forretningsprosess(RegelverkDagpenger) {
     init {
         registrer(AlderskravPlugin())
-        registrer(RettighetsperiodePlugin(regelverk))
         registrer(MeldekortBeregningPlugin(regelverk.kvoter()))
+        // Må kjøre etter beregningen: kvotetellingen skriver opplysninger som ugyldiggjør allerede utledede rettighetsperioder
+        registrer(RettighetsperiodePlugin(regelverk))
         registrer(TaptArbeidstidStans())
     }
 

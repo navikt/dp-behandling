@@ -13,10 +13,12 @@ import no.nav.dagpenger.opplysning.PeriodisertVerdi
 import no.nav.dagpenger.opplysning.ProsessPlugin
 import no.nav.dagpenger.opplysning.Prosesskontekst
 import no.nav.dagpenger.opplysning.Regelverk
+import no.nav.dagpenger.opplysning.Tidslinje
 import no.nav.dagpenger.opplysning.TidslinjeBygger
 import no.nav.dagpenger.opplysning.Utledning
 import no.nav.dagpenger.regel.regelsett.vilkår.KravPåDagpenger
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt
+import java.time.LocalDate
 
 fun interface PeriodeOverskrivingsStrategi {
     fun skalIkkeLeggesTil(
@@ -50,11 +52,12 @@ class RettighetsperiodePlugin(
         val vilkår = regelverk.relevanteVilkår(opplysninger).mapNotNull { it.utfall }
         val utfall = finnVurdertUtfall(opplysninger, vilkår)
 
+        val tidligsteRettighetsdato = opplysninger.finnAlle(KravPåDagpenger.harLøpendeRett).minOfOrNull { it.gyldighetsperiode.fraOgMed }
+
         fjernEgneRettighetsperioder(opplysninger, egne)
 
         val eksisterende = opplysninger.finnAlle(KravPåDagpenger.harLøpendeRett)
-        val kandidatperioder =
-            TidslinjeBygger(utfall).lagPeriode(slåSammenLike) { påDato -> alleVilkårOppfylt(vilkår, påDato) }
+        val kandidatperioder = kandidatperioder(utfall, vilkår, tidligsteRettighetsdato)
 
         RettighetsperiodeUtleder
             .utledNyeRettighetsperioder(eksisterende, kandidatperioder, overskrivingsStrategi)
@@ -92,6 +95,30 @@ class RettighetsperiodePlugin(
             .filter { it.opplysningstype in vilkår }
             .filter { prøvingsdato == null || !it.gyldighetsperiode.tilOgMed.isBefore(prøvingsdato) }
             .filterIsInstance<Opplysning<Boolean>>()
+    }
+
+    // Et vilkår som ikke er oppfylt er nok til å avslå, selv om andre vilkår ikke er vurdert på datoen.
+    // Slike avslag kan ikke starte før rettigheten startet (første eksisterende periode, eller første fullt vurderte periode),
+    // ellers får vi avslag for tiden før bruker hadde noen rett.
+    private fun kandidatperioder(
+        utfall: List<Opplysning<Boolean>>,
+        vilkår: List<Opplysningstype<Boolean>>,
+        tidligsteRettighetsdato: LocalDate?,
+    ): Tidslinje<Boolean> {
+        val bygger = TidslinjeBygger(utfall)
+        val fullstendig = bygger.lagPeriode(slåSammenLike) { påDato -> alleVilkårOppfylt(vilkår, påDato) }
+        val grense = tidligsteRettighetsdato ?: fullstendig.firstOrNull()?.fraOgMed ?: return fullstendig
+
+        return bygger
+            .lagPeriode(slåSammenLike) { påDato ->
+                alleVilkårOppfylt(vilkår, påDato) ?: false.takeIf { påDato.any { !it.verdi } }
+            }.mapNotNull { periode ->
+                when {
+                    periode.verdi || !periode.fraOgMed.isBefore(grense) -> periode
+                    periode.tilOgMed.isBefore(grense) -> null
+                    else -> periode.copy(fraOgMed = grense)
+                }
+            }
     }
 
     private fun alleVilkårOppfylt(
