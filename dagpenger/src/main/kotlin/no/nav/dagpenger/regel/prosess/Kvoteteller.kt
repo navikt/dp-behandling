@@ -68,10 +68,12 @@ internal class Kvoteteller private constructor(
         fraOgMed: LocalDate,
     ): Map<KvoteDefinisjon, List<LocalDate>> {
         val kø = ArrayDeque(sanksjonsdager)
+        // Kapasiteten kan først gjelde midt i meldeperioden, f.eks. når bortfallet ilegges senere
+        val kapasitetFra = sanksjonsdager.firstOrNull() ?: fraOgMed
         return kvoter
             .sanksjonerSortert(opplysninger)
             .associateWith { kvote ->
-                val kapasitet = kvote.gjenståendeVed(opplysninger, fraOgMed)
+                val kapasitet = kvote.gjenståendeVed(opplysninger, fraOgMed, kapasitetFra)
                 kø.trekk(minOf(kapasitet, kø.size))
             }
     }
