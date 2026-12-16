@@ -5,7 +5,7 @@ import no.nav.dagpenger.aktivitetslogg.AktivitetsloggHendelse
 import no.nav.dagpenger.aktivitetslogg.IAktivitetslogg
 import no.nav.dagpenger.aktivitetslogg.SpesifikkKontekst
 import no.nav.dagpenger.modell.OpplysningBehov
-import no.nav.dagpenger.opplysning.Informasjonsbehov
+import no.nav.dagpenger.opplysning.regelkjøring.Informasjonsbehov
 import no.nav.dagpenger.opplysning.verdier.Ulid
 import java.time.LocalDateTime
 import java.util.UUID

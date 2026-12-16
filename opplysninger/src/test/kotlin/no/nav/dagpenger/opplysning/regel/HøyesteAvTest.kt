@@ -5,9 +5,9 @@ import no.nav.dagpenger.opplysning.Faktum
 import no.nav.dagpenger.opplysning.Heltall
 import no.nav.dagpenger.opplysning.Opplysninger
 import no.nav.dagpenger.opplysning.Opplysningstype
-import no.nav.dagpenger.opplysning.Regelkjøring
 import no.nav.dagpenger.opplysning.dsl.vilkår
 import no.nav.dagpenger.opplysning.mai
+import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.uuid.UUIDv7
 import kotlin.test.Test
 

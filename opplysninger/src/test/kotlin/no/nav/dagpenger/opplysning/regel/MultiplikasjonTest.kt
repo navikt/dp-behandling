@@ -2,13 +2,13 @@ package no.nav.dagpenger.opplysning.regel
 
 import no.nav.dagpenger.opplysning.Faktum
 import no.nav.dagpenger.opplysning.Opplysninger
-import no.nav.dagpenger.opplysning.Regelkjøring
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.beløpA
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.beløpB
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.faktorB
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.heltallA
 import no.nav.dagpenger.opplysning.dsl.vilkår
 import no.nav.dagpenger.opplysning.mai
+import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.opplysning.verdier.Beløp
 import org.junit.jupiter.api.Assertions.assertEquals
 import org.junit.jupiter.api.Test

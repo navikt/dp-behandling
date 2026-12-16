@@ -11,6 +11,7 @@ import no.nav.dagpenger.opplysning.TestOpplysningstyper.grunntall
 import no.nav.dagpenger.opplysning.dsl.vilkår
 import no.nav.dagpenger.opplysning.regel.innhentes
 import no.nav.dagpenger.opplysning.regel.multiplikasjon
+import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.opplysning.verdier.Beløp
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test

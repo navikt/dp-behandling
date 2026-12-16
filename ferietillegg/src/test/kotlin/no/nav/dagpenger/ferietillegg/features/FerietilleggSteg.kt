@@ -7,7 +7,7 @@ import no.nav.dagpenger.ferietillegg.KravPåFerietillegg
 import no.nav.dagpenger.ferietillegg.RegelverkFerietillegg
 import no.nav.dagpenger.opplysning.Faktum
 import no.nav.dagpenger.opplysning.Opplysninger
-import no.nav.dagpenger.opplysning.Regelkjøring
+import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.opplysning.verdier.Beløp
 import no.nav.dagpenger.testsupport.tilBeløp
 import java.math.BigDecimal

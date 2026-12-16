@@ -2,6 +2,7 @@ package no.nav.dagpenger.opplysning
 
 import io.kotest.matchers.maps.shouldContainKey
 import io.kotest.matchers.shouldBe
+import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.opplysning.regelsett.ReglerForInntektTest
 import no.nav.dagpenger.opplysning.regelsett.TestPrøvingsdatoRegelsett
 import no.nav.dagpenger.opplysning.verdier.Beløp

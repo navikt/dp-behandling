@@ -9,6 +9,7 @@ import no.nav.dagpenger.opplysning.TestOpplysningstyper.desimaltall
 import no.nav.dagpenger.opplysning.dsl.vilkår
 import no.nav.dagpenger.opplysning.regel.enAv
 import no.nav.dagpenger.opplysning.regel.innhentes
+import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import org.junit.jupiter.api.Test
 
 class OpplysningerEndreTest {

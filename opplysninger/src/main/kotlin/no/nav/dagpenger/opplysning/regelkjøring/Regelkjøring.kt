@@ -1,22 +1,27 @@
-package no.nav.dagpenger.opplysning
+package no.nav.dagpenger.opplysning.regelkjøring
 
 import io.github.oshai.kotlinlogging.KotlinLogging
 import io.opentelemetry.api.GlobalOpenTelemetry
-import io.opentelemetry.api.common.AttributeKey.longKey
-import io.opentelemetry.api.common.AttributeKey.stringArrayKey
-import io.opentelemetry.api.common.AttributeKey.stringKey
+import io.opentelemetry.api.common.AttributeKey
 import io.opentelemetry.api.common.Attributes
 import io.opentelemetry.api.trace.Span
-import no.nav.dagpenger.opplysning.Regelkjøring.Regelkjøringstilstand.Companion.aktiver
+import no.nav.dagpenger.opplysning.Avhengighetsgraf
+import no.nav.dagpenger.opplysning.Forretningsprosess
+import no.nav.dagpenger.opplysning.Gyldighetsperiode
+import no.nav.dagpenger.opplysning.IKontrollpunkt
+import no.nav.dagpenger.opplysning.LesbarOpplysninger
+import no.nav.dagpenger.opplysning.Opplysning
+import no.nav.dagpenger.opplysning.Opplysninger
+import no.nav.dagpenger.opplysning.Opplysningstype
+import no.nav.dagpenger.opplysning.Regelsett
+import no.nav.dagpenger.opplysning.Regelverk
+import no.nav.dagpenger.opplysning.RegelverkType
+import no.nav.dagpenger.opplysning.Saksbehandlerkilde
+import no.nav.dagpenger.opplysning.Systemkilde
+import no.nav.dagpenger.opplysning.medSpan
 import no.nav.dagpenger.opplysning.regel.Ekstern
 import no.nav.dagpenger.opplysning.regel.Regel
 import java.time.LocalDate
-
-// Regelverksdato: Datoen regelverket gjelder fra. Som hovedregel tidspunktet søknaden ble fremmet.
-
-// Prøvingsdato: Dato som legges til grunn for når opplysninger som brukes av regelkjøringen skal være gyldige
-
-// Virkningsdato: Dato som *behandlingen* finner til slutt
 
 typealias Informasjonsbehov = Map<Opplysningstype<*>, Set<Opplysning<*>>>
 
@@ -162,17 +167,17 @@ class Regelkjøring(
         addEvent(
             "regelkjøring.resultat",
             Attributes.of(
-                stringKey("prøvingsdato"),
+                AttributeKey.stringKey("prøvingsdato"),
                 dato.toString(),
-                stringArrayKey("kjørteRegler"),
+                AttributeKey.stringArrayKey("kjørteRegler"),
                 regelkjøringsrapport.kjørteRegler.map { it.toString() },
-                longKey("antallKjørteRegler"),
+                AttributeKey.longKey("antallKjørteRegler"),
                 regelkjøringsrapport.kjørteRegler.size.toLong(),
-                longKey("antallDatoer"),
+                AttributeKey.longKey("antallDatoer"),
                 regelkjøringsrapport.prøvingsdato.size.toLong(),
-                longKey("mangler"),
+                AttributeKey.longKey("mangler"),
                 regelkjøringsrapport.mangler.size.toLong(),
-                longKey("fjernet"),
+                AttributeKey.longKey("fjernet"),
                 regelkjøringsrapport.fjernet.size.toLong(),
             ),
         )
@@ -230,13 +235,13 @@ class Regelkjøring(
                 Span.current().addEvent(
                     "regelkjøring.loop",
                     Attributes.of(
-                        stringKey("prøvingsdato"),
+                        AttributeKey.stringKey("prøvingsdato"),
                         regelkjøringstilstand.prøvingsdato.toString(),
-                        stringArrayKey("plan"),
+                        AttributeKey.stringArrayKey("plan"),
                         regelkjøringstilstand.plan.map { it.produserer.navn },
-                        longKey("historikk"),
+                        AttributeKey.longKey("historikk"),
                         historikk.size.toLong(),
-                        stringArrayKey("historiskPlan"),
+                        AttributeKey.stringArrayKey("historiskPlan"),
                         historikk.flatMap { it.plan.map { regel -> regel.produserer.navn } },
                     ),
                 )
@@ -284,7 +289,7 @@ class Regelkjøring(
     private fun planleggOgUtfør(prøvingsdato: LocalDate): Pair<Kjøreplan, List<List<Regelkjøringstilstand.Regelkjøringutfall<*>>>> {
         var kjøreplan =
             Kjøreplan(
-                siste = aktiver(prøvingsdato, regelverksdato, opplysninger, forretningsprosess),
+                siste = Regelkjøringstilstand.aktiver(prøvingsdato, regelverksdato, opplysninger, forretningsprosess),
             )
         val regelresultater = mutableListOf<List<Regelkjøringstilstand.Regelkjøringutfall<*>>>()
         try {
@@ -292,7 +297,7 @@ class Regelkjøring(
                 val resultater = kjøreplan.kjørPlan(opplysninger)
                 regelresultater.add(resultater)
                 kjøreplan =
-                    kjøreplan.nyPlan(aktiver(prøvingsdato, regelverksdato, opplysninger, forretningsprosess))
+                    kjøreplan.nyPlan(Regelkjøringstilstand.aktiver(prøvingsdato, regelverksdato, opplysninger, forretningsprosess))
             }
             return kjøreplan to regelresultater.toList()
         } catch (err: RegelkjøringException) {
