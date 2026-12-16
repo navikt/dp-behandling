@@ -118,9 +118,7 @@ class RegelmotorIntegrasjonsTest {
         val fraDato = 10.mai
         val opplysninger = Opplysninger()
         val regelkjøring =
-            Regelkjøring(fraDato, opplysninger, TestProsess()) { prøvingsdato ->
-                forDato(prøvingsdato)
-            }
+            Regelkjøring(fraDato, opplysninger, TestProsess())
 
         // Flyt for å innhente manglende opplysninger
         val mangler = regelkjøring.evaluer().mangler
@@ -177,9 +175,7 @@ class RegelmotorIntegrasjonsTest {
 
                     override fun ønsketResultat(opplysninger: LesbarOpplysninger) = setOf(c)
                 },
-            ) { prøvingsdato ->
-                forDato(prøvingsdato)
-            }
+            )
 
         opplysninger.leggTil(Faktum(a0, true)).also { regelkjøring.evaluer() }
         opplysninger.leggTil(Faktum(d, true)).also { regelkjøring.evaluer() }
@@ -224,9 +220,7 @@ class RegelmotorIntegrasjonsTest {
 
                     override fun ønsketResultat(opplysninger: LesbarOpplysninger) = setOf(c)
                 },
-            ) { prøvingsdato ->
-                forDato(prøvingsdato)
-            }
+            )
 
         opplysninger.leggTil(Faktum(b, true)).also { regelkjøring.evaluer() }
 

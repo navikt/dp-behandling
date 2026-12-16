@@ -20,7 +20,6 @@ class FerietilleggSteg : No {
         Regelkjøring(
             regelverksdato,
             opplysninger,
-            opplysningerTilRegelkjøring,
             *RegelverkFerietillegg.regelsett.toTypedArray(),
         )
 
