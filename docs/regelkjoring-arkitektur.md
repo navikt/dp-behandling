@@ -15,6 +15,7 @@ sequenceDiagram
     participant RK as Regelkjøring
     participant PR as PrøvingsdatoRegelkjøring
     participant DP as Dagsplanlegger
+    participant PT as Plantraverserer
     participant PU as Planutkast
     participant R as Regel
     participant RU as Regelkjører
@@ -28,12 +29,14 @@ sequenceDiagram
     loop for hver dato i Prøvingsdatoer (stopp etter dag med informasjonsbehov)
         RK->>PR: kjørFor(dato)
         PR->>DP: planlegg()
-        DP->>PU: new Planutkast()
+        DP->>PT: new Plantraverserer(view, produsenter)
         loop for hver ønsket opplysning med produsent
-            DP->>R: lagPlan(view, utkast, produsenter, besøkt)
-            R->>PU: inkluder(regel) eller utsett(regel)
+            DP->>PT: planlegg(regel)
+            PT->>R: planvalg / relevanteAvhengigheter / erKlarTilKjøring
+            PT->>PU: inkluder(regel) eller utsett(regel)
         end
-        DP->>PU: ferdigstill()
+        DP->>PT: plan()
+        PT->>PU: ferdigstill()
         PU-->>DP: Produksjonsplan(ekstern, intern)
         DP-->>PR: plan
 
@@ -121,12 +124,18 @@ classDiagram
     class Produksjonsplan {
         <<data>>
         ekstern: Set~Regel~
-        intern: Set~Regel~
+        intern: List~Regel~
         +skalKjøres
         +trenger
         +informasjonsbehov(opplysninger)
     }
+    class Plantraverserer {
+        <<internal>>
+        +planlegg(regel)
+        +plan() Produksjonsplan
+    }
     class Planutkast {
+        <<internal>>
         +inkluder(regel)
         +utsett(regel)
         +erInkludert(regel)
@@ -145,7 +154,9 @@ classDiagram
     class Regel~T~ {
         +produserer
         +avhengerAv
-        +lagPlan(opplysninger, Planutkast, produsenter, besøkt)
+        +planvalg(opplysninger) Planvalg
+        +relevanteAvhengigheter(opplysninger)
+        +skalBeregnesPåNytt(opplysninger)
         +erKlarTilKjøring(opplysninger)
         +lagProdukt(opplysninger, dato) Opplysning
     }
@@ -198,9 +209,9 @@ classDiagram
     PrøvingsdatoRegelkjøring ..> Regelkjøringsrapport : bygger
     LoopbeskyttetPlanlegger ..> PlanKonvergerteIkkeException : kaster
     Dagsplanlegger --> Forretningsprosess : produsenter, ønsket
-    Dagsplanlegger ..> Planutkast : oppretter
-    Dagsplanlegger ..> Regel : lagPlan
-    Regel ..> Planutkast : inkluder / utsett
+    Dagsplanlegger ..> Plantraverserer : oppretter
+    Plantraverserer --> Planutkast : inkluder / utsett
+    Plantraverserer ..> Regel : stiller spørsmål
     Planutkast ..> Produksjonsplan : ferdigstill
     Regelkjører ..> Regel : erKlarTilKjøring / lagProdukt
     Regelkjører --> Opplysninger : leggTil (legger til produkter)
@@ -211,19 +222,22 @@ classDiagram
     Regelsett --> Regel
 ```
 
-Merk: `Regel` kjenner fortsatt `Planutkast` og planlegger selv (`lagPlan*`). Det er neste store kutt.
+`Regel` kjenner ikke lenger planleggingen. `Plantraverserer` eier traverseringen, og `Regel` svarer på spørsmål gjennom tre kroker (`planvalg`, `relevanteAvhengigheter`, `skalBeregnesPåNytt`) i tillegg til `erKlarTilKjøring`.
 
 ## Planlegging: avgjørelse per regel
 
 ```mermaid
 flowchart TD
-    A["Regel.lagPlan(...)"] --> B{"Allerede besøkt?"}
+    A["Plantraverserer.planlegg(regel)"] --> P{"regel.planvalg"}
+    P -- INKLUDER --> I["inkluder(regel)"]
+    P -- UTELAT --> Z[Ferdig]
+    P -- TRAVERSER --> B{"Allerede besøkt?"}
     B -- ja --> Z[Ferdig]
     B -- nei --> C{"Finnes produktet i opplysningene?"}
-    C -- nei --> D["Planlegg avhengigheter først"]
+    C -- nei --> D["Planlegg relevanteAvhengigheter først"]
     D --> E{"Noen avhengighet utsatt?"}
     E -- ja --> U["utsett(regel)"]
-    E -- nei --> F{"Alle avhengigheter finnes?"}
+    E -- nei --> F{"regel.erKlarTilKjøring?"}
     F -- ja --> I["inkluder(regel)"]
     F -- nei --> U
     C -- "ja, utledet av noe" --> G["Planlegg avhengigheter først"]
@@ -231,7 +245,7 @@ flowchart TD
     H -- ja --> U
     H -- nei --> J{"Utdatert? (annet grunnlag, eller intern oppstrøms inkludert og ikke KUN_SISTE)"}
     J -- nei --> Z
-    J -- ja --> K{"Alle avhengigheter finnes?"}
+    J -- ja --> K{"skalBeregnesPåNytt og erKlarTilKjøring?"}
     K -- ja --> I
     K -- nei --> Z
     C -- "ja, ikke utledet (saksbehandler/hendelse)" --> Z
@@ -246,21 +260,23 @@ avhengige regler kan kjøres.
 |---|---|---|
 | **Regelkjøring** | gå gjennom prøvingsdatoene, stoppe etter første dag med informasjonsbehov, slå sammen rapportene og melde til observers | `Prøvingsdatoer`, `PrøvingsdatoRegelkjøring`, observers |
 | **PrøvingsdatoRegelkjøring** | bringe én prøvingsdato til en stabil tilstand: planlegg og kjør til planen er tom, rydd opp, marker behandlet og lag rapport | `LoopbeskyttetPlanlegger`, `Regelkjører`, `Opprydding`, `Loopdiagnostikk`, `Opplysninger` |
-| **Planlegger** (`Dagsplanlegger`) | lage en `Produksjonsplan` for én prøvingsdato fra det som ønskes og det som finnes nå | `Forretningsprosess`, `Regel`, `Planutkast` |
+| **Planlegger** (`Dagsplanlegger`) | lage en `Produksjonsplan` for én prøvingsdato fra det som ønskes og det som finnes nå | `Forretningsprosess`, `Plantraverserer` |
 | **LoopbeskyttetPlanlegger** | oppdage at planleggingen ikke konvergerer (samme interne plan to ganger på rad) og si fra med `PlanKonvergerteIkkeException` | `Planlegger` |
 | **Loopdiagnostikk** | forklare hvorfor planen ikke konvergerer: span-event og feilmelding med hva som finnes for hver regel | `Opplysninger`, `Span` |
 | **Regelkjører** | kjøre reglene i en plan, én om gangen, og legge produktene i opplysningene | `Regel`, `Opplysninger` |
 | **Opprydding** | avgjøre hvilke utledede opplysninger som ikke lenger trengs for ønsket resultat, og fjerne dem | `Avhengighetsgraf`, `Forretningsprosess`, `Opplysninger` |
 | **Produksjonsplan** | si hvilke regler som skal kjøres nå, hvilke som venter på utsiden, hva som mangler og hvilket informasjonsbehov det gir | – (ren data) |
-| **Planutkast** | samle inkluderte og utsatte regler mens `lagPlan` traverserer | `Regel`, `Dagsplanlegger` |
-| **Regel** | regne ut sitt produkt, si hva den avhenger av, *og* (fortsatt) planlegge seg selv | `LesbarOpplysninger`, `Planutkast`, andre `Regel` |
+| **Plantraverserer** | traversere regelgrafen fra ønsket resultat, planlegge oppstrøms først og avgjøre inkluder/utsett per regel | `Regel`, `Planutkast`, `LesbarOpplysninger` |
+| **Planutkast** | samle inkluderte og utsatte regler (med bevart rekkefølge) mens traverseringen pågår | `Plantraverserer` |
+| **Regel** | regne ut sitt produkt, si hva den avhenger av, og svare på planleggingsspørsmål (`planvalg`, `relevanteAvhengigheter`, `skalBeregnesPåNytt`, `erKlarTilKjøring`) | `LesbarOpplysninger` |
 | **Avhengighetsgraf** | finne alle opplysningstyper som trengs for et ønsket resultat | `Regel`, `Opplysninger` |
 | **Forretningsprosess** | si hvilke regelsett og regler som gjelder, hva som ønskes, og om en opplysning kan legges til (`kanLeggeTil`) | `Regelsett`, `Opplysninger` |
 
 ## Gjenstår
 
-1. **Flytt planleggingen ut av `Regel`** (`lagPlan*`). Størst reduksjon i kobling, men høyest risiko: `Ekstern`
-   overstyrer `lagPlanNårAvhengerErErstattet`, og mange tester dekker det.
+1. **`HvisSannMedResultat` og avhengigheter.** Planleggingen bruker bare `sjekk` og valgt gren når produktet mangler, men
+   `Utledning`, gyldighetsperiode, Faktum/Hypotese og `sammeGrunnlag` bruker alle tre. Den uvalgte grenen kan derfor lekke
+   inn. Skriv karakteriseringstester, og vurder «effektive avhengigheter». Pass på lagrede `Utledning`.
 2. **Navn:** `Avhengighetsgraf` → `Regelgraf`, feltet `prøvingsperiode` → `prøvingsdatoer`, og `Produksjonsplan` → `Regelplan`. `Regelkjøringsrapport` er også uavklart.
 3. **`Opprydding`** kan i neste omgang kalle `Forretningsprosess` direkte uten å gå via dagsevalueringen, og på sikt
    trekkes helt ut av regelkjøringen.
@@ -274,12 +290,12 @@ flowchart LR
     LP --> DP[Dagsplanlegger]
     PR --> LD[Loopdiagnostikk]
     PR --> RU[Regelkjører]
-    DP --> PU[Planutkast]
-    DP --> RE[Regel]
+    DP --> PT[Plantraverserer]
+    PT --> PU[Planutkast]
+    PT --> RE[Regel]
     RU --> RE
     PR --> OP[Opprydding]
     OP --> AG[Avhengighetsgraf]
     RK --> OB[Observers]
 ```
 
-Neste steg er at `Regel` ikke lenger kjenner `Planutkast`, slik at planleggingen bor i `Dagsplanlegger`.

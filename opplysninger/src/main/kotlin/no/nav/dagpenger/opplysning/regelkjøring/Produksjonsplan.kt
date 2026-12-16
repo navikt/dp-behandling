@@ -6,7 +6,8 @@ import no.nav.dagpenger.opplysning.regel.Regel
 
 data class Produksjonsplan(
     val ekstern: Set<Regel<*>>,
-    val intern: Set<Regel<*>>,
+    // Avhengighetsrekkefølge: en regel kan avhenge av regler før den i planen, så rekkefølgen må bevares
+    val intern: List<Regel<*>>,
 ) {
     val skalKjøres: Boolean get() = intern.isNotEmpty()
 

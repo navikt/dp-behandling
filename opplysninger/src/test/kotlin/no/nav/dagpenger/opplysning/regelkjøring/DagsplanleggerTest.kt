@@ -26,7 +26,7 @@ class DagsplanleggerTest {
     private val dato = 1.mai
     private val prosess = Testprosess.lagProsess(regelsett, ønsketResultat = setOf(c))
 
-    private fun typer(regler: Set<Regel<*>>): List<Opplysningstype<*>> = regler.map { it.produserer }
+    private fun typer(regler: Collection<Regel<*>>): List<Opplysningstype<*>> = regler.map { it.produserer }
 
     @Test
     fun `planlegger innhenting av manglende opplysning og utsetter reglene som avhenger av den`() {

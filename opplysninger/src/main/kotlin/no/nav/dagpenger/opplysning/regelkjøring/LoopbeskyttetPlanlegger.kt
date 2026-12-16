@@ -15,7 +15,7 @@ internal class LoopbeskyttetPlanlegger(
     override fun planlegg(): Produksjonsplan {
         val plan = planlegger.planlegg()
 
-        if (plan.intern == forrige?.intern) throw PlanKonvergerteIkkeException(plan, historikk.toList())
+        if (plan.intern.toSet() == forrige?.intern?.toSet()) throw PlanKonvergerteIkkeException(plan, historikk.toList())
 
         forrige?.let(historikk::add)
         forrige = plan

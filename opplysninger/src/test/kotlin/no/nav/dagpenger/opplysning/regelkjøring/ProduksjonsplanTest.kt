@@ -28,35 +28,35 @@ class ProduksjonsplanTest {
 
     @Test
     fun `skal kjøres når planen har interne regler`() {
-        Produksjonsplan(ekstern = emptySet(), intern = setOf(regel(b))).skalKjøres shouldBe true
+        Produksjonsplan(ekstern = emptySet(), intern = listOf(regel(b))).skalKjøres shouldBe true
     }
 
     @Test
     fun `skal ikke kjøres når planen bare har eksterne regler`() {
-        Produksjonsplan(ekstern = setOf(regel(a)), intern = emptySet()).skalKjøres shouldBe false
+        Produksjonsplan(ekstern = setOf(regel(a)), intern = emptyList()).skalKjøres shouldBe false
     }
 
     @Test
     fun `trenger er typene de eksterne reglene produserer`() {
-        Produksjonsplan(ekstern = setOf(regel(a)), intern = setOf(regel(b))).trenger shouldContainExactly setOf(a)
+        Produksjonsplan(ekstern = setOf(regel(a)), intern = listOf(regel(b))).trenger shouldContainExactly setOf(a)
     }
 
     @Test
     fun `informasjonsbehov for ekstern regel uten avhengigheter er tomt sett med inndata`() {
-        val plan = Produksjonsplan(ekstern = setOf(regel(a)), intern = emptySet())
+        val plan = Produksjonsplan(ekstern = setOf(regel(a)), intern = emptyList())
 
         plan.informasjonsbehov(Opplysninger()) shouldContainExactly mapOf(a to emptySet())
     }
 
     @Test
     fun `informasjonsbehov uten eksterne regler er tomt`() {
-        Produksjonsplan(ekstern = emptySet(), intern = setOf(regel(b))).informasjonsbehov(Opplysninger()).shouldBeEmpty()
+        Produksjonsplan(ekstern = emptySet(), intern = listOf(regel(b))).informasjonsbehov(Opplysninger()).shouldBeEmpty()
     }
 
     @Test
     fun `informasjonsbehov tas ikke med før alle avhengigheter finnes`() {
         val ekstern = b.innhentMed(a)
-        val plan = Produksjonsplan(ekstern = setOf(ekstern), intern = emptySet())
+        val plan = Produksjonsplan(ekstern = setOf(ekstern), intern = emptyList())
         val opplysninger = Opplysninger()
 
         plan.informasjonsbehov(opplysninger).shouldBeEmpty()

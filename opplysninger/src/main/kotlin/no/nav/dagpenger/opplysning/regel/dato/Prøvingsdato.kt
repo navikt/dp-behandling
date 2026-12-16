@@ -3,7 +3,6 @@ package no.nav.dagpenger.opplysning.regel.dato
 import no.nav.dagpenger.opplysning.LesbarOpplysninger
 import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.regel.Regel
-import no.nav.dagpenger.opplysning.regelkjøring.Planutkast
 import java.time.LocalDate
 
 class Prøvingsdato internal constructor(
@@ -24,24 +23,14 @@ class Prøvingsdato internal constructor(
     // evalueres ALDRI dekke den dagen - og regelen ville da bli replanlagt for alltid uten å
     // konvergere (se RegelkjøringLoopException). Vi "kikker" derfor på hva regelen faktisk ville
     // produsert, og lar replanleggingen gå sin vante gang bare hvis kandidaten kan dekke dagen.
-    override fun lagPlanNårAvhengerErErstattet(
-        opplysninger: LesbarOpplysninger,
-        plan: Planutkast,
-        produsenter: Map<Opplysningstype<out Any>, Regel<*>>,
-        besøkt: MutableSet<Regel<*>>,
-    ) {
-        val gjelderFor = opplysninger.gjelderFor
-        if (gjelderFor != null) {
-            // Avhengigheten kan mangle midlertidig: når saksbehandler endrer søknadId skjules alt som er
-            // utledet av den, og søknadstidspunkt beregnes på nytt i samme runde. Da er det ingenting å kikke på.
-            val kandidat = opplysninger.finnNullableOpplysning(dato)?.verdi
-            if (kandidat == null || kandidat.isAfter(gjelderFor)) {
-                // Kandidaten kan uansett aldri dekke dagen som evalueres - behold eksisterende,
-                // fortsatt gyldige produkt i stedet for å replanlegge i det uendelige.
-                return
-            }
-        }
-        super.lagPlanNårAvhengerErErstattet(opplysninger, plan, produsenter, besøkt)
+    override fun skalBeregnesPåNytt(opplysninger: LesbarOpplysninger): Boolean {
+        val gjelderFor = opplysninger.gjelderFor ?: return true
+        // Avhengigheten kan mangle midlertidig: når saksbehandler endrer søknadId skjules alt som er
+        // utledet av den, og søknadstidspunkt beregnes på nytt i samme runde. Da er det ingenting å kikke på.
+        val kandidat = opplysninger.finnNullableOpplysning(dato)?.verdi
+        // Kandidaten kan uansett aldri dekke dagen som evalueres - behold eksisterende,
+        // fortsatt gyldige produkt i stedet for å replanlegge i det uendelige.
+        return kandidat != null && !kandidat.isAfter(gjelderFor)
     }
 }
 
