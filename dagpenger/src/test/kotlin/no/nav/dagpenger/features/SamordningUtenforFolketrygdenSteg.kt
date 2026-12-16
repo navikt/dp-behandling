@@ -4,11 +4,9 @@ import io.cucumber.java.BeforeStep
 import io.cucumber.java8.No
 import io.kotest.matchers.shouldBe
 import no.nav.dagpenger.dato.juni
-import no.nav.dagpenger.dato.mai
 import no.nav.dagpenger.opplysning.Faktum
 import no.nav.dagpenger.opplysning.Opplysning
 import no.nav.dagpenger.opplysning.Opplysninger
-import no.nav.dagpenger.opplysning.Opplysningstype.Companion.beløp
 import no.nav.dagpenger.opplysning.Regelkjøring
 import no.nav.dagpenger.opplysning.verdier.Beløp
 import no.nav.dagpenger.regel.RegelverkDagpenger
@@ -23,7 +21,7 @@ import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.tidligsteVurderingsdato
 
 class SamordningUtenforFolketrygdenSteg : No {
-    private val fraDato = 10.mai(2022)
+    private val fraDato = 11.juni(2024)
     private val regelsett =
         RegelverkDagpenger.regelsettFor(
             skalSamordnesUtenforFolketrygden,
@@ -37,7 +35,6 @@ class SamordningUtenforFolketrygdenSteg : No {
             Regelkjøring(
                 fraDato,
                 opplysninger,
-                opplysningerTilRegelkjøring,
                 *regelsett.toTypedArray(),
             )
     }

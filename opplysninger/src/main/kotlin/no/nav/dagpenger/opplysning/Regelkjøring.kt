@@ -74,7 +74,6 @@ class Regelkjøring(
     private val prøvingsperiode: Regelkjøringsdato,
     private val opplysninger: Opplysninger,
     private val forretningsprosess: Forretningsprosess,
-    val opplysningerTilRegelkjøring: LesbarOpplysninger.(LocalDate) -> LesbarOpplysninger = { prøvingsdato -> forDato(prøvingsdato) },
 ) {
     // Brukes kun av tester
     constructor(
@@ -88,32 +87,16 @@ class Regelkjøring(
         forretningsprosess = Regelsettprosess(regelsett.toList(), regelsett.flatMapTo(mutableSetOf()) { it.produserer }),
     )
 
-    // brukes av tester
-    constructor(
-        regelverksdato: LocalDate,
-        opplysninger: Opplysninger,
-        opplysningerTilRegelkjøring: LesbarOpplysninger.(LocalDate) -> LesbarOpplysninger,
-        vararg regelsett: Regelsett,
-    ) : this(
-        regelverksdato = regelverksdato,
-        prøvingsperiode = Periode(regelverksdato),
-        opplysninger = opplysninger,
-        forretningsprosess = Regelsettprosess(regelsett.toList(), regelsett.flatMapTo(mutableSetOf()) { it.produserer }),
-        opplysningerTilRegelkjøring,
-    )
-
     // Brukes av hendelser (uten prøvingsdato/periode)
     constructor(
         regelverksdato: LocalDate,
         opplysninger: Opplysninger,
         forretningsprosess: Forretningsprosess,
-        opplysningerTilRegelkjøring: LesbarOpplysninger.(LocalDate) -> LesbarOpplysninger,
     ) : this(
         regelverksdato = regelverksdato,
         prøvingsperiode = Periode(regelverksdato),
         opplysninger = opplysninger,
         forretningsprosess = forretningsprosess,
-        opplysningerTilRegelkjøring,
     )
 
     companion object {
@@ -301,7 +284,7 @@ class Regelkjøring(
     private fun planleggOgUtfør(prøvingsdato: LocalDate): Pair<Kjøreplan, List<List<Regelkjøringstilstand.Regelkjøringutfall<*>>>> {
         var kjøreplan =
             Kjøreplan(
-                siste = aktiver(prøvingsdato, regelverksdato, opplysninger, forretningsprosess, opplysningerTilRegelkjøring),
+                siste = aktiver(prøvingsdato, regelverksdato, opplysninger, forretningsprosess),
             )
         val regelresultater = mutableListOf<List<Regelkjøringstilstand.Regelkjøringutfall<*>>>()
         try {
@@ -309,7 +292,7 @@ class Regelkjøring(
                 val resultater = kjøreplan.kjørPlan(opplysninger)
                 regelresultater.add(resultater)
                 kjøreplan =
-                    kjøreplan.nyPlan(aktiver(prøvingsdato, regelverksdato, opplysninger, forretningsprosess, opplysningerTilRegelkjøring))
+                    kjøreplan.nyPlan(aktiver(prøvingsdato, regelverksdato, opplysninger, forretningsprosess))
             }
             return kjøreplan to regelresultater.toList()
         } catch (err: RegelkjøringException) {
@@ -364,9 +347,8 @@ class Regelkjøring(
                 regelverksdato: LocalDate,
                 opplysninger: Opplysninger,
                 forretningsprosess: Forretningsprosess,
-                opplysningerTilRegelkjøring: LesbarOpplysninger.(LocalDate) -> LesbarOpplysninger,
             ): Regelkjøringstilstand {
-                val opplysningerPåPrøvingsdato = opplysninger.opplysningerTilRegelkjøring(prøvingsdato)
+                val opplysningerPåPrøvingsdato = opplysninger.forDato(prøvingsdato)
                 val produsenter = forretningsprosess.produsenter(regelverksdato, opplysningerPåPrøvingsdato)
                 val ønsketResultat = forretningsprosess.ønsketResultat(opplysningerPåPrøvingsdato)
 

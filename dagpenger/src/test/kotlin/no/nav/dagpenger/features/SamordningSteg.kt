@@ -22,7 +22,7 @@ import no.nav.dagpenger.uuid.UUIDv7
 import java.time.LocalDate
 
 class SamordningSteg : No {
-    private val fraDato = 10.mai(2022)
+    private val fraDato = 11.mai(2022)
     private val regelsett =
         RegelverkDagpenger.regelsettFor(
             ukessats,
@@ -33,7 +33,7 @@ class SamordningSteg : No {
     @BeforeStep
     fun kjørRegler() {
         regelkjøring =
-            Regelkjøring(fraDato, opplysninger, opplysningerTilRegelkjøring, *regelsett.toTypedArray())
+            Regelkjøring(fraDato, opplysninger, *regelsett.toTypedArray())
     }
 
     init {
