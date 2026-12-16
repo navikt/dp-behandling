@@ -1,29 +1,16 @@
 package no.nav.dagpenger.opplysning.regelkjøring
 
-import io.github.oshai.kotlinlogging.KotlinLogging
 import io.opentelemetry.api.GlobalOpenTelemetry
-import io.opentelemetry.api.common.AttributeKey
-import io.opentelemetry.api.common.Attributes
-import io.opentelemetry.api.trace.Span
-import no.nav.dagpenger.opplysning.Avhengighetsgraf
 import no.nav.dagpenger.opplysning.Forretningsprosess
-import no.nav.dagpenger.opplysning.Gyldighetsperiode
 import no.nav.dagpenger.opplysning.LesbarOpplysninger
 import no.nav.dagpenger.opplysning.Opplysning
 import no.nav.dagpenger.opplysning.Opplysninger
 import no.nav.dagpenger.opplysning.Opplysningstype
-import no.nav.dagpenger.opplysning.Saksbehandlerkilde
-import no.nav.dagpenger.opplysning.Systemkilde
 import no.nav.dagpenger.opplysning.medSpan
 import no.nav.dagpenger.opplysning.regel.Regel
 import java.time.LocalDate
 
 typealias Informasjonsbehov = Map<Opplysningstype<*>, Set<Opplysning<*>>>
-
-data class Produksjonsplan(
-    val ekstern: Set<Regel<*>>,
-    val intern: Set<Regel<*>>,
-)
 
 class Regelkjøring(
     private val regelverksdato: LocalDate,
@@ -34,8 +21,8 @@ class Regelkjøring(
     private val observatører: MutableSet<RegelkjøringObserver> = mutableSetOf(LoggingObserver, TracingObserver)
 
     // Setter opp hvilke regler som skal gjelde
-    private val gjeldendeRegler get() = forretningsprosess.regelsett().flatMap { it.regler(regelverksdato) }.toSet()
-    private val avhengighetsgraf = Avhengighetsgraf(gjeldendeRegler)
+    private val gjeldendeRegler get() = forretningsprosess.gjeldendeRegler(regelverksdato)
+    private val prøvingsdatoRegelkjøring = PrøvingsdatoRegelkjøring(regelverksdato, opplysninger, forretningsprosess)
 
     init {
         val duplikateRegler = gjeldendeRegler.groupBy { it.produserer }.filter { it.value.size > 1 }
@@ -60,7 +47,10 @@ class Regelkjøring(
     private fun evaluerPrøvingsperiode(prøvingsdatoer: Prøvingsdatoer): Regelkjøringsrapport =
         sequence {
             for (dato in prøvingsdatoer) {
-                val rapport = evaluerDag(dato)
+                val rapport =
+                    prøvingsdatoRegelkjøring.kjørFor(dato).also { rapport ->
+                        observatører.forEach { it.evaluert(rapport, opplysninger, opplysninger.kunEgne.forDato(dato)) }
+                    }
                 yield(rapport)
 
                 // Om en dag sier den har behov må de løses før vi kan videre til neste dag
@@ -68,239 +58,7 @@ class Regelkjøring(
             }
         }.reduce(Regelkjøringsrapport::plus)
 
-    private fun evaluerDag(prøvingsdato: LocalDate): Regelkjøringsrapport {
-        val (kjøreplan, regelresultater) = planleggOgUtfør(prøvingsdato)
-
-        val kjørteRegler = regelresultater.flatten().map { it.regel }.toSet()
-
-        // Fjern utledede opplysninger som ikke brukes for å produsere ønsket resultat.
-        // Guard: Ikke fjern opplysninger når det finnes uløste informasjonsbehov, fordi
-        // ønsketResultat kan være ufullstendig (regelsett med skalKjøres=false pga manglende data).
-        if (kjøreplan.siste.eksterneRegler.isEmpty()) {
-            val brukteOpplysninger = avhengighetsgraf.nødvendigeOpplysninger(opplysninger, kjøreplan.siste.ønsketResultat)
-            opplysninger.fjernHvis {
-                val opplysningFraSaksbehandler = it.kilde is Saksbehandlerkilde
-                val opplysningFraHendelse = it.kilde is Systemkilde
-                val trengsIkke = it.opplysningstype !in brukteOpplysninger
-                val tilhørerDenneRegelkjøringen = it.gyldighetsperiode.fraOgMed >= prøvingsdato || it.behandletVed == prøvingsdato
-
-                if (opplysningFraSaksbehandler || opplysningFraHendelse) return@fjernHvis false
-
-                trengsIkke && tilhørerDenneRegelkjøringen
-            }
-        }
-
-        opplysninger.markerBehandlet(prøvingsdato)
-
-        return Regelkjøringsrapport(
-            kjørteRegler = kjørteRegler,
-            mangler = kjøreplan.siste.trenger,
-            informasjonsbehov = kjøreplan.siste.informasjonsbehov(gjeldendeRegler),
-            fjernet = opplysninger.fjernet(),
-            prøvingsdato = listOf(prøvingsdato),
-        ).also { rapport ->
-            observatører.forEach { observer ->
-                val aktiveOpplysninger = opplysninger.kunEgne.forDato(prøvingsdato)
-                observer.evaluert(rapport, opplysninger, aktiveOpplysninger)
-            }
-        }
-    }
-
-    private class Kjøreplan(
-        val siste: Regelkjøringstilstand,
-        val historikk: List<Regelkjøringstilstand> = emptyList(),
-    ) {
-        fun skalKjøre() = siste.plan.isNotEmpty()
-
-        fun kjørPlan(opplysninger: Opplysninger) = siste.kjørRegelPlan(opplysninger)
-
-        fun nyPlan(regelkjøringstilstand: Regelkjøringstilstand): Kjøreplan {
-            // loop detection
-            if (regelkjøringstilstand.plan == siste.plan) {
-                Span.current().addEvent(
-                    "regelkjøring.loop",
-                    Attributes.of(
-                        AttributeKey.stringKey("prøvingsdato"),
-                        regelkjøringstilstand.prøvingsdato.toString(),
-                        AttributeKey.stringArrayKey("plan"),
-                        regelkjøringstilstand.plan.map { it.produserer.navn },
-                        AttributeKey.longKey("historikk"),
-                        historikk.size.toLong(),
-                        AttributeKey.stringArrayKey("historiskPlan"),
-                        historikk.flatMap { it.plan.map { regel -> regel.produserer.navn } },
-                    ),
-                )
-                throw RegelkjøringLoopException(
-                    """Går i loop! Planlegger samme plan vi har fra før. Planlegger ${siste.prøvingsdato} og vil kjøre:
-                    |${siste.plan.joinToString("\n") { it.beskrivMedAvhengigheter(siste.opplysningerPåPrøvingsdato) }}
-                    """.trimMargin(),
-                ).also {
-                    Span.current().recordException(it)
-                }
-            }
-            return Kjøreplan(siste = regelkjøringstilstand, historikk = historikk.plusElement(siste))
-        }
-
-        // Diagnostikk brukt kun i loop-feilmeldingen: viser hvilken opplysning en regel i planen
-        // produserer og avhenger av, og hva regelkjøringen faktisk finner (eller mangler) for disse
-        // gitt prøvingsdatoen som evalueres akkurat nå. Nyttig for å finne ut *hvorfor* en regel
-        // stadig blir vurdert som "ikke ferdig" - f.eks. en avhengighet som finnes, men er erstattet
-        // eller ikke gyldig for dagen som evalueres, ELLER at selve produktet regelen produserer
-        // stadig blir slettet/gjenskapt (samme verdi, ny id) hver runde uten å konvergere.
-        private fun Regel<*>.beskrivMedAvhengigheter(opplysninger: LesbarOpplysninger): String {
-            val avhengigheter =
-                avhengerAv.joinToString(", ") { type -> "$type=${type.beskrivOpplysning(opplysninger)}" }
-            return "$this [produserer=$produserer=${produserer.beskrivOpplysning(opplysninger)}, avhengerAv: $avhengigheter]"
-        }
-
-        private fun <T : Any> Opplysningstype<T>.beskrivOpplysning(opplysninger: LesbarOpplysninger): String {
-            val opplysning = opplysninger.finnNullableOpplysning(this) ?: return "mangler"
-            return "${opplysning.verdi} (id=${opplysning.id}, gyldig fom=${opplysning.gyldighetsperiode.fraOgMed}, " +
-                "tom=${opplysning.gyldighetsperiode.tilOgMed}, utledetAv=${opplysning.utledetAv?.opplysninger?.map { it.id }}, " +
-                "erstatter=${opplysning.erstatter?.id})"
-        }
-    }
-
-    // Itererer plan -> kjør -> ny plan helt til ingen flere regler står for tur.
-    // Den eneste muteringspunktet for `opplysninger` i regelkjøringen.
-    //
-    // Hver regel i runden legges til i `opplysninger` med en gang den er kjørt, før neste regel i
-    // samme runde kjøres - ikke samlet etter at hele runden er beregnet. `opplysningerPåPrøvingsdato`
-    // er et "live" view (se OpplysningerView) som leser gjennom til `opplysninger`, så en regel som
-    // kjøres senere i runden ser resultatet av regler som allerede er lagt til tidligere i samme
-    // runde. Dette er det som gjør at f.eks. en regel som produserer en opplysning, og en annen
-    // regel i samme runde som er avhengig av den, alltid ser et konsistent bilde av hverandre -
-    // uavhengig av rekkefølgen de kjøres i.
-    private fun planleggOgUtfør(prøvingsdato: LocalDate): Pair<Kjøreplan, List<List<Regelkjøringstilstand.Regelkjøringutfall<*>>>> {
-        var kjøreplan =
-            Kjøreplan(
-                siste = Regelkjøringstilstand.aktiver(prøvingsdato, regelverksdato, opplysninger, forretningsprosess),
-            )
-        val regelresultater = mutableListOf<List<Regelkjøringstilstand.Regelkjøringutfall<*>>>()
-        try {
-            while (kjøreplan.skalKjøre()) {
-                val resultater = kjøreplan.kjørPlan(opplysninger)
-                regelresultater.add(resultater)
-                kjøreplan =
-                    kjøreplan.nyPlan(Regelkjøringstilstand.aktiver(prøvingsdato, regelverksdato, opplysninger, forretningsprosess))
-            }
-            return kjøreplan to regelresultater.toList()
-        } catch (err: RegelkjøringException) {
-            logger.info {
-                """
-                Feil for med regel: ${err.regel.produserer.navn}
-                Skal kjøre: 
-                ${kjøreplan.siste.plan.joinToString("\n") { it.produserer.navn }}
-                Har kjørt: 
-                ${regelresultater.flatten().joinToString("\n") { it.regel.produserer.navn }}
-                """.trimIndent()
-            }
-            throw err
-        }
-    }
-
-    private data class Regelkjøringstilstand(
-        val prøvingsdato: LocalDate,
-        val opplysningerPåPrøvingsdato: LesbarOpplysninger,
-        val ønsketResultat: Set<Opplysningstype<*>>,
-        val plan: Set<Regel<*>>,
-        val eksterneRegler: Set<Regel<*>>,
-    ) {
-        val trenger: Set<Opplysningstype<*>> = eksterneRegler.map { it.produserer }.toSet()
-
-        companion object {
-            fun aktiver(
-                prøvingsdato: LocalDate,
-                regelverksdato: LocalDate,
-                opplysninger: Opplysninger,
-                forretningsprosess: Forretningsprosess,
-            ): Regelkjøringstilstand {
-                val opplysningerPåPrøvingsdato = opplysninger.forDato(prøvingsdato)
-                val produsenter = forretningsprosess.produsenter(regelverksdato, opplysningerPåPrøvingsdato)
-                val ønsketResultat = forretningsprosess.ønsketResultat(opplysningerPåPrøvingsdato)
-
-                val planlegger = Planutkast()
-                val besøkt = mutableSetOf<Regel<*>>()
-
-                // Kjør de reglene som skal kjøres
-                ønsketResultat
-                    .mapNotNull { produsenter[it] }
-                    .forEach { produsent ->
-                        produsent.lagPlan(opplysningerPåPrøvingsdato, planlegger, produsenter, besøkt)
-                    }
-
-                val (ekstern, intern) = planlegger.ferdigstill()
-                return Regelkjøringstilstand(
-                    prøvingsdato = prøvingsdato,
-                    opplysningerPåPrøvingsdato = opplysningerPåPrøvingsdato,
-                    ønsketResultat = ønsketResultat,
-                    plan = intern,
-                    eksterneRegler = ekstern,
-                )
-            }
-        }
-
-        fun informasjonsbehov(gjeldendeRegler: Set<Regel<*>>): Informasjonsbehov =
-            trenger
-                .associateWith {
-                    // Finn regel som produserer opplysningstype og hent ut avhengigheter
-                    gjeldendeRegler.find { regel -> regel.produserer(it) }?.avhengerAv ?: emptyList()
-                }.filter { (_, avhengigheter) ->
-                    // Finn bare opplysninger hvor alle avhengigheter er tilfredsstilt
-                    avhengigheter.all { opplysningerPåPrøvingsdato.har(it) }
-                }.mapValues { (_, avhengigheter) ->
-                    // Finn verdien av avhengighetene
-                    avhengigheter.map { opplysningerPåPrøvingsdato.finnOpplysning(it) }.toSet()
-                }
-
-        // Kjører og legger til én regel i gangen (ikke samlet etter at hele runden er beregnet).
-        // `opplysningerPåPrøvingsdato` leser gjennom (live) til `opplysninger`, så resultatet av
-        // regel N er synlig for regel N+1 i samme runde med en gang det er lagt til.
-        fun kjørRegelPlan(opplysninger: Opplysninger): List<Regelkjøringutfall<*>> =
-            plan.mapNotNull { regel ->
-                if (!regel.erKlarTilKjøring(opplysningerPåPrøvingsdato)) return@mapNotNull null
-                try {
-                    regel.kjørRegel().also { opplysninger.leggTil(it.produkt) }
-                } catch (e: IllegalArgumentException) {
-                    throw RegelkjøringException(regel, e)
-                }
-            }
-
-        private fun <T : Any> Regel<T>.kjørRegel(): Regelkjøringutfall<T> {
-            val produkt =
-                this
-                    .lagProdukt(opplysningerPåPrøvingsdato, prøvingsdato)
-                    .medGyldighetsperiode(prøvingsdato)
-
-            return Regelkjøringutfall(
-                regel = this,
-                produkt = produkt,
-            )
-        }
-
-        // Produserer en opplysning med riktig gyldighetsperiode.
-        // Ubegrensede perioder (f.eks. fra Utgangspunkt-regler) begrenses alltid til å starte fra prøvingsdatoen.
-        // Overlapp med eksisterende perioder håndteres av utenErstattet ved lesing.
-        private fun <T : Any> Opplysning<T>.medGyldighetsperiode(prøvingsdato: LocalDate): Opplysning<T> =
-            if (this.gyldighetsperiode.erUbegrenset) {
-                this.medGyldighetsperiode(Gyldighetsperiode(prøvingsdato))
-            } else {
-                this
-            }
-
-        data class Regelkjøringutfall<T : Any>(
-            val regel: Regel<T>,
-            val produkt: Opplysning<T>,
-        )
-    }
-
-    private class RegelkjøringException(
-        val regel: Regel<*>,
-        override val cause: Throwable?,
-    ) : RuntimeException(cause)
-
     private companion object {
-        private val logger = KotlinLogging.logger { }
         private val tracer = GlobalOpenTelemetry.getTracer(Regelkjøring::class.java.name)
     }
 }

@@ -39,6 +39,8 @@ abstract class Forretningsprosess(
 
     fun regelsett() = regelverk.regelsett
 
+    fun gjeldendeRegler(regelverksdato: LocalDate): Set<Regel<*>> = regelsett().flatMap { it.regler(regelverksdato) }.toSet()
+
     fun kanLeggeTil(
         opplysninger: Opplysninger,
         opplysningstype: Opplysningstype<*>,
