@@ -6,12 +6,13 @@ import no.nav.dagpenger.opplysning.Faktum
 import no.nav.dagpenger.opplysning.Heltall
 import no.nav.dagpenger.opplysning.Opplysninger
 import no.nav.dagpenger.opplysning.Opplysningstype
+import no.nav.dagpenger.opplysning.Testprosess
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.opplysning.dsl.vilkår
 import no.nav.dagpenger.opplysning.februar
 import no.nav.dagpenger.opplysning.januar
 import no.nav.dagpenger.opplysning.mars
 import no.nav.dagpenger.opplysning.regel.barn.antallAv
-import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.opplysning.verdier.Barn
 import no.nav.dagpenger.opplysning.verdier.BarnListe
 import no.nav.dagpenger.uuid.UUIDv7
@@ -41,7 +42,7 @@ class AntallAvTest {
             )
         opplysninger.leggTil(Faktum(barnetype, barnListe))
 
-        val regelkjøring = Regelkjøring(1.januar(2020), opplysninger, regelsett)
+        val regelkjøring = Testprosess.lagTestprosess(1.januar(2020), opplysninger, regelsett)
         regelkjøring.evaluer()
 
         opplysninger.finnOpplysning(antallBarn).verdi shouldBe 3

@@ -51,6 +51,8 @@ dependencies {
     testImplementation("io.ktor:ktor-serialization-jackson3:${libs.versions.ktor.get()}")
     testImplementation("com.tngtech.archunit:archunit-junit5:1.5.1")
     testImplementation(libs.approvaltests)
+
+    testImplementation(testFixtures(project(":opplysninger")))
 }
 
 application {

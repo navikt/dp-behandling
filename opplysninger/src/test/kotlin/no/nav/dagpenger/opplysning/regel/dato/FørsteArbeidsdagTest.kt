@@ -4,10 +4,10 @@ import no.nav.dagpenger.opplysning.Hypotese
 import no.nav.dagpenger.opplysning.Opplysninger
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.dato1
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.dato2
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.opplysning.dsl.vilkår
 import no.nav.dagpenger.opplysning.mai
 import no.nav.dagpenger.opplysning.regel.innhentes
-import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import java.time.LocalDate
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -15,7 +15,7 @@ import kotlin.test.assertEquals
 class FørsteArbeidsdagTest {
     private val opplysninger = Opplysninger()
     private val regelkjøring =
-        Regelkjøring(
+        lagTestprosess(
             1.mai,
             opplysninger,
             vilkår("finn første arbeidsdag for en dato") {

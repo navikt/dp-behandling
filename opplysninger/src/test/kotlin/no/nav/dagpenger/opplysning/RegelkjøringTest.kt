@@ -8,13 +8,13 @@ import io.kotest.matchers.shouldBe
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.a
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.b
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.c
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.opplysning.dsl.vilkår
 import no.nav.dagpenger.opplysning.regel.Regel
 import no.nav.dagpenger.opplysning.regel.enAv
 import no.nav.dagpenger.opplysning.regel.innhentes
 import no.nav.dagpenger.opplysning.regel.minstAv
 import no.nav.dagpenger.opplysning.regelkjøring.Prøvingsperiode
-import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.uuid.UUIDv7
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
@@ -31,13 +31,13 @@ class RegelkjøringTest {
                 regel(c) { enAv(b) }
             }
         val opprinnelige = Opplysninger.med(Faktum(a, false))
-        Regelkjøring(1.mai, opprinnelige, regelsett).evaluer()
+        lagTestprosess(1.mai, opprinnelige, regelsett).evaluer()
 
         val opplysninger = Opplysninger.basertPå(opprinnelige)
         opplysninger.leggTil(Faktum(a, true))
         opplysninger.tombstone(c)
 
-        Regelkjøring(1.mai, opplysninger, regelsett).evaluer()
+        lagTestprosess(1.mai, opplysninger, regelsett).evaluer()
 
         opplysninger.finnOpplysning(b).verdi shouldBe true
         opplysninger.finnOpplysning(c).verdi shouldBe true
@@ -52,19 +52,19 @@ class RegelkjøringTest {
                 regel(c) { enAv(b) }
             }
         val opprinnelige = Opplysninger.med(Faktum(a, false))
-        Regelkjøring(1.mai, opprinnelige, regelsett).evaluer()
+        lagTestprosess(1.mai, opprinnelige, regelsett).evaluer()
 
         val opplysninger = Opplysninger.basertPå(opprinnelige)
         opplysninger.tombstone(a)
         opplysninger.tombstone(c)
 
-        val rapport = Regelkjøring(1.mai, opplysninger, regelsett).evaluer()
+        val rapport = lagTestprosess(1.mai, opplysninger, regelsett).evaluer()
 
         rapport.mangler shouldContainExactly setOf(a)
         opplysninger.har(c) shouldBe false
 
         opplysninger.leggTil(Faktum(a, true))
-        Regelkjøring(1.mai, opplysninger, regelsett).evaluer()
+        lagTestprosess(1.mai, opplysninger, regelsett).evaluer()
 
         opplysninger.finnOpplysning(b).verdi shouldBe true
         opplysninger.finnOpplysning(c).verdi shouldBe true
@@ -82,7 +82,8 @@ class RegelkjøringTest {
             }
 
         assertThrows<IllegalArgumentException> {
-            Regelkjøring(1.mai, Opplysninger(), regelsett1, regelsett2)
+            Opplysninger()
+            lagTestprosess(1.mai, Opplysninger(), regelsett1, regelsett2)
         }
     }
 
@@ -104,7 +105,7 @@ class RegelkjøringTest {
         opplysninger.leggTil(Faktum(opplysningC, 0.5))
 
         // Kjør originale regler
-        Regelkjøring(LocalDate.now(), opplysninger, regelsett1).apply {
+        lagTestprosess(LocalDate.now(), opplysninger, regelsett1).apply {
             val rapport = evaluer()
 
             rapport.mangler.shouldBeEmpty()
@@ -126,7 +127,7 @@ class RegelkjøringTest {
         opplysninger.leggTil(Faktum(opplysningD, 0.1))
 
         // Kjør på nytt med endringer i regler
-        Regelkjøring(LocalDate.now(), opplysninger, regelsett2).apply {
+        lagTestprosess(LocalDate.now(), opplysninger, regelsett2).apply {
             val rapport = evaluer()
 
             rapport.kjørteRegler.shouldContainExactly(regelA)
@@ -194,7 +195,7 @@ class RegelkjøringTest {
             }
 
         opplysninger1.leggTil(Faktum(b, true, gyldighetsperiode = Gyldighetsperiode(1.januar))).also {
-            Regelkjøring(
+            lagTestprosess(
                 1.januar,
                 opplysninger1,
                 regelsett,
@@ -205,7 +206,7 @@ class RegelkjøringTest {
 
         val opplysninger2 = Opplysninger.basertPå(opplysninger1)
         opplysninger2.leggTil(Faktum(b, false, gyldighetsperiode = Gyldighetsperiode(14.januar))).also {
-            Regelkjøring(
+            lagTestprosess(
                 15.januar,
                 opplysninger2,
                 regelsett,

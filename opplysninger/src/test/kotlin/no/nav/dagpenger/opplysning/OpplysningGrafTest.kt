@@ -2,10 +2,10 @@ package no.nav.dagpenger.opplysning
 
 import io.kotest.matchers.shouldBe
 import no.nav.dagpenger.opplysning.LesbarOpplysninger.Filter.Egne
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.opplysning.dsl.vilkår
 import no.nav.dagpenger.opplysning.regel.erSann
 import no.nav.dagpenger.opplysning.regel.innhentes
-import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.uuid.UUIDv7
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -24,7 +24,7 @@ class OpplysningGrafTest {
                 regel(c) { erSann(b) }
             }
         val opplysninger = Opplysninger()
-        val regelkjøring = Regelkjøring(LocalDate.now(), opplysninger, regelsett)
+        val regelkjøring = lagTestprosess(LocalDate.now(), opplysninger, regelsett)
 
         val faktumA = Faktum(a, true)
         opplysninger.leggTil(faktumA)

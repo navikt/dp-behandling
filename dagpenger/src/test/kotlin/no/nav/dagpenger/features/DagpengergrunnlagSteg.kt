@@ -12,6 +12,7 @@ import no.nav.dagpenger.inntekt.v1.KlassifisertInntekt
 import no.nav.dagpenger.inntekt.v1.KlassifisertInntektMåned
 import no.nav.dagpenger.opplysning.Faktum
 import no.nav.dagpenger.opplysning.Opplysninger
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.opplysning.verdier.Beløp
 import no.nav.dagpenger.opplysning.verdier.Inntekt
@@ -36,7 +37,7 @@ class DagpengergrunnlagSteg : No {
 
     @BeforeStep
     fun kjørRegler() {
-        regelkjøring = Regelkjøring(fraDato, opplysninger, *regelsett.toTypedArray())
+        regelkjøring = lagTestprosess(fraDato, opplysninger, regelsett)
     }
 
     init {

@@ -8,10 +8,10 @@ import no.nav.dagpenger.opplysning.TestOpplysningstyper.beløpB
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.faktorA
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.faktorB
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.grunntall
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.opplysning.dsl.vilkår
 import no.nav.dagpenger.opplysning.regel.innhentes
 import no.nav.dagpenger.opplysning.regel.multiplikasjon
-import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.opplysning.verdier.Beløp
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
@@ -51,7 +51,7 @@ class RegelsettTest {
     @Test
     fun `regelkjøring i januar skal bruke regler for januar`() {
         val opplysninger = Opplysninger()
-        val regelkjøring = Regelkjøring(10.januar, opplysninger, regelsett)
+        val regelkjøring = Testprosess.lagTestprosess(10.januar, opplysninger, regelsett)
 
         regelkjøring.evaluer().mangler shouldHaveSize 3
         opplysninger.leggTil(Faktum(grunntall, Beløp(3.0))).also { regelkjøring.evaluer() }
@@ -64,7 +64,7 @@ class RegelsettTest {
     @Test
     fun `regelkjøring i juni skal bruke regler for juni`() {
         val opplysninger = Opplysninger()
-        val regelkjøring = Regelkjøring(10.juni, opplysninger, regelsett)
+        val regelkjøring = Testprosess.lagTestprosess(10.juni, opplysninger, regelsett)
 
         regelkjøring.evaluer().mangler.shouldContainExactly(grunntall, faktorA, faktorB)
         opplysninger.leggTil(Faktum(grunntall, Beløp(3.0))).also { regelkjøring.evaluer() }

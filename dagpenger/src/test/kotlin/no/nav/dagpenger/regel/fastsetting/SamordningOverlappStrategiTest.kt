@@ -9,7 +9,7 @@ import no.nav.dagpenger.opplysning.Opplysning
 import no.nav.dagpenger.opplysning.Opplysninger
 import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.Systemkilde
-import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.opplysning.verdier.BarnListe
 import no.nav.dagpenger.opplysning.verdier.Beløp
 import no.nav.dagpenger.regel.RegelverkDagpenger
@@ -34,7 +34,7 @@ class SamordningOverlappStrategiTest {
     private val opplysninger = Opplysninger()
     private val regelsett = RegelverkDagpenger.regelsettFor(DagpengenesStørrelse.ukessats)
 
-    private fun evaluerDag(dato: LocalDate) = Regelkjøring(dato, opplysninger, *regelsett.toTypedArray()).evaluer()
+    private fun evaluerDag(dato: LocalDate) = lagTestprosess(dato, opplysninger, regelsett).evaluer()
 
     private val kilde = Systemkilde(UUIDv7.ny(), LocalDateTime.now())
 

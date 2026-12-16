@@ -9,4 +9,5 @@ dependencies {
     implementation(project(path = ":uuid-v7"))
 
     testImplementation(libs.kotest.assertions.core)
+    testImplementation(testFixtures(project(":opplysninger")))
 }

@@ -4,6 +4,7 @@ import io.cucumber.java8.No
 import no.nav.dagpenger.opplysning.Faktum
 import no.nav.dagpenger.opplysning.Gyldighetsperiode
 import no.nav.dagpenger.opplysning.Opplysninger
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.regel.regelsett.vilkår.ReellArbeidssøker
 import no.nav.dagpenger.regel.regelsett.vilkår.Rettighetstype
@@ -21,7 +22,7 @@ class ReellArbeidssøkerSteg : No {
 
     init {
         Gitt("at personen søkte {string}") { søknadsdato: String ->
-            regelkjøring = Regelkjøring(søknadsdato.somLocalDate(), opplysninger, *regelsett.toTypedArray())
+            regelkjøring = lagTestprosess(søknadsdato.somLocalDate(), opplysninger, regelsett)
             opplysninger.leggTil(Faktum(Rettighetstype.skalReellArbeidssøkerVurderes, true))
             opplysninger.leggTil(Faktum(Søknadstidspunkt.søknadsdato, søknadsdato.somLocalDate()))
             opplysninger.leggTil(Faktum(Søknadstidspunkt.ønsketdato, søknadsdato.somLocalDate()))

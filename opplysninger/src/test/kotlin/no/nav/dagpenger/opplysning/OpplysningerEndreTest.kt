@@ -6,10 +6,10 @@ import io.kotest.matchers.shouldBe
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.a
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.b
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.desimaltall
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.opplysning.dsl.vilkår
 import no.nav.dagpenger.opplysning.regel.enAv
 import no.nav.dagpenger.opplysning.regel.innhentes
-import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import org.junit.jupiter.api.Test
 
 class OpplysningerEndreTest {
@@ -98,7 +98,7 @@ class OpplysningerEndreTest {
         val opplysninger = Opplysninger()
         val inn = Faktum(a, true, Gyldighetsperiode(1.januar))
         opplysninger.leggTil(inn)
-        val regelkjøring = Regelkjøring(1.januar, opplysninger, regelsett)
+        val regelkjøring = Testprosess.lagTestprosess(1.januar, opplysninger, regelsett)
         regelkjøring.evaluer()
         opplysninger.finnOpplysning(b).verdi shouldBe true
 

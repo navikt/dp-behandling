@@ -8,14 +8,11 @@ import io.opentelemetry.api.trace.Span
 import no.nav.dagpenger.opplysning.Avhengighetsgraf
 import no.nav.dagpenger.opplysning.Forretningsprosess
 import no.nav.dagpenger.opplysning.Gyldighetsperiode
-import no.nav.dagpenger.opplysning.IKontrollpunkt
 import no.nav.dagpenger.opplysning.LesbarOpplysninger
 import no.nav.dagpenger.opplysning.Opplysning
 import no.nav.dagpenger.opplysning.Opplysninger
 import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.Regelsett
-import no.nav.dagpenger.opplysning.Regelverk
-import no.nav.dagpenger.opplysning.RegelverkType
 import no.nav.dagpenger.opplysning.Saksbehandlerkilde
 import no.nav.dagpenger.opplysning.Systemkilde
 import no.nav.dagpenger.opplysning.medSpan
@@ -35,35 +32,6 @@ class Regelkjøring(
     private val opplysninger: Opplysninger,
     private val forretningsprosess: Forretningsprosess,
 ) {
-    // Brukes kun av tester
-    constructor(
-        regelverksdato: LocalDate,
-        opplysninger: Opplysninger,
-        vararg regelsett: Regelsett,
-    ) : this(
-        regelverksdato = regelverksdato,
-        prøvingsperiode = Prøvingsperiode(regelverksdato),
-        opplysninger = opplysninger,
-        forretningsprosess = Regelsettprosess(regelsett.toList(), regelsett.flatMapTo(mutableSetOf()) { it.produserer }),
-    )
-
-    // Brukes av hendelser (uten prøvingsdato/periode)
-    constructor(
-        regelverksdato: LocalDate,
-        opplysninger: Opplysninger,
-        forretningsprosess: Forretningsprosess,
-    ) : this(
-        regelverksdato = regelverksdato,
-        prøvingsperiode = Prøvingsperiode(regelverksdato),
-        opplysninger = opplysninger,
-        forretningsprosess = forretningsprosess,
-    )
-
-    companion object {
-        private val logger = KotlinLogging.logger { }
-        private val tracer = GlobalOpenTelemetry.getTracer(Regelkjøring::class.java.name)
-    }
-
     private val observatører: MutableSet<RegelkjøringObserver> = mutableSetOf()
 
     // Setter opp hvilke regler som skal gjelde
@@ -392,36 +360,9 @@ class Regelkjøring(
         override val cause: Throwable?,
     ) : RuntimeException(cause)
 
-    private class Regelsettprosess(
-        val regelsett: List<Regelsett>,
-        val opplysningstypes: Set<Opplysningstype<*>> = regelsett.flatMapTo(mutableSetOf()) { it.produserer },
-    ) : Forretningsprosess(Regelverk(navn = RegelverkType("Regelsettprosess"), regelsett = regelsett.toTypedArray())) {
-        override fun regelkjøring(opplysninger: Opplysninger): Regelkjøring {
-            TODO("Not yet implemented")
-        }
-
-        override fun kontrollpunkter(): List<IKontrollpunkt> {
-            TODO("Not yet implemented")
-        }
-
-        override fun kreverTotrinnskontroll(opplysninger: LesbarOpplysninger): Boolean {
-            TODO("Not yet implemented")
-        }
-
-        override fun virkningsdato(opplysninger: LesbarOpplysninger): LocalDate {
-            TODO("Not yet implemented")
-        }
-
-        // Testprosessen ignorerer forutsetninger, men må respektere aktivNår siden opplysningene ellers maskeres
-        override fun produsenter(
-            regelverksdato: LocalDate,
-            opplysningerPåPrøvingsdato: LesbarOpplysninger,
-        ) = regelsett
-            .filter { rs -> rs.aktivOpplysning?.let { opplysningerPåPrøvingsdato.erSann(it) } ?: true }
-            .flatMap { it.regler(regelverksdato) }
-            .associateBy { it.produserer }
-
-        override fun ønsketResultat(opplysninger: LesbarOpplysninger): Set<Opplysningstype<*>> = opplysningstypes
+    private companion object {
+        private val logger = KotlinLogging.logger { }
+        private val tracer = GlobalOpenTelemetry.getTracer(Regelkjøring::class.java.name)
     }
 }
 

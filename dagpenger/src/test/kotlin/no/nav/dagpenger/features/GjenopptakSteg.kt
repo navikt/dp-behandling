@@ -5,6 +5,7 @@ import io.kotest.matchers.shouldBe
 import no.nav.dagpenger.opplysning.Faktum
 import no.nav.dagpenger.opplysning.Gyldighetsperiode
 import no.nav.dagpenger.opplysning.Opplysninger
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.regel.RegelverkDagpenger
 import no.nav.dagpenger.regel.regelsett.beregning.Beregning
@@ -21,14 +22,14 @@ class GjenopptakSteg : No {
 
     init {
         Gitt("at søkeren har hatt en løpende stønadsperiode og har hatt minst en forbruksdag på {dato}") { sisteForbruksdag: LocalDate ->
-            regelkjøring = Regelkjøring(sisteForbruksdag, opplysninger, *regelsett.toTypedArray())
+            regelkjøring = lagTestprosess(sisteForbruksdag, opplysninger, regelsett)
             opplysninger.leggTil(Faktum(Beregning.sisteForbruksdag, sisteForbruksdag, Gyldighetsperiode(sisteForbruksdag)))
             opplysninger.leggTil(Faktum(Dagpengeperiode.antallStønadsdager, 520, Gyldighetsperiode()))
             opplysninger.leggTil(Faktum(Beregning.sisteGjenståendeDager, 520, Gyldighetsperiode()))
         }
 
         Gitt("søker etter gjenopptak på {dato}") { gjenopptaksDato: LocalDate ->
-            regelkjøring = Regelkjøring(gjenopptaksDato, opplysninger, *regelsett.toTypedArray())
+            regelkjøring = lagTestprosess(gjenopptaksDato, opplysninger, regelsett)
 
             opplysninger.leggTil(Faktum(Søknadstidspunkt.prøvingsdato, gjenopptaksDato))
             opplysninger.leggTil(Faktum(Rettighetstype.skalGjenopptakVurderes, true, Gyldighetsperiode()))

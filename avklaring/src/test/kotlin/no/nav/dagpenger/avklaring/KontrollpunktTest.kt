@@ -19,7 +19,8 @@ import no.nav.dagpenger.opplysning.Opplysninger
 import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.Saksbehandler
 import no.nav.dagpenger.opplysning.Saksbehandlerkilde
-import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
+import no.nav.dagpenger.opplysning.Testprosess
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.uuid.UUIDv7
 import org.junit.jupiter.api.Test
 
@@ -43,7 +44,7 @@ class KontrollpunktTest {
             }
 
         val opplysninger = Opplysninger()
-        val regelkjøring = Regelkjøring(1.mai(2024), opplysninger)
+        val regelkjøring = lagTestprosess(1.mai(2024), opplysninger)
 
         with(kontrollpunkt.evaluer(opplysninger)) {
             this shouldBe Kontrollresultat.OK
@@ -65,7 +66,7 @@ class KontrollpunktTest {
             }
 
         val opplysninger = Opplysninger()
-        val regelkjøring = Regelkjøring(1.mai(2024), opplysninger)
+        val regelkjøring = Testprosess.lagTestprosess(1.mai(2024), opplysninger)
         val opplysning = getOpplysning(123) as Opplysning<*>
         opplysninger.leggTil(opplysning).also { regelkjøring.evaluer() }
 
@@ -88,7 +89,7 @@ class KontrollpunktTest {
 
         val ding = Avklaringer(kontrollpunkter)
         val opplysninger = Opplysninger()
-        val regelkjøring = Regelkjøring(1.mai(2024), opplysninger).also { it.leggTilObservatør(ding) }
+        val regelkjøring = Testprosess.lagTestprosess(1.mai(2024), opplysninger).also { it.leggTilObservatør(ding) }
         opplysninger.leggTil(getOpplysning(321))
         regelkjøring.evaluer()
 
@@ -128,7 +129,7 @@ class KontrollpunktTest {
 
         val ding = Avklaringer(kontrollpunkter)
         val opplysninger = Opplysninger()
-        val regelkjøring = Regelkjøring(1.mai(2024), opplysninger).also { it.leggTilObservatør(ding) }
+        val regelkjøring = Testprosess.lagTestprosess(1.mai(2024), opplysninger).also { it.leggTilObservatør(ding) }
         val utløsendeOpplysning = getOpplysning(321)
         opplysninger.leggTil(utløsendeOpplysning as Opplysning<*>)
         regelkjøring.evaluer()
@@ -149,7 +150,7 @@ class KontrollpunktTest {
 
         val ding = Avklaringer(kontrollpunkter)
         val opplysninger = Opplysninger()
-        val regelkjøring = Regelkjøring(1.mai(2024), opplysninger).also { it.leggTilObservatør(ding) }
+        val regelkjøring = Testprosess.lagTestprosess(1.mai(2024), opplysninger).also { it.leggTilObservatør(ding) }
         opplysninger.leggTil(getOpplysning(321)).also { regelkjøring.evaluer() }
 
         // Saksbehandler endrer opplysningen, avklaringen avbrytes automatisk
@@ -190,7 +191,7 @@ class KontrollpunktTest {
 
         val ding = Avklaringer(kontrollpunkter)
         val opplysninger = Opplysninger()
-        val regelkjøring = Regelkjøring(1.mai(2024), opplysninger).also { it.leggTilObservatør(ding) }
+        val regelkjøring = Testprosess.lagTestprosess(1.mai(2024), opplysninger).also { it.leggTilObservatør(ding) }
         opplysninger.leggTil(Faktum(inntekterInneholderSykepenger, true)).also { regelkjøring.evaluer() }
 
         ding.måAvklares().also { avklaringer ->
@@ -241,7 +242,7 @@ class KontrollpunktTest {
 
         val ding = Avklaringer(kontrollpunkter)
         val opplysninger = Opplysninger()
-        val regelkjøring = Regelkjøring(1.mai(2024), opplysninger).also { it.leggTilObservatør(ding) }
+        val regelkjøring = Testprosess.lagTestprosess(1.mai(2024), opplysninger).also { it.leggTilObservatør(ding) }
 
         opplysninger.leggTil(Faktum(regel1, false) as Opplysning<*>).also { regelkjøring.evaluer() }
         opplysninger.leggTil(Faktum(regel2, false) as Opplysning<*>).also { regelkjøring.evaluer() }

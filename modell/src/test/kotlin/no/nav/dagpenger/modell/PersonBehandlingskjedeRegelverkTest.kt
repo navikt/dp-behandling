@@ -12,7 +12,7 @@ import no.nav.dagpenger.opplysning.Regelverk
 import no.nav.dagpenger.opplysning.RegelverkType
 import no.nav.dagpenger.opplysning.Rettighetsperiode
 import no.nav.dagpenger.opplysning.TemporalCollection
-import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.uuid.UUIDv7
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
@@ -138,7 +138,7 @@ private class RegelverkTestHendelse(
     override val forretningsprosess: Forretningsprosess =
         object : Forretningsprosess(regelverk) {
             override fun regelkjøring(opplysninger: Opplysninger) =
-                Regelkjøring(
+                lagTestprosess(
                     testSkjedde,
                     opplysninger,
                 )

@@ -5,9 +5,9 @@ import no.nav.dagpenger.opplysning.Opplysninger
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.beløpA
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.beløpB
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.boolskA
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.opplysning.dsl.vilkår
 import no.nav.dagpenger.opplysning.mai
-import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.opplysning.verdier.Beløp
 import org.junit.jupiter.api.Assertions.assertFalse
 import org.junit.jupiter.api.Assertions.assertTrue
@@ -16,7 +16,7 @@ import org.junit.jupiter.api.Test
 class StørreEnnEllerLikTest {
     private val opplysninger = Opplysninger()
     private val regelkjøring =
-        Regelkjøring(
+        lagTestprosess(
             1.mai,
             opplysninger,
             vilkår("regelsett") {

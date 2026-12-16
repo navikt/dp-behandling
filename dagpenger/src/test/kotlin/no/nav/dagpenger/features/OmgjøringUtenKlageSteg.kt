@@ -8,6 +8,7 @@ import no.nav.dagpenger.modell.hendelser.hendelseTypeOpplysningstype
 import no.nav.dagpenger.opplysning.Faktum
 import no.nav.dagpenger.opplysning.LesbarOpplysninger
 import no.nav.dagpenger.opplysning.Opplysninger
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.opplysning.regelkjøring.RegelkjøringObserver
 import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøringsrapport
@@ -23,7 +24,7 @@ class OmgjøringUtenKlageSteg : No {
     @BeforeStep
     fun kjørRegler() {
         regelkjøring =
-            Regelkjøring(fraDato, opplysninger, *regelsett.toTypedArray()).also {
+            lagTestprosess(fraDato, opplysninger, regelsett).also {
                 it.leggTilObservatør(
                     object : RegelkjøringObserver {
                         override fun evaluert(

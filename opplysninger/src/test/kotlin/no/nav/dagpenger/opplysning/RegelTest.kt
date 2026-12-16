@@ -5,10 +5,10 @@ import io.kotest.matchers.shouldBe
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.boolskA
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.boolskB
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.boolskC
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.opplysning.dsl.vilkår
 import no.nav.dagpenger.opplysning.regel.alle
 import no.nav.dagpenger.opplysning.regel.innhentes
-import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import kotlin.test.Test
 
 class RegelTest {
@@ -24,7 +24,7 @@ class RegelTest {
             }
 
         val opplysninger = Opplysninger()
-        val regelkjøring1 = Regelkjøring(1.mai, opplysninger, regelsett)
+        val regelkjøring1 = Testprosess.lagTestprosess(1.mai, opplysninger, regelsett)
         val opplysning = Faktum(boolskA, true, Gyldighetsperiode(1.januar, 2.mai))
         opplysninger.leggTil(opplysning)
         opplysninger.leggTil(Faktum(boolskB, true))
@@ -32,7 +32,7 @@ class RegelTest {
         opplysninger.finnOpplysning(boolskC).verdi shouldBe true
 
         // Første forsøk på å fastsette A var feil.
-        val regelkjøring2 = Regelkjøring(1.mai, opplysninger, regelsett)
+        val regelkjøring2 = Testprosess.lagTestprosess(1.mai, opplysninger, regelsett)
         opplysninger.leggTil(Faktum(boolskA, false, Gyldighetsperiode(1.januar, 2.mai)))
         shouldNotThrow<IllegalArgumentException> { regelkjøring2.evaluer() }
 
