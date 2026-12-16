@@ -8,6 +8,8 @@ import no.nav.dagpenger.opplysning.Opplysninger
 import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.Penger
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.a
+import no.nav.dagpenger.opplysning.Testprosess
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.opplysning.dsl.vilkår
 import no.nav.dagpenger.opplysning.mai
 import no.nav.dagpenger.opplysning.regelkjøring.Planutkast
@@ -35,7 +37,7 @@ internal class HvisSannMedResultatTest {
 
     @BeforeEach
     fun setup() {
-        regelkjøring = Regelkjøring(23.mai(2024), opplysninger = opplysninger, regelsett)
+        regelkjøring = Testprosess.lagTestprosess(23.mai(2024), opplysninger = opplysninger, regelsett)
     }
 
     @Test
@@ -127,7 +129,7 @@ internal class HvisSannMedResultatTest {
             }
 
         val opplysninger = Opplysninger()
-        val gammelRegelkjøring = Regelkjøring(23.mai(2024), opplysninger, gammeltRegelsett)
+        val gammelRegelkjøring = Testprosess.lagTestprosess(23.mai(2024), opplysninger, gammeltRegelsett)
         opplysninger.leggTil(Faktum(a, true))
         // DENNE BLIR MED OM DEN FINNES; IKKE OM DEN IKKE FINNES. Det burde nok vært determnisitisk
         // opplysninger.leggTil(Faktum(nullBeløp, Beløp(0)))
@@ -150,7 +152,7 @@ internal class HvisSannMedResultatTest {
         val nyeOpplysninger = Opplysninger.basertPå(opplysninger)
 
         nyeOpplysninger.leggTil(Faktum(direkteBeløp, Beløp(150.5)))
-        val nyRegelkjøring = Regelkjøring(23.mai(2024), nyeOpplysninger, nyttRegelsett)
+        val nyRegelkjøring = Testprosess.lagTestprosess(23.mai(2024), nyeOpplysninger, nyttRegelsett)
 
         // kaster IllegalStateException("Har ikke opplysning AvrundtBelop som er gyldig")
         shouldNotThrowAny { nyRegelkjøring.evaluer() }

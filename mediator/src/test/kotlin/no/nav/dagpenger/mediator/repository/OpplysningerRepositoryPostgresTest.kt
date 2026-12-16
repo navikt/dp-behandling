@@ -42,6 +42,7 @@ import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.OpplysningstypeRegister
 import no.nav.dagpenger.opplysning.Saksbehandler
 import no.nav.dagpenger.opplysning.Saksbehandlerkilde
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.opplysning.Tombstone
 import no.nav.dagpenger.opplysning.ULID
 import no.nav.dagpenger.opplysning.Utledning
@@ -50,7 +51,6 @@ import no.nav.dagpenger.opplysning.regel.alle
 import no.nav.dagpenger.opplysning.regel.enAv
 import no.nav.dagpenger.opplysning.regel.innhentes
 import no.nav.dagpenger.opplysning.regel.oppslag
-import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.opplysning.verdier.Barn
 import no.nav.dagpenger.opplysning.verdier.BarnListe
 import no.nav.dagpenger.opplysning.verdier.Beløp
@@ -99,7 +99,8 @@ class OpplysningerRepositoryPostgresTest {
 
             val fraDb =
                 repo.hentOpplysninger(opplysninger.id).also {
-                    Regelkjøring(LocalDate.now(), it)
+                    no.nav.dagpenger.opplysning.Testprosess.Companion
+                        .lagTestprosess(LocalDate.now(), it)
                 }
             fraDb.somListe().size shouldBe opplysninger.somListe().size
             fraDb.finnOpplysning(heltallFaktum.opplysningstype).verdi shouldBe heltallFaktum.verdi
@@ -126,7 +127,8 @@ class OpplysningerRepositoryPostgresTest {
             repo.lagreOpplysninger(opplysninger)
             val fraDb =
                 repo.hentOpplysninger(opplysninger.id).also {
-                    Regelkjøring(LocalDate.now(), it)
+                    no.nav.dagpenger.opplysning.Testprosess.Companion
+                        .lagTestprosess(LocalDate.now(), it)
                 }
             fraDb.finnOpplysning(faktum1.opplysningstype).gyldighetsperiode shouldBe gyldighetsperiode1
         }
@@ -178,7 +180,8 @@ class OpplysningerRepositoryPostgresTest {
 
             val fraDb =
                 repo.hentOpplysninger(opplysninger.id).also {
-                    Regelkjøring(LocalDate.now(), it)
+                    no.nav.dagpenger.opplysning.Testprosess.Companion
+                        .lagTestprosess(LocalDate.now(), it)
                 }
             fraDb.finnOpplysning(maksDatoFaktum.opplysningstype).verdi shouldBe maksDatoFaktum.verdi
             fraDb.finnOpplysning(minDatoFaktum.opplysningstype).verdi shouldBe minDatoFaktum.verdi
@@ -201,7 +204,8 @@ class OpplysningerRepositoryPostgresTest {
 
             val fraDb =
                 repo.hentOpplysninger(opplysninger.id).also {
-                    Regelkjøring(LocalDate.now(), it)
+                    no.nav.dagpenger.opplysning.Testprosess.Companion
+                        .lagTestprosess(LocalDate.now(), it)
                 }
             fraDb.finnOpplysning(opplysningstype).verdi shouldBe ulidFaktum.verdi
             fraDb.finnOpplysning(opplysningstype1).verdi shouldBe ulidBoolskFaktum.verdi
@@ -225,12 +229,20 @@ class OpplysningerRepositoryPostgresTest {
                     }
                 }
             val opplysninger = Opplysninger()
-            val regelkjøring = Regelkjøring(LocalDate.now(), opplysninger, regelsett)
+            val regelkjøring =
+                no.nav.dagpenger.opplysning.Testprosess.Companion
+                    .lagTestprosess(LocalDate.now(), opplysninger, regelsett)
             opplysninger.leggTil(baseOpplysning as Opplysning<*>).also { regelkjøring.evaluer() }
 
             repo.lagreOpplysninger(opplysninger)
 
-            val fraDb = repo.hentOpplysninger(opplysninger.id).also { Regelkjøring(LocalDate.now(), it) }
+            val fraDb =
+                repo.hentOpplysninger(opplysninger.id).also {
+                    no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess(
+                        LocalDate.now(),
+                        it,
+                    )
+                }
             fraDb.somListe().size shouldBe opplysninger.somListe().size
 
             with(fraDb.finnOpplysning(utledetOpplysningstype)) {
@@ -264,7 +276,7 @@ class OpplysningerRepositoryPostgresTest {
                 (0..2).map { dag ->
                     val kilde = Saksbehandlerkilde(UUIDv7.ny(), Saksbehandler("foo"))
                     val opplysninger = Opplysninger()
-                    val regelkjøring = Regelkjøring(LocalDate.now(), opplysninger, regelsett)
+                    val regelkjøring = lagTestprosess(LocalDate.now(), opplysninger, regelsett)
                     opplysninger.leggTil(Faktum(baseOpplysningstype, LocalDate.now().plusDays(dag.toLong()), kilde = kilde))
                     regelkjøring.evaluer()
                     repo.lagreOpplysninger(opplysninger)
@@ -350,14 +362,17 @@ class OpplysningerRepositoryPostgresTest {
             val opplysning = Faktum(heltall, 10)
             val opplysningErstattet = Faktum(heltall, 20)
             val opplysninger = Opplysninger.med(opplysning)
-            val regelkjøring = Regelkjøring(LocalDate.now(), opplysninger)
+            val regelkjøring =
+                no.nav.dagpenger.opplysning.Testprosess.Companion
+                    .lagTestprosess(LocalDate.now(), opplysninger)
 
             repo.lagreOpplysninger(opplysninger)
             opplysninger.leggTil(opplysningErstattet as Opplysning<*>).also { regelkjøring.evaluer() }
             repo.lagreOpplysninger(opplysninger)
             val fraDb =
                 repo.hentOpplysninger(opplysninger.id).also {
-                    Regelkjøring(LocalDate.now(), it)
+                    no.nav.dagpenger.opplysning.Testprosess.Companion
+                        .lagTestprosess(LocalDate.now(), it)
                 }
             fraDb.somListe(LesbarOpplysninger.Filter.Egne) shouldContainExactly listOf(opplysningErstattet)
             fraDb.finnOpplysning(heltall).verdi shouldBe opplysningErstattet.verdi
@@ -420,14 +435,14 @@ class OpplysningerRepositoryPostgresTest {
                     regel(utledetOpplysningstype) { oppslag(baseOpplysningstype) { 5 } }
                 }
             val tidligereOpplysninger = Opplysninger()
-            val regelkjøring = Regelkjøring(LocalDate.now(), tidligereOpplysninger, regelsett)
+            val regelkjøring = lagTestprosess(LocalDate.now(), tidligereOpplysninger, regelsett)
 
             tidligereOpplysninger.leggTil(baseOpplysning as Opplysning<*>).also { regelkjøring.evaluer() }
 
             repo.lagreOpplysninger(tidligereOpplysninger)
 
             val nyeOpplysninger = Opplysninger.basertPå(tidligereOpplysninger)
-            val nyRegelkjøring = Regelkjøring(LocalDate.now(), nyeOpplysninger, regelsett)
+            val nyRegelkjøring = lagTestprosess(LocalDate.now(), nyeOpplysninger, regelsett)
             val endretBaseOpplysningstype = Faktum(baseOpplysningstype, LocalDate.now().plusDays(1))
             nyeOpplysninger.leggTil(endretBaseOpplysningstype as Opplysning<*>).also { nyRegelkjøring.evaluer() }
             repo.lagreOpplysninger(nyeOpplysninger)
@@ -477,7 +492,8 @@ class OpplysningerRepositoryPostgresTest {
 
             val fraDb =
                 repo.hentOpplysninger(opplysninger.id).also {
-                    Regelkjøring(LocalDate.now(), it)
+                    no.nav.dagpenger.opplysning.Testprosess.Companion
+                        .lagTestprosess(LocalDate.now(), it)
                 }
 
             fraDb.somListe().size shouldBe opplysninger.somListe().size
@@ -616,7 +632,9 @@ class OpplysningerRepositoryPostgresTest {
                     regel(utledetOpplysningstype) { oppslag(baseOpplysningstype) { 5 } }
                 }
             val tidligereOpplysninger = Opplysninger()
-            val regelkjøring = Regelkjøring(LocalDate.now(), tidligereOpplysninger, regelsett)
+            val regelkjøring =
+                no.nav.dagpenger.opplysning.Testprosess.Companion
+                    .lagTestprosess(LocalDate.now(), tidligereOpplysninger, regelsett)
 
             tidligereOpplysninger.leggTil(baseOpplysning as Opplysning<*>).also { regelkjøring.evaluer() }
             repo.lagreOpplysninger(tidligereOpplysninger)
@@ -625,7 +643,9 @@ class OpplysningerRepositoryPostgresTest {
             val nyeOpplysninger = Opplysninger.basertPå(tidligereOpplysninger)
             val endretBaseOpplysningstype = Faktum(baseOpplysningstype, LocalDate.now().plusDays(1))
             nyeOpplysninger.leggTil(endretBaseOpplysningstype as Opplysning<*>).also {
-                Regelkjøring(LocalDate.now(), nyeOpplysninger, regelsett).evaluer()
+                no.nav.dagpenger.opplysning.Testprosess.Companion
+                    .lagTestprosess(LocalDate.now(), nyeOpplysninger, regelsett)
+                    .evaluer()
             }
             repo.lagreOpplysninger(nyeOpplysninger)
 
@@ -638,7 +658,9 @@ class OpplysningerRepositoryPostgresTest {
             // Legg til endret opplysning i ny behandling
             val endretDato = LocalDate.now().plusDays(2)
             fraDb.leggTil(Faktum(baseOpplysningstype, endretDato, Gyldighetsperiode(LocalDate.now().minusDays(1)))).also {
-                Regelkjøring(LocalDate.now(), fraDb, regelsett).evaluer()
+                no.nav.dagpenger.opplysning.Testprosess.Companion
+                    .lagTestprosess(LocalDate.now(), fraDb, regelsett)
+                    .evaluer()
             }
 
             repo.lagreOpplysninger(fraDb)
@@ -683,7 +705,7 @@ class OpplysningerRepositoryPostgresTest {
                     regel(f) { alle(e, b, a) }
                 }
             val opplysninger = Opplysninger()
-            val regelkjøring = Regelkjøring(LocalDate.now(), opplysninger, regelsett1, regelsett2)
+            val regelkjøring = lagTestprosess(LocalDate.now(), opplysninger, regelsett1, regelsett2)
 
             val aFaktum = Faktum(a, true)
             val dFaktum = Faktum(d, false)
@@ -698,7 +720,7 @@ class OpplysningerRepositoryPostgresTest {
             val rehydrerteOpplysninger = repo.hentOpplysninger(opplysninger.id)
             // Endre opplysning a slik at b og c blir endret (og det originale blir fjernet)
             val endretAFaktum = Faktum(a, false)
-            val regelkjøring2 = Regelkjøring(LocalDate.now(), rehydrerteOpplysninger, regelsett1, regelsett2)
+            val regelkjøring2 = lagTestprosess(LocalDate.now(), rehydrerteOpplysninger, regelsett1, regelsett2)
             rehydrerteOpplysninger.leggTil(endretAFaktum).also { regelkjøring2.evaluer() }
             val forventetfjernet: Set<UUID> = rehydrerteOpplysninger.fjernet().map { it.id }.toSet()
             repo.lagreOpplysninger(rehydrerteOpplysninger)
@@ -731,7 +753,9 @@ class OpplysningerRepositoryPostgresTest {
                     regel(c) { enAv(b, d) }
                 }
             val opplysninger = Opplysninger()
-            val regelkjøring = Regelkjøring(LocalDate.now(), opplysninger, regelsett)
+            val regelkjøring =
+                no.nav.dagpenger.opplysning.Testprosess.Companion
+                    .lagTestprosess(LocalDate.now(), opplysninger, regelsett)
 
             val aFaktum = Faktum(a, true)
             val dFaktum = Faktum(d, false)
@@ -743,7 +767,9 @@ class OpplysningerRepositoryPostgresTest {
 
             // ----
             val opplysninger2 = Opplysninger()
-            val regelkjøring2 = Regelkjøring(LocalDate.now(), opplysninger2, regelsett)
+            val regelkjøring2 =
+                no.nav.dagpenger.opplysning.Testprosess.Companion
+                    .lagTestprosess(LocalDate.now(), opplysninger2, regelsett)
 
             val qFaktum = Faktum(a, true)
             val wFaktum = Faktum(d, false)

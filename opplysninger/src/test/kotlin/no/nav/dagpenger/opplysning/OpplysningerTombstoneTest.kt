@@ -2,7 +2,7 @@ package no.nav.dagpenger.opplysning
 
 import io.kotest.matchers.maps.shouldContainKey
 import io.kotest.matchers.shouldBe
-import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.opplysning.regelsett.ReglerForInntektTest
 import no.nav.dagpenger.opplysning.regelsett.TestPrøvingsdatoRegelsett
 import no.nav.dagpenger.opplysning.verdier.Beløp
@@ -64,12 +64,7 @@ class OpplysningerTombstoneTest {
             )
         val revurdering = Opplysninger.basertPå(tidligereBehandling)
         val regelkjøring =
-            Regelkjøring(
-                9.mai,
-                revurdering,
-                ReglerForInntektTest.regelsett,
-                TestPrøvingsdatoRegelsett.regelsett,
-            )
+            lagTestprosess(9.mai, revurdering, ReglerForInntektTest.regelsett, TestPrøvingsdatoRegelsett.regelsett)
 
         revurdering
             .leggTil(Faktum(TestPrøvingsdatoRegelsett.søknadsdato, 9.mai, Gyldighetsperiode(9.mai)))

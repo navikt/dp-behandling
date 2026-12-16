@@ -9,4 +9,6 @@ dependencies {
     implementation(libs.otel.api)
     testImplementation(project(path = ":cucumber-testsupport"))
     testImplementation(libs.kotest.assertions.core)
+
+    testImplementation(testFixtures(project(":opplysninger")))
 }

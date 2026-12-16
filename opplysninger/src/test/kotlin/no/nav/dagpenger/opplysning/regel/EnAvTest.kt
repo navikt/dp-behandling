@@ -6,15 +6,15 @@ import no.nav.dagpenger.opplysning.Opplysninger
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.boolskA
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.boolskB
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.boolskC
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.opplysning.dsl.vilkår
 import no.nav.dagpenger.opplysning.mai
-import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import org.junit.jupiter.api.Test
 
 internal class EnAvTest {
     private val opplysninger = Opplysninger()
     private val regelkjøring =
-        Regelkjøring(
+        lagTestprosess(
             1.mai,
             opplysninger,
             vilkår("regelsett") {

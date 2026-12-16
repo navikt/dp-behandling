@@ -4,13 +4,13 @@ import io.kotest.matchers.collections.shouldBeEmpty
 import io.kotest.matchers.maps.shouldContainAll
 import io.kotest.matchers.shouldBe
 import no.nav.dagpenger.dag.printer.MermaidPrinter
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.opplysning.dag.DatatreBygger
 import no.nav.dagpenger.opplysning.dag.RegeltreBygger
 import no.nav.dagpenger.opplysning.dsl.vilkår
 import no.nav.dagpenger.opplysning.regel.alle
 import no.nav.dagpenger.opplysning.regel.innhentMed
 import no.nav.dagpenger.opplysning.regel.innhentes
-import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.opplysning.regelsett.Grunnbeløp
 import no.nav.dagpenger.opplysning.regelsett.ReglerForInntektTest
 import no.nav.dagpenger.opplysning.regelsett.TestAlderskravRegelsett
@@ -44,7 +44,7 @@ class RegelmotorIntegrasjonsTest {
                 regel(alleVilkår) { alle(ReglerForInntektTest.minsteinntekt, TestAlderskravRegelsett.vilkår) }
             }
         val regelkjøring =
-            Regelkjøring(
+            Testprosess.lagTestprosess(
                 regelverksdato,
                 opplysninger,
                 regelsett,
@@ -119,7 +119,12 @@ class RegelmotorIntegrasjonsTest {
         val fraDato = 10.mai
         val opplysninger = Opplysninger()
         val regelkjøring =
-            Regelkjøring(fraDato, opplysninger, TestProsess())
+            lagTestprosess(
+                regelverksdato = fraDato,
+                opplysninger = opplysninger,
+                ønsketResultat = setOf(TestAlderskravRegelsett.vilkår, prøvingsdato),
+                regelsett = listOf(TestAlderskravRegelsett.regelsett, TestPrøvingsdatoRegelsett.regelsett),
+            )
 
         // Flyt for å innhente manglende opplysninger
         val mangler = regelkjøring.evaluer().mangler
@@ -162,20 +167,11 @@ class RegelmotorIntegrasjonsTest {
                 regel(c) { alle(b) }
             }
         val regelkjøring =
-            Regelkjøring(
-                fraDato,
-                opplysninger,
-                object : Forretningsprosess(Regelverk(RegelverkType("Test"), regelsett = arrayOf(regelsett))) {
-                    override fun regelkjøring(opplysninger: Opplysninger): Regelkjøring {
-                        TODO("Not yet implemented")
-                    }
-
-                    override fun virkningsdato(opplysninger: LesbarOpplysninger): LocalDate {
-                        TODO("Not yet implemented")
-                    }
-
-                    override fun ønsketResultat(opplysninger: LesbarOpplysninger) = setOf(c)
-                },
+            lagTestprosess(
+                regelverksdato = fraDato,
+                opplysninger = opplysninger,
+                ønsketResultat = setOf(c),
+                regelsett = listOf(regelsett),
             )
 
         opplysninger.leggTil(Faktum(a0, true)).also { regelkjøring.evaluer() }
@@ -207,20 +203,11 @@ class RegelmotorIntegrasjonsTest {
                 regel(c) { alle(b) }
             }
         val regelkjøring =
-            Regelkjøring(
-                fraDato,
-                opplysninger,
-                object : Forretningsprosess(Regelverk(RegelverkType("Test"), regelsett = arrayOf(regelsett))) {
-                    override fun regelkjøring(opplysninger: Opplysninger): Regelkjøring {
-                        TODO("Not yet implemented")
-                    }
-
-                    override fun virkningsdato(opplysninger: LesbarOpplysninger): LocalDate {
-                        TODO("Not yet implemented")
-                    }
-
-                    override fun ønsketResultat(opplysninger: LesbarOpplysninger) = setOf(c)
-                },
+            lagTestprosess(
+                regelverksdato = fraDato,
+                opplysninger = opplysninger,
+                ønsketResultat = setOf(c),
+                regelsett = listOf(regelsett),
             )
 
         opplysninger.leggTil(Faktum(b, true)).also { regelkjøring.evaluer() }
@@ -235,20 +222,4 @@ class RegelmotorIntegrasjonsTest {
 
         opplysninger.finnOpplysning(c).verdi shouldBe true
     }
-}
-
-private class TestProsess :
-    Forretningsprosess(
-        Regelverk(RegelverkType("Test"), regelsett = arrayOf(TestAlderskravRegelsett.regelsett, TestPrøvingsdatoRegelsett.regelsett)),
-    ) {
-    override fun regelkjøring(opplysninger: Opplysninger): Regelkjøring {
-        TODO("Not yet implemented")
-    }
-
-    override fun virkningsdato(opplysninger: LesbarOpplysninger): LocalDate {
-        TODO("Not yet implemented")
-    }
-
-    override fun ønsketResultat(opplysninger: LesbarOpplysninger): Set<Opplysningstype<*>> =
-        setOf(TestAlderskravRegelsett.vilkår, prøvingsdato)
 }

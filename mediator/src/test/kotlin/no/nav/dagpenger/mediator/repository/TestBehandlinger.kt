@@ -18,9 +18,9 @@ import no.nav.dagpenger.opplysning.Prosessregister
 import no.nav.dagpenger.opplysning.Regelverk
 import no.nav.dagpenger.opplysning.RegelverkType
 import no.nav.dagpenger.opplysning.TemporalCollection
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.opplysning.dsl.vilkår
 import no.nav.dagpenger.opplysning.regel.innhentes
-import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.uuid.UUIDv7
 import java.time.LocalDate
 import java.time.LocalDateTime
@@ -77,7 +77,7 @@ internal object TestBehandlinger {
 
 internal class TestProsess : Forretningsprosess(TestBehandlinger.testRegelverk) {
     override fun regelkjøring(opplysninger: Opplysninger) =
-        Regelkjøring(LocalDate.now(), opplysninger, *TestBehandlinger.testRegelverk.regelsett.toTypedArray())
+        lagTestprosess(LocalDate.now(), opplysninger, TestBehandlinger.testRegelverk.regelsett)
 
     override fun virkningsdato(opplysninger: LesbarOpplysninger): LocalDate = LocalDate.now()
 }

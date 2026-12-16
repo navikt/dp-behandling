@@ -1,6 +1,7 @@
 plugins {
     id("common")
     `java-library`
+    `java-test-fixtures`
 }
 
 dependencies {
@@ -17,4 +18,6 @@ dependencies {
 
     testImplementation("org.junit.jupiter:junit-jupiter-params:${libs.versions.junit.get()}")
     testImplementation(libs.kotest.assertions.core)
+
+    testImplementation(testFixtures(project(":opplysninger")))
 }

@@ -4,7 +4,7 @@ import io.cucumber.java8.No
 import io.kotest.matchers.equals.shouldBeEqual
 import no.nav.dagpenger.opplysning.Faktum
 import no.nav.dagpenger.opplysning.Opplysninger
-import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.regel.regelsett.vilkår.Opptjeningstid
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt
 import java.time.LocalDate
@@ -15,7 +15,7 @@ class OpptjeningstidSteg : No {
 
     init {
         Gitt("at søknadstidspunktet er {dato}") { søknadstidspunktet: LocalDate ->
-            val regelkjøring = Regelkjøring(søknadstidspunktet, opplysninger, *regelsett.toTypedArray())
+            val regelkjøring = lagTestprosess(søknadstidspunktet, opplysninger, regelsett)
 
             opplysninger
                 .leggTil(Faktum(Søknadstidspunkt.søknadsdato, søknadstidspunktet))

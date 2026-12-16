@@ -8,7 +8,7 @@ import no.nav.dagpenger.dato.september
 import no.nav.dagpenger.opplysning.Faktum
 import no.nav.dagpenger.opplysning.Gyldighetsperiode
 import no.nav.dagpenger.opplysning.Opplysninger
-import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
+import no.nav.dagpenger.opplysning.Testprosess
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.prøvingsdato
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.søknadIdOpplysningstype
@@ -56,11 +56,12 @@ class PrøvingsdatoLoopTest {
         behandling1.leggTil(Faktum(søknadIdOpplysningstype, "S1", Gyldighetsperiode(27.juli(2026))))
         behandling1.leggTil(Faktum(ønsketdato, 27.juli(2026), Gyldighetsperiode(27.juli(2026))))
 
-        Regelkjøring(
-            regelverksdato = 27.juli(2026),
-            opplysninger = behandling1,
-            Søknadstidspunkt.regelsett,
-        ).evaluer()
+        Testprosess
+            .lagTestprosess(
+                regelverksdato = 27.juli(2026),
+                opplysninger = behandling1,
+                Søknadstidspunkt.regelsett,
+            ).evaluer()
 
         behandling1.finnOpplysning(prøvingsdato).verdi shouldBe 27.juli(2026)
 
@@ -73,7 +74,7 @@ class PrøvingsdatoLoopTest {
         behandling2.leggTil(Faktum(ønsketdato, 1.september(2026), Gyldighetsperiode(19.august(2026))))
 
         val regelkjøring =
-            Regelkjøring(
+            Testprosess.lagTestprosess(
                 regelverksdato = 20.august(2026),
                 opplysninger = behandling2,
                 Søknadstidspunkt.regelsett,
@@ -93,21 +94,23 @@ class PrøvingsdatoLoopTest {
         behandling1.leggTil(Faktum(søknadIdOpplysningstype, "S1", Gyldighetsperiode(27.juli(2026))))
         behandling1.leggTil(Faktum(ønsketdato, 27.juli(2026), Gyldighetsperiode(27.juli(2026))))
 
-        Regelkjøring(
-            regelverksdato = 27.juli(2026),
-            opplysninger = behandling1,
-            Søknadstidspunkt.regelsett,
-        ).evaluer()
+        Testprosess
+            .lagTestprosess(
+                regelverksdato = 27.juli(2026),
+                opplysninger = behandling1,
+                Søknadstidspunkt.regelsett,
+            ).evaluer()
 
         val behandling2 = Opplysninger.basertPå(behandling1)
         behandling2.leggTil(Faktum(søknadIdOpplysningstype, "S2", Gyldighetsperiode(19.august(2026))))
         behandling2.leggTil(Faktum(ønsketdato, 1.september(2026), Gyldighetsperiode(19.august(2026))))
 
-        Regelkjøring(
-            regelverksdato = 1.september(2026),
-            opplysninger = behandling2,
-            Søknadstidspunkt.regelsett,
-        ).evaluer()
+        Testprosess
+            .lagTestprosess(
+                regelverksdato = 1.september(2026),
+                opplysninger = behandling2,
+                Søknadstidspunkt.regelsett,
+            ).evaluer()
 
         behandling2.forDato(1.september(2026)).finnOpplysning(prøvingsdato).verdi shouldBe 1.september(2026)
     }

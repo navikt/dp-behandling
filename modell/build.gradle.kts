@@ -15,4 +15,6 @@ dependencies {
     testImplementation(libs.bundles.cucumber)
     testImplementation(libs.kotest.assertions.core)
     testImplementation(libs.bundles.jackson)
+
+    testImplementation(testFixtures(project(":opplysninger")))
 }

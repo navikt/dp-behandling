@@ -59,7 +59,6 @@ import no.nav.dagpenger.regel.OpplysningsTyper.UtbetaltArbeidsinntektPeriode2Id
 import no.nav.dagpenger.regel.OpplysningsTyper.UtbetaltArbeidsinntektPeriode3Id
 import no.nav.dagpenger.regel.OpplysningsTyper.ValgtGrunnlagId
 import no.nav.dagpenger.regel.Porter
-import no.nav.dagpenger.regel.kravPåDagpenger
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag.grunnbeløpForDagpengeGrunnlag
 import no.nav.dagpenger.regel.regelsett.fastsetting.VernepliktFastsetting.vernepliktGrunnlag
 import no.nav.dagpenger.regel.regelsett.vilkår.Alderskrav.kravTilAlder

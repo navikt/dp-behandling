@@ -4,9 +4,10 @@ import no.nav.dagpenger.opplysning.Faktum
 import no.nav.dagpenger.opplysning.Opplysninger
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.beløpA
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.beløpB
+import no.nav.dagpenger.opplysning.Testprosess
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.opplysning.dsl.fastsettelse
 import no.nav.dagpenger.opplysning.mai
-import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.opplysning.tomHjemmel
 import no.nav.dagpenger.opplysning.verdier.Beløp
 import org.junit.jupiter.api.Assertions.assertEquals
@@ -21,7 +22,7 @@ internal class AvrundTest {
         }
 
     private val regelkjøring =
-        Regelkjøring(
+        Testprosess.lagTestprosess(
             1.mai,
             opplysninger,
             regelsett,

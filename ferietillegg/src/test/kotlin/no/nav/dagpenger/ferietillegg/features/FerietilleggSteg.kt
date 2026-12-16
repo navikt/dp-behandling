@@ -7,7 +7,7 @@ import no.nav.dagpenger.ferietillegg.KravPåFerietillegg
 import no.nav.dagpenger.ferietillegg.RegelverkFerietillegg
 import no.nav.dagpenger.opplysning.Faktum
 import no.nav.dagpenger.opplysning.Opplysninger
-import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.opplysning.verdier.Beløp
 import no.nav.dagpenger.testsupport.tilBeløp
 import java.math.BigDecimal
@@ -17,11 +17,7 @@ class FerietilleggSteg : No {
     private val regelverksdato = LocalDate.of(2022, 5, 10)
     private val opplysninger = Opplysninger()
     private val regelkjøring =
-        Regelkjøring(
-            regelverksdato,
-            opplysninger,
-            *RegelverkFerietillegg.regelsett.toTypedArray(),
-        )
+        lagTestprosess(regelverksdato, opplysninger, RegelverkFerietillegg.regelsett)
 
     init {
         Gitt("at søker har forbrukt {int} dager") { antallDager: Int ->

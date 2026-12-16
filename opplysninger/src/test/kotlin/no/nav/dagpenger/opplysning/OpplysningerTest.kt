@@ -12,7 +12,7 @@ import no.nav.dagpenger.opplysning.TestOpplysningstyper.desimaltall
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.foreldrevilkår
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.undervilkår1
 import no.nav.dagpenger.opplysning.TestOpplysningstyper.undervilkår2
-import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
+import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import org.junit.jupiter.api.Assertions.assertTrue
 import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
@@ -23,7 +23,7 @@ class OpplysningerTest {
     fun `vilkår er avhengig av andre vilkår`() {
         val opplysninger =
             Opplysninger().also {
-                Regelkjøring(1.mai, it)
+                Testprosess.lagTestprosess(1.mai, it)
             }
 
         opplysninger.leggTil(Faktum(undervilkår1, true))
