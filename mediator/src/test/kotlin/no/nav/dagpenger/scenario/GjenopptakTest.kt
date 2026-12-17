@@ -260,7 +260,7 @@ class GjenopptakTest {
             }
 
             // Opprett stans
-            person.opprettBehandling(26.august(2018))
+            saksbehandler.omgjørBehandling(26.august(2018))
             saksbehandler.leggTilOpplysning(oppholdINorge, false, "Er i utlandet", Gyldighetsperiode(26.august(2018)))
             saksbehandler.lukkAlleAvklaringer()
             saksbehandler.godkjenn()
@@ -604,7 +604,6 @@ class GjenopptakTest {
                     fra(23.august(2018)) verdi true
                 }
                 opplysning(Rettighetstype.skalGjenopptakVurderes) {
-                    fra(21.juni(2018)) til 22.august(2018) verdi false
                     fra(23.august(2018)) verdi true
                 }
             }
