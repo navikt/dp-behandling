@@ -2,6 +2,7 @@ package no.nav.dagpenger.regel
 
 import io.kotest.matchers.shouldBe
 import no.nav.dagpenger.dato.januar
+import no.nav.dagpenger.dato.juli
 import no.nav.dagpenger.opplysning.Boolsk
 import no.nav.dagpenger.opplysning.Faktum
 import no.nav.dagpenger.opplysning.Forbrukstype
@@ -17,6 +18,7 @@ import no.nav.dagpenger.opplysning.sortertEtterIlagtDato
 import no.nav.dagpenger.opplysning.tomHjemmel
 import no.nav.dagpenger.opplysning.verdier.Beløp
 import no.nav.dagpenger.opplysning.verdier.enhet.Timer
+import no.nav.dagpenger.regel.prosess.Kvoteteller
 import no.nav.dagpenger.regel.regelsett.beregning.Beregning
 import no.nav.dagpenger.regel.regelsett.beregning.Beregningresultat
 import no.nav.dagpenger.regel.regelsett.fastsetting.TidsbegrensetBortfall
@@ -328,6 +330,39 @@ class KvotetellerTest {
             )
 
         sortert.map { it.navn } shouldBe listOf("Med ilagt dato", "Uten ilagt dato")
+    }
+
+    @Test
+    fun `bortfall med kapasitet som gjelder først midt i meldeperioden fordeles på sanksjonsdagene`() {
+        val kvote =
+            lagKvoteDef(
+                hjemmel = tomHjemmel("Tidsbegrenset bortfall"),
+                kapasitet = TidsbegrensetBortfall.antallBortfallsdager,
+                forbrukstype = Forbrukstype.Sanksjon,
+                forbrukKriterium = Beregning.erSanksjonsdag,
+                forbruktTeller = Beregning.forbruktBortfallsdager,
+                gjenstående = Beregning.gjenståendeBortfallsdager,
+            )
+        val meldeperiodeStart = 7.juli(2025)
+        val opplysninger =
+            Opplysninger().apply {
+                leggTil(Faktum(TidsbegrensetBortfall.antallBortfallsdager, 0, Gyldighetsperiode(1.juli(2025), 7.juli(2025))))
+                leggTil(Faktum(TidsbegrensetBortfall.antallBortfallsdager, 2, Gyldighetsperiode(8.juli(2025))))
+            }
+        val dager =
+            listOf(7.juli(2025), 8.juli(2025), 9.juli(2025)).map {
+                Beregningresultat.Beregningsdag.Forbruksdag(
+                    dag =
+                        no.nav.dagpenger.regel.regelsett.beregning
+                            .Arbeidsdag(it, Beløp(10), Timer(0), Timer(0), 0.toBigDecimal()),
+                    tilUtbetaling = Beløp(0),
+                    avviklerSanksjon = it != meldeperiodeStart,
+                )
+            }
+
+        val resultat = Kvoteteller(listOf(kvote), dager).beregn(opplysninger, meldeperiodeStart).getValue(kvote)
+
+        resultat.forbruktTeller.map { it.verdi } shouldBe listOf(0, 1, 2)
     }
 
     private fun lagKvoteDef(

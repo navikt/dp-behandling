@@ -6,6 +6,7 @@ import no.nav.dagpenger.opplysning.verdier.enhet.Timer
 import no.nav.dagpenger.opplysning.verdier.enhet.Timer.Companion.summer
 import no.nav.dagpenger.opplysning.verdier.enhet.Timer.Companion.timer
 import no.nav.dagpenger.regel.regelsett.beregning.Beregningresultat.Beregningsdag.Forbruksdag
+import java.time.LocalDate
 
 class Beregningsperiode private constructor(
     private val gjenståendeEgenandel: Beløp,
@@ -13,13 +14,21 @@ class Beregningsperiode private constructor(
     terskelstrategi: Terskelstrategi,
     private val stønadsdagerIgjen: Int,
     private val sanksjonsdagerIgjen: Int,
+    private val sanksjonFraOgMed: LocalDate?,
 ) {
-    constructor(gjenståendeEgenandel: Beløp, dag: Set<Dag>, stønadsdagerIgjen: Int, bortfallsdagerIgjen: Int = 0) : this(
+    constructor(
+        gjenståendeEgenandel: Beløp,
+        dag: Set<Dag>,
+        stønadsdagerIgjen: Int,
+        sanksjonsdagerIgjen: Int = 0,
+        sanksjonFraOgMed: LocalDate? = null,
+    ) : this(
         gjenståendeEgenandel,
         dag,
         snitterskel,
         stønadsdagerIgjen,
-        bortfallsdagerIgjen,
+        sanksjonsdagerIgjen,
+        sanksjonFraOgMed,
     )
 
     init {
@@ -58,12 +67,16 @@ class Beregningsperiode private constructor(
         if (arbeidsdager.isEmpty()) return ingenArbeidsdager
         if (!oppfyllerKravTilTaptArbeidstid) return ingenUtbetaling
 
-        // Skill bortfallsdager fra utbetalingsdager — tidligste dager først er bortfall
+        // Skill sanksjonsdager fra utbetalingsdager — tidligste dager først er sanksjon, men aldri før sanksjonen gjelder
         val sortert = arbeidsdager.sorted()
-        val sanksjonsdager = sortert.take(sanksjonsdagerIgjen).toSet()
-        val utbetalingsdager = sortert.drop(sanksjonsdagerIgjen).toSet()
+        val sanksjonsdager =
+            sortert
+                .filter { sanksjonFraOgMed == null || !it.dato.isBefore(sanksjonFraOgMed) }
+                .take(sanksjonsdagerIgjen)
+                .toSet()
+        val utbetalingsdager = sortert.filterNot { it in sanksjonsdager }.toSet()
 
-        // Bortfallsdager: forbruk men 0 utbetaling, ingen egenandel
+        // Sanksjonsdager: forbruk men 0 utbetaling, ingen egenandel
         val sanksjonForbruksdager =
             sanksjonsdager.map {
                 Forbruksdag(
@@ -73,7 +86,7 @@ class Beregningsperiode private constructor(
                 )
             }
 
-        // Beregn utbetaling og egenandel kun for ikke-bortfallsdager
+        // Beregn utbetaling og egenandel kun for ikke-sanksjonsdager
         if (utbetalingsdager.isEmpty()) {
             return Beregningresultat(
                 utbetaling = Beløp(0),
