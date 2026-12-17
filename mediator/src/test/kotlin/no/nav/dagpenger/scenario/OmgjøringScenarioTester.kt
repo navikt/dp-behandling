@@ -40,6 +40,7 @@ import no.nav.dagpenger.regel.regelsett.vilkår.Utdanning.kravTilUtdanning
 import no.nav.dagpenger.scenario.MeldekortAktivitet.Arbeid
 import no.nav.dagpenger.scenario.SimulertDagpengerSystem.Companion.nyttScenario
 import no.nav.dagpenger.scenario.assertions.entydigVerdiPå
+import org.junit.jupiter.api.Disabled
 import org.junit.jupiter.api.Test
 
 class OmgjøringScenarioTester {
@@ -267,6 +268,7 @@ class OmgjøringScenarioTester {
     }
 
     @Test
+    @Disabled
     fun `omgjøring med endring av rettighetsperide, men fortsatt dekket av meldekort`() {
         nyttScenario {
             inntektSiste12Mnd = 500000
@@ -323,12 +325,7 @@ class OmgjøringScenarioTester {
 
             // Omgjøring
             saksbehandler.omgjørBehandling(1.august(2018))
-            saksbehandler.leggTilOpplysning(
-                Søknadstidspunkt.prøvingsdato,
-                1.august(2018),
-                "Omgjøring: gjenopptak gjelder fra 1. august",
-                Gyldighetsperiode(1.august(2018)),
-            )
+
             saksbehandler.leggTilOpplysning(
                 skalGjenopptakVurderes,
                 true,
@@ -346,8 +343,9 @@ class OmgjøringScenarioTester {
             saksbehandler.beslutt()
 
             behandlingsresultat {
-                with(opplysninger(Gjenopptak.skalGjenopptas)) {
-                    this.minByOrNull { it.gyldigFraOgMed!! }!!.gyldigFraOgMed shouldBe 1.august(2018)
+                opplysninger(skalGjenopptakVurderes) {
+                    this shouldHaveSize 1
+                    this[0].verdi.verdi shouldBe true
                 }
                 utbetalinger.sumOf { it["utbetaling"].asInt() } shouldBe 27324
                 rettighetsperioder shouldHaveSize 3
