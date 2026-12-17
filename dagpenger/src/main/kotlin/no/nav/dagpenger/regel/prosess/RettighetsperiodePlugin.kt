@@ -60,6 +60,7 @@ class RettighetsperiodePlugin(
             .utledNyeRettighetsperioder(eksisterende, kandidatperioder, overskrivingsStrategi)
             .forEach { nyPeriode ->
                 loggVilkårsvurdering(vilkår, utfall, kontekst)
+                loggNyPeriode(nyPeriode, kontekst)
                 opplysninger.leggTil(
                     Faktum(
                         KravPåDagpenger.harLøpendeRett,
@@ -118,6 +119,15 @@ class RettighetsperiodePlugin(
         SpesifikkKontekst(
             "RettighetsperiodePlugin",
         )
+
+    private fun loggNyPeriode(
+        nyPeriode: NyRettighetsperiode,
+        kontekst: Prosesskontekst,
+    ) {
+        val melding = "Rettighetsperiode: legger til harLøpendeRett=${nyPeriode.verdi} for ${nyPeriode.gyldighetsperiode}"
+        kontekst.info(melding)
+        logger.info { melding }
+    }
 
     private fun loggVilkårsvurdering(
         vilkår: List<Opplysningstype<Boolean>>,
