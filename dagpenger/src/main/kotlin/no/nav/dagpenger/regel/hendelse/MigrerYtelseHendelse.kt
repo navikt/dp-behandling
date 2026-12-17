@@ -7,6 +7,7 @@ import no.nav.dagpenger.modell.hendelser.EksternId
 import no.nav.dagpenger.modell.hendelser.StartHendelse
 import no.nav.dagpenger.modell.hendelser.StartHendelseResultat
 import no.nav.dagpenger.modell.hendelser.StartHendelseResultat.Opprettet
+import no.nav.dagpenger.modell.hendelser.hendelseTypeOpplysningstype
 import no.nav.dagpenger.opplysning.Aktør
 import no.nav.dagpenger.opplysning.Faktum
 import no.nav.dagpenger.opplysning.Forretningsprosess
@@ -60,7 +61,7 @@ class MigrerYtelseHendelse(
     private val tilleggsopplysninger: List<Tilleggsopplysning<*>> = emptyList(),
     opprettetAv: Aktør = Systemaktør.dpSak,
 ) : StartHendelse(meldingsreferanseId, ident, eksternId, ytelse.migreringTidspunkt, opprettet, opprettetAv) {
-    override val forretningsprosess: Forretningsprosess = Migreringsprosess()
+    override val forretningsprosess: Forretningsprosess = Migreringsprosess(migreringTidspunkt = ytelse.migreringTidspunkt)
 
     private val kilde = Systemkilde(meldingsreferanseId, opprettet)
 
@@ -140,6 +141,7 @@ class MigrerYtelseHendelse(
 
         val eksplisitteTyper =
             listOf(
+                hendelseTypeOpplysningstype,
                 Søknadstidspunkt.søknadIdOpplysningstype,
                 SøknadInnsendtHendelse.fagsakIdOpplysningstype,
                 Rettighetstype.skalGjenopptakVurderes,

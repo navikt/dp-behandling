@@ -16,6 +16,7 @@ import no.nav.dagpenger.inntekt.v1.KlassifisertInntekt
 import no.nav.dagpenger.inntekt.v1.KlassifisertInntektMåned
 import no.nav.dagpenger.modell.hendelser.MigreringId
 import no.nav.dagpenger.modell.hendelser.StartHendelseResultat
+import no.nav.dagpenger.modell.hendelser.hendelseTypeOpplysningstype
 import no.nav.dagpenger.opplysning.Avgjørelse
 import no.nav.dagpenger.opplysning.BarnDatatype
 import no.nav.dagpenger.opplysning.Boolsk
@@ -30,6 +31,7 @@ import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.Penger
 import no.nav.dagpenger.opplysning.ProsessPlugin
 import no.nav.dagpenger.opplysning.Prosesskontekst
+import no.nav.dagpenger.opplysning.Prosessregister
 import no.nav.dagpenger.opplysning.Tekst
 import no.nav.dagpenger.opplysning.TemporalCollection
 import no.nav.dagpenger.opplysning.regelkjøring.RegelkjøringLoopException
@@ -362,6 +364,64 @@ class MigrerYtelseMottakTest {
             verify(exactly = 1) { hendelseMottaker.behandle(capture(hendelse), any(), any()) }
             hendelse.captured.eksternId shouldBe MigreringId(migreringId)
             rapid.inspektør.size shouldBe 0
+        }
+    }
+
+    @Test
+    fun `simulering bruker saldo før migrering når prøvingsdatoen er tidligere`() {
+        val faktagrunnlag = lagFerdigFaktagrunnlag(LocalDate.of(1990, 1, 1))
+        val grunnlag =
+            faktagrunnlag.opplysninger
+                .filterNot { (type, _) -> type in Migreringsprosess.kvoterViSkalMigrere }
+                .map { (type, verdi) -> opplysning(type, jsonVerdi(verdi)) }
+        val saldoer =
+            listOf(
+                opplysning(Beregning.forbrukt, 10),
+                opplysning(Beregning.gjenståendeDager, 395),
+                opplysning(Beregning.forbruktEgenandel, 2700),
+                opplysning(Beregning.gjenståendeEgenandel, 0),
+            )
+        val sisteForbruksdag = opplysning(Beregning.sisteForbruksdag, "2026-01-15")
+
+        fun simuler(opplysninger: List<Map<String, Any?>>): JsonNode {
+            rapid.reset()
+            rapid.sendTestMessage(melding(opplysninger, migreringTidspunkt = "2026-01-19", simulering = true))
+            rapid.inspektør.size shouldBe 1
+            return rapid.inspektør.message(0)
+        }
+
+        val utenSisteForbruksdag = simuler(grunnlag + saldoer)
+        utenSisteForbruksdag["@event_name"].asString() shouldBe "migrering_manglende_opplysninger"
+        utenSisteForbruksdag["manglendeOpplysninger"].values().map { it["uuid"].asString() } shouldBe
+            listOf(
+                Beregning.sisteForbruksdag.id.uuid
+                    .toString(),
+            )
+
+        val utenGjenståendeEgenandel = simuler(grunnlag + saldoer.dropLast(1) + sisteForbruksdag)
+        utenGjenståendeEgenandel["manglendeOpplysninger"].values().map { it["uuid"].asString() } shouldBe
+            listOf(
+                Beregning.gjenståendeEgenandel.id.uuid
+                    .toString(),
+            )
+
+        val komplett = simuler(grunnlag + saldoer + sisteForbruksdag)
+        komplett["@event_name"].asString() shouldBe "migrering_simulering_resultat"
+        komplett["manglendeOpplysninger"].values().toList() shouldBe emptyList()
+    }
+
+    @Test
+    fun `tilleggsopplysninger kan ikke overstyre migreringshendelsens dato`() {
+        shouldThrow<IllegalArgumentException> {
+            hendelse(
+                listOf(
+                    Tilleggsopplysning(
+                        hendelseTypeOpplysningstype,
+                        MigrerYtelseHendelse::class.java.simpleName,
+                        Gyldighetsperiode.kun(LocalDate.of(2026, 1, 1)),
+                    ),
+                ),
+            )
         }
     }
 
@@ -830,20 +890,17 @@ class MigrerYtelseMottakTest {
         val historiskPrøvingsdato = LocalDate.of(2025, 4, 30)
         val inntekt = migrertInntekt(YearMonth.of(2025, 3))
         val faktaperiode = Gyldighetsperiode(historiskPrøvingsdato)
-        val historiskSaldoperiode = Gyldighetsperiode.kun(historiskPrøvingsdato.minusDays(1))
+        val prosessregister = Prosessregister().also { DagpengerRegistrering().registrerProsesser(it) }
 
-        fun <T : Any> medPerioderForBeggeDatoer(opplysning: Tilleggsopplysning<T>): List<Tilleggsopplysning<T>> {
-            fun forPeriode(periode: Gyldighetsperiode) = Tilleggsopplysning(opplysning.opplysningstype, opplysning.verdi, periode)
-
-            return if (opplysning.opplysningstype in Migreringsprosess.kvoterViSkalMigrere) {
-                listOf(opplysning, forPeriode(historiskSaldoperiode))
+        fun <T : Any> normaliserPeriode(opplysning: Tilleggsopplysning<T>): Tilleggsopplysning<T> =
+            if (opplysning.opplysningstype in Migreringsprosess.kvoterViSkalMigrere) {
+                opplysning
             } else {
-                listOf(forPeriode(faktaperiode))
+                Tilleggsopplysning(opplysning.opplysningstype, opplysning.verdi, faktaperiode)
             }
-        }
 
         fun dagsats(prøvingsdato: LocalDate): Beløp {
-            val fakta = migrerteRåfakta(prøvingsdato, inntekt).flatMap { medPerioderForBeggeDatoer(it) }
+            val fakta = migrerteRåfakta(prøvingsdato, inntekt).map { normaliserPeriode(it) }
             val event = hendelse(fakta, migreringsdato = migreringsdato)
             val opplysninger = event.lagFaktagrunnlag()
             // Hendelsen gir søknads-ID-en gyldighet fra migreringsdatoen. Testen isolerer satsberegningen fra dette.
@@ -854,12 +911,18 @@ class MigrerYtelseMottakTest {
                     Gyldighetsperiode(historiskPrøvingsdato, migreringsdato.minusDays(1)),
                 ),
             )
-            val rapport = event.forretningsprosess.regelkjøring(opplysninger).evaluer()
+            val rehydrerteOpplysninger =
+                Opplysninger.rehydrer(
+                    opplysninger.id,
+                    opplysninger.somListe().filterNot { it.opplysningstype == SøknadInnsendtHendelse.fagsakIdOpplysningstype },
+                )
+            val prosess = prosessregister.opprett(event.forretningsprosess.navn)
+            val rapport = prosess.regelkjøring(rehydrerteOpplysninger).evaluer()
             withClue("Mangler på $prøvingsdato: ${rapport.mangler.map { it.navn }}") {
                 rapport.erFerdig() shouldBe true
             }
 
-            return opplysninger.finnOpplysning(DagpengenesStørrelse.dagsatsEtterSamordningMedBarnetillegg, prøvingsdato).verdi
+            return rehydrerteOpplysninger.finnOpplysning(DagpengenesStørrelse.dagsatsEtterSamordningMedBarnetillegg, prøvingsdato).verdi
         }
 
         dagsats(migreringsdato) shouldBe Beløp(1517)

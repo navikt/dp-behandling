@@ -375,7 +375,7 @@ private fun JsonNode.tilleggsopplysning(
             ?.takeUnless { it.isNull }
             ?: throw UgyldigTilleggsopplysning(uuid)
     val erMigreringssaldo = type in Migreringsprosess.kvoterViSkalMigrere
-    val saldodato = migreringTidspunkt.minusDays(1)
+    val saldodato = Migreringsprosess.saldodato(migreringTidspunkt)
     val gyldigFraOgMed =
         when {
             erMigreringssaldo -> saldodato

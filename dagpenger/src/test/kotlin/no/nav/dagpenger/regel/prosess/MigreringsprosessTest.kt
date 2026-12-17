@@ -35,7 +35,7 @@ class MigreringsprosessTest {
     @Test
     fun `etterspør aldersgrense når utgangspunktet er konfigurert for migrering`() {
         val produsent =
-            Migreringsprosess(setOf(AldersgrenseId))
+            Migreringsprosess(prøvingsdato, setOf(AldersgrenseId))
                 .produsenter(prøvingsdato, grunnlag.forDato(prøvingsdato))
                 .entries
                 .single { (type, _) -> type.id == AldersgrenseId }
@@ -47,7 +47,7 @@ class MigreringsprosessTest {
     @Test
     fun `beholder utgangspunkt når opplysningen ikke er konfigurert for etterspørring`() {
         val produsent =
-            Migreringsprosess(emptySet())
+            Migreringsprosess(prøvingsdato, emptySet())
                 .produsenter(prøvingsdato, grunnlag.forDato(prøvingsdato))
                 .entries
                 .single { (type, _) -> type.id == AldersgrenseId }
@@ -61,7 +61,7 @@ class MigreringsprosessTest {
         val opplysninger = grunnlag
         opplysninger.har(Beregning.meldeperiode) shouldBe false
 
-        val rapport = Migreringsprosess().regelkjøring(opplysninger).evaluer()
+        val rapport = Migreringsprosess(prøvingsdato).regelkjøring(opplysninger).evaluer()
 
         rapport.mangler.intersect(Migreringsprosess.kvoterViSkalMigrere) shouldBe
             setOf(
@@ -75,7 +75,7 @@ class MigreringsprosessTest {
     @Test
     fun `etterspør ikke mottatte historiske saldoer ved gjentatt regelkjøring`() {
         val opplysninger = grunnlag.also { it.leggTilSaldoer(forbrukt = 0) }
-        val prosess = Migreringsprosess()
+        val prosess = Migreringsprosess(prøvingsdato)
 
         repeat(2) {
             val rapport = prosess.regelkjøring(opplysninger).evaluer()
@@ -98,7 +98,7 @@ class MigreringsprosessTest {
                 )
             }
 
-        val rapport = Migreringsprosess().regelkjøring(opplysninger).evaluer()
+        val rapport = Migreringsprosess(prøvingsdato).regelkjøring(opplysninger).evaluer()
 
         (Sanksjonsperiode.antallSanksjonsuker in rapport.mangler) shouldBe true
         (opplysninger.finnNullableOpplysning(Sanksjonsperiode.harSanksjon)?.verdi == true) shouldBe false
@@ -118,7 +118,7 @@ class MigreringsprosessTest {
             }
 
         listOf(grunnlag, betingelseUsann).forEach { opplysninger ->
-            val rapport = Migreringsprosess().regelkjøring(opplysninger).evaluer()
+            val rapport = Migreringsprosess(prøvingsdato).regelkjøring(opplysninger).evaluer()
 
             (Sanksjonsperiode.antallSanksjonsuker in rapport.mangler) shouldBe false
         }
@@ -145,7 +145,7 @@ class MigreringsprosessTest {
                 )
             }
 
-        val rapport = Migreringsprosess().regelkjøring(opplysninger).evaluer()
+        val rapport = Migreringsprosess(prøvingsdato).regelkjøring(opplysninger).evaluer()
 
         (Sanksjonsperiode.antallSanksjonsuker in rapport.mangler) shouldBe false
         opplysninger.finnOpplysning(Sanksjonsperiode.antallSanksjonsuker).verdi shouldBe antallUkerOppgitt
@@ -163,7 +163,7 @@ class MigreringsprosessTest {
                     ),
                 )
             }
-        val prosess = Migreringsprosess()
+        val prosess = Migreringsprosess(prøvingsdato)
 
         (Sanksjonsperiode.antallSanksjonsuker in prosess.regelkjøring(opplysninger).evaluer().mangler) shouldBe false
 
@@ -254,7 +254,7 @@ class MigreringsprosessTest {
             listOf(null, !ønsketVerdi, ønsketVerdi).forEach { verdi ->
                 val opplysninger = grunnlag
                 if (verdi != null) opplysninger.leggTil(Faktum(betingelse, verdi, Gyldighetsperiode.kun(prøvingsdato)))
-                val prosess = Migreringsprosess()
+                val prosess = Migreringsprosess(prøvingsdato)
                 val påPrøvingsdato = opplysninger.forDato(prøvingsdato)
                 val ønsket = prosess.ønsketResultat(påPrøvingsdato)
                 val produsenter = prosess.produsenter(prøvingsdato, påPrøvingsdato)
@@ -277,7 +277,7 @@ class MigreringsprosessTest {
                 it.leggTil(Faktum(Samordning.sykepenger, false, Gyldighetsperiode.kun(prøvingsdato)))
             }
 
-        val ønsket = Migreringsprosess().ønsketResultat(opplysninger.forDato(prøvingsdato))
+        val ønsket = Migreringsprosess(prøvingsdato).ønsketResultat(opplysninger.forDato(prøvingsdato))
 
         (Samordning.sykepengerDagsats in ønsket) shouldBe false
     }
@@ -285,7 +285,7 @@ class MigreringsprosessTest {
     @Test
     fun `etterspør siste forbruksdato bare når historisk forbruk er positivt`() {
         val opplysninger = grunnlag.also { it.leggTilSaldoer(forbrukt = 20) }
-        val prosess = Migreringsprosess()
+        val prosess = Migreringsprosess(prøvingsdato)
 
         prosess
             .regelkjøring(opplysninger)
@@ -311,7 +311,7 @@ class MigreringsprosessTest {
             gyldighetsperiode = Gyldighetsperiode.kun(prøvingsdato.minusDays(2)),
         )
 
-        Migreringsprosess()
+        Migreringsprosess(prøvingsdato)
             .regelkjøring(opplysninger)
             .evaluer()
             .mangler
@@ -333,7 +333,7 @@ class MigreringsprosessTest {
                 opplysninger.leggTil(Faktum(Rettighetstype.skalPermitteringVurderes, aktiv == true))
                 if (aktiv != null) opplysninger.leggTil(Faktum(betingelse, aktiv))
 
-                val rapport = Migreringsprosess().regelkjøring(opplysninger).evaluer()
+                val rapport = Migreringsprosess(prøvingsdato).regelkjøring(opplysninger).evaluer()
                 val kvotesaldoer = setOf(kvote.forbruksteller, kvote.gjenstående, kvote.sisteForbruk)
                 rapport.mangler.intersect(kvotesaldoer) shouldBe
                     if (aktiv == true) setOf(kvote.forbruksteller, kvote.gjenstående) else emptySet()
@@ -341,7 +341,7 @@ class MigreringsprosessTest {
                 if (aktiv == true) {
                     opplysninger.leggTil(Faktum(kvote.forbruksteller, 1, saldoperiode))
                     opplysninger.leggTil(Faktum(kvote.gjenstående, 9, saldoperiode))
-                    val prosess = Migreringsprosess()
+                    val prosess = Migreringsprosess(prøvingsdato)
                     prosess
                         .regelkjøring(opplysninger)
                         .evaluer()

@@ -1,5 +1,6 @@
 package no.nav.dagpenger.regel.prosess
 
+import no.nav.dagpenger.modell.hendelser.hendelseTypeOpplysningstype
 import no.nav.dagpenger.opplysning.Forretningsprosess
 import no.nav.dagpenger.opplysning.KvoteDefinisjon
 import no.nav.dagpenger.opplysning.LesbarOpplysninger
@@ -31,6 +32,7 @@ import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt
 import java.time.LocalDate
 
 class Migreringsprosess(
+    private val migreringTidspunkt: LocalDate? = null,
     private val opplysningerViAlltidSkalBeOm: Set<Opplysningstype.Id<*>> = setMedopplysningerViAlltidSkalBeOm.map { it.id }.toSet(),
 ) : Forretningsprosess(RegelverkDagpenger) {
     init {
@@ -38,6 +40,8 @@ class Migreringsprosess(
     }
 
     companion object {
+        internal fun saldodato(migreringTidspunkt: LocalDate): LocalDate = migreringTidspunkt.minusDays(1)
+
         private val kvoterViSetterDersomVilkårErTrue: Map<Opplysningstype<Boolean>, KvoteDefinisjon> =
             mapOf(
                 Permittering.oppfyllerKravetTilPermittering to PermitteringFastsetting.regelsett.kvoter.single(),
@@ -145,11 +149,22 @@ class Migreringsprosess(
 
     override fun regelkjøring(opplysninger: Opplysninger): Regelkjøring {
         val dato = prøvingsdato(opplysninger)
+        val prosess =
+            if (migreringTidspunkt != null) {
+                this
+            } else {
+                // Ved rehydrering ligger startdatoen på behandlingens eget hendelsetypefaktum.
+                val hendelsesdato =
+                    opplysninger.kunEgne
+                        .finnOpplysning(hendelseTypeOpplysningstype)
+                        .gyldighetsperiode.fraOgMed
+                Migreringsprosess(hendelsesdato, opplysningerViAlltidSkalBeOm)
+            }
         return Regelkjøring(
             regelverksdato = dato,
             prøvingsperiode = Prøvingsperiode(dato),
             opplysninger = opplysninger,
-            forretningsprosess = this,
+            forretningsprosess = prosess,
         )
     }
 
@@ -182,11 +197,11 @@ class Migreringsprosess(
         ).flatten().toSet()
 
     private fun manglendeKvoter(opplysninger: LesbarOpplysninger): Set<Opplysningstype<*>> {
-        val saldodato = prøvingsdato(opplysninger).minusDays(1)
-        val historiskeOpplysninger = opplysninger.forDato(saldodato)
+        val migreringssaldodato = saldodato(checkNotNull(migreringTidspunkt) { "Migreringsprosessen mangler migreringstidspunkt" })
+        val historiskeOpplysninger = opplysninger.forDato(migreringssaldodato)
 
         fun <T : Any> harSaldo(type: Opplysningstype<T>): Boolean =
-            historiskeOpplysninger.finnNullableOpplysning(type)?.gyldighetsperiode?.tilOgMed == saldodato
+            historiskeOpplysninger.finnNullableOpplysning(type)?.gyldighetsperiode?.tilOgMed == migreringssaldodato
 
         fun harForbruk(type: Opplysningstype<Int>): Boolean = harSaldo(type) && historiskeOpplysninger.finnOpplysning(type).verdi > 0
 
