@@ -5,6 +5,7 @@ import no.nav.dagpenger.opplysning.Opplysningsformål.Bruker
 import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.aldriSynlig
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.boolsk
+import no.nav.dagpenger.opplysning.OpplysningstypeKategori
 import no.nav.dagpenger.opplysning.OverlappStrategi
 import no.nav.dagpenger.opplysning.dsl.fastsettelse
 import no.nav.dagpenger.opplysning.folketrygden
@@ -65,7 +66,13 @@ object Rettighetstype {
             overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
         )
     val skalVernepliktVurderes = boolsk(SkalVernepliktVurderesId, "Skal verneplikt vurderes", overlappStrategi = OverlappStrategi.KUN_SISTE)
-    val skalGjenopptakVurderes = boolsk(skalGjenopptakVurderesId, "Skal gjenopptak vurderes", overlappStrategi = OverlappStrategi.KUN_SISTE)
+    val skalGjenopptakVurderes =
+        boolsk(
+            skalGjenopptakVurderesId,
+            "Skal gjenopptak vurderes",
+            opplysningstypeKategori = OpplysningstypeKategori.Prosess,
+            overlappStrategi = OverlappStrategi.KUN_SISTE,
+        )
     val skalEksportVurderes = boolsk(skalEksportVurderesId, "Skal eksport vurderes", overlappStrategi = OverlappStrategi.BEVAR_HØYRE)
 
     private val ordinær = boolsk(HarRettTilOrdinærId, "Ordinære dagpenger", synlig = aldriSynlig)
