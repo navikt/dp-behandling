@@ -9,11 +9,11 @@ import no.nav.dagpenger.regel.regelsett.beregning.Beregningsperiode
 import no.nav.dagpenger.regel.regelsett.beregning.Dag
 import org.junit.jupiter.api.Test
 
-class BortfallBeregningsperiodeTest {
+class SanksjonBeregningsperiodeTest {
     @Test
     fun `uten bortfall beregnes alt normalt`() {
         val dager = lagArbeidsdager(5)
-        val beregning = Beregningsperiode(Beløp(0), dager, stønadsdagerIgjen = 52, bortfallsdagerIgjen = 0)
+        val beregning = Beregningsperiode(Beløp(0), dager, stønadsdagerIgjen = 52, sanksjonsdagerIgjen = 0)
 
         beregning.resultat.beregningsdager.size shouldBe 5
         beregning.resultat.beregningsdager.none { it.avviklerSanksjon } shouldBe true
@@ -23,7 +23,7 @@ class BortfallBeregningsperiodeTest {
     @Test
     fun `fullt bortfall gir 0 utbetaling men alle dager er forbruk`() {
         val dager = lagArbeidsdager(5)
-        val beregning = Beregningsperiode(Beløp(0), dager, stønadsdagerIgjen = 52, bortfallsdagerIgjen = 10)
+        val beregning = Beregningsperiode(Beløp(0), dager, stønadsdagerIgjen = 52, sanksjonsdagerIgjen = 10)
 
         beregning.resultat.beregningsdager.size shouldBe 5
         beregning.resultat.beregningsdager.all { it.avviklerSanksjon } shouldBe true
@@ -34,7 +34,7 @@ class BortfallBeregningsperiodeTest {
     @Test
     fun `delvis bortfall - tidligste dager er bortfall, resten utbetales`() {
         val dager = lagArbeidsdager(5)
-        val beregning = Beregningsperiode(Beløp(0), dager, stønadsdagerIgjen = 52, bortfallsdagerIgjen = 2)
+        val beregning = Beregningsperiode(Beløp(0), dager, stønadsdagerIgjen = 52, sanksjonsdagerIgjen = 2)
 
         val forbruksdager = beregning.resultat.beregningsdager.sortedBy { it.dag.dato }
         forbruksdager.size shouldBe 5
@@ -55,16 +55,28 @@ class BortfallBeregningsperiodeTest {
     }
 
     @Test
+    fun `sanksjon starter først på dagen det gjelder fra`() {
+        val dager = lagArbeidsdager(5)
+        val beregning =
+            Beregningsperiode(Beløp(0), dager, stønadsdagerIgjen = 52, sanksjonsdagerIgjen = 2, sanksjonFraOgMed = 8.januar(2025))
+
+        val forbruksdager = beregning.resultat.beregningsdager.sortedBy { it.dag.dato }
+
+        forbruksdager.filter { it.avviklerSanksjon }.map { it.dag.dato } shouldBe listOf(8.januar(2025), 9.januar(2025))
+        beregning.resultat.utbetaling shouldBe Beløp(300)
+    }
+
+    @Test
     fun `bortfall forbruker ikke egenandel`() {
         val dager = lagArbeidsdager(5)
         val gjenståendeEgenandel = Beløp(150)
 
         // Uten bortfall - egenandel forbrukes
-        val utenBortfall = Beregningsperiode(gjenståendeEgenandel, dager, stønadsdagerIgjen = 52, bortfallsdagerIgjen = 0)
+        val utenBortfall = Beregningsperiode(gjenståendeEgenandel, dager, stønadsdagerIgjen = 52, sanksjonsdagerIgjen = 0)
         utenBortfall.resultat.forbruktEgenandel shouldBe Beløp(150)
 
         // Med fullt bortfall - egenandel forbrukes IKKE
-        val medBortfall = Beregningsperiode(gjenståendeEgenandel, dager, stønadsdagerIgjen = 52, bortfallsdagerIgjen = 10)
+        val medBortfall = Beregningsperiode(gjenståendeEgenandel, dager, stønadsdagerIgjen = 52, sanksjonsdagerIgjen = 10)
         medBortfall.resultat.forbruktEgenandel shouldBe Beløp(0)
         medBortfall.resultat.gjenståendeEgenandel shouldBe gjenståendeEgenandel
     }
@@ -75,7 +87,7 @@ class BortfallBeregningsperiodeTest {
         val gjenståendeEgenandel = Beløp(150)
 
         // Med 2 bortfallsdager - egenandel fordeles kun over 3 utbetalingsdager
-        val beregning = Beregningsperiode(gjenståendeEgenandel, dager, stønadsdagerIgjen = 52, bortfallsdagerIgjen = 2)
+        val beregning = Beregningsperiode(gjenståendeEgenandel, dager, stønadsdagerIgjen = 52, sanksjonsdagerIgjen = 2)
 
         // 3 utbetalingsdager * 100 kr = 300 brutto. Egenandel 150 trekkes fra dette.
         beregning.resultat.forbruktEgenandel shouldBe Beløp(150)

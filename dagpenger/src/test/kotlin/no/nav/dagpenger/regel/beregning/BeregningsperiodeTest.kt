@@ -62,7 +62,7 @@ class BeregningsperiodeTest {
                 gjenståendeEgenandel = Beløp(0.0),
                 dag = dager,
                 stønadsdagerIgjen = 53,
-                bortfallsdagerIgjen = 0,
+                sanksjonsdagerIgjen = 0,
             )
 
         beregning.oppfyllerKravTilTaptArbeidstid shouldBe true

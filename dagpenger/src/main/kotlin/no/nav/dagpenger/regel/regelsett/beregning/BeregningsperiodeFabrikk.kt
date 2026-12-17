@@ -36,14 +36,14 @@ class BeregningsperiodeFabrikk(
         val dager = opprettPeriode(meldeperiode)
         val stønadsdagerIgjen = hentStønadsdagerIgjen()
         val gjenståendeEgenandel = hentGjenståendeEgenandel()
-        val sanksjonsdagerIgjen = hentGjenståendeBortfall(meldeperiode.fraOgMed)
+        val sanksjon = hentGjenståendeSanksjon(meldeperiode.fraOgMed)
 
         logger.info {
             """
             Oppretter beregningsperiode med:
             - gjenståendeEgenandel = $gjenståendeEgenandel, 
             - stønadsdagerIgjen = $stønadsdagerIgjen, 
-            - sanksjonsdagerIgjen = $sanksjonsdagerIgjen,
+            - sanksjonsdagerIgjen = ${sanksjon.dagerIgjen} fra ${sanksjon.fraOgMed},
             - periode = ${
                 dager.joinToString(
                     "|",
@@ -51,7 +51,7 @@ class BeregningsperiodeFabrikk(
             }
             """.trimIndent()
         }
-        return Beregningsperiode(gjenståendeEgenandel, dager, stønadsdagerIgjen, sanksjonsdagerIgjen)
+        return Beregningsperiode(gjenståendeEgenandel, dager, stønadsdagerIgjen, sanksjon.dagerIgjen, sanksjon.fraOgMed)
     }
 
     // Resultat fra tidligere kjøringer av samme meldeperiode skal ikke påvirke inngangen
@@ -70,10 +70,20 @@ class BeregningsperiodeFabrikk(
         return finnAlleFørMeldeperioden(Beregning.gjenståendeEgenandel).lastOrNull()?.verdi ?: innvilgetEgenandel
     }
 
-    // Meldeperioden kan starte før rettighetsperioden; kapasiteten gjelder først fra første dag med rett
-    private fun hentGjenståendeBortfall(førsteDag: LocalDate): Int {
-        val kapasitetFra = hentMeldekortDagerMedRett().minOrNull() ?: førsteDag
-        return kvoter.sanksjonerSortert(opplysninger).sumOf { kvote -> kvote.gjenståendeVed(opplysninger, førsteDag, kapasitetFra) }
+    private class Sanksjon(
+        val dagerIgjen: Int,
+        val fraOgMed: LocalDate,
+    )
+
+    // Kapasiteten kan gjelde først midt i meldeperioden (rett uten sanksjon før sanksjonen ilegges)
+    private fun hentGjenståendeSanksjon(førsteDag: LocalDate): Sanksjon {
+        val sanksjoner = kvoter.sanksjonerSortert(opplysninger)
+        val dagerMedRett = hentMeldekortDagerMedRett().sorted()
+
+        fun gjenståendeFra(dato: LocalDate) = sanksjoner.sumOf { kvote -> kvote.gjenståendeVed(opplysninger, førsteDag, dato) }
+
+        val sanksjonFra = dagerMedRett.firstOrNull { gjenståendeFra(it) > 0 } ?: return Sanksjon(0, førsteDag)
+        return Sanksjon(gjenståendeFra(sanksjonFra), sanksjonFra)
     }
 
     private fun hentMeldekortDagerMedRett(): List<LocalDate> {

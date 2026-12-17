@@ -57,18 +57,18 @@ internal class Kvoteteller private constructor(
                         }
                 }
 
-        // Alle kvoter som teller bortfall må telle i rekkefølge
-        val sanksjoner = bortfallPerSanksjon(opplysninger, fraOgMed)
+        // Alle kvoter som teller sanksjon må telle i rekkefølge
+        val sanksjoner = sanksjonsdagerPerSanksjon(opplysninger, fraOgMed)
 
         return rettigheter + sanksjoner
     }
 
-    private fun bortfallPerSanksjon(
+    private fun sanksjonsdagerPerSanksjon(
         opplysninger: LesbarOpplysninger,
         fraOgMed: LocalDate,
     ): Map<KvoteDefinisjon, List<LocalDate>> {
         val kø = ArrayDeque(sanksjonsdager)
-        // Kapasiteten kan først gjelde midt i meldeperioden, f.eks. når bortfallet ilegges senere
+        // Kapasiteten kan først gjelde midt i meldeperioden, f.eks. når sanksjonen ilegges senere
         val kapasitetFra = sanksjonsdager.firstOrNull() ?: fraOgMed
         return kvoter
             .sanksjonerSortert(opplysninger)
