@@ -481,41 +481,45 @@ internal fun Application.behandlingApi(
                     post("rekjor") {
                         val rekjøring = call.receive<RekjoringDTO>()
 
-                        logger.info { "Kjører behandling på nytt, oppfrisker=${rekjøring.oppfrisk}" }
+                        withLoggingContext(
+                            "behandlingId" to call.behandlingId.toString(),
+                        ) {
+                            logger.info { "Kjører behandling på nytt, oppfrisker=${rekjøring.oppfrisk}" }
 
-                        val oppfrisk =
-                            rekjøring.oppfrisk?.map { type -> opplysningstyper.single { it.id.uuid == type } } ?: emptyList()
+                            val oppfrisk =
+                                rekjøring.oppfrisk?.map { type -> opplysningstyper.single { it.id.uuid == type } } ?: emptyList()
 
-                        val hendelse =
-                            RekjørBehandlingHendelse(
-                                UUIDv7.ny(),
-                                rekjøring.ident,
-                                call.behandlingId,
-                                LocalDateTime.now(),
-                                oppfrisk,
-                            ).apply {
-                                info("Rekjør behandling", rekjøring.ident, call.saksbehandlerId(), AuditOperasjon.UPDATE)
-                            }
+                            val hendelse =
+                                RekjørBehandlingHendelse(
+                                    UUIDv7.ny(),
+                                    rekjøring.ident,
+                                    call.behandlingId,
+                                    LocalDateTime.now(),
+                                    oppfrisk,
+                                ).apply {
+                                    info("Rekjør behandling", rekjøring.ident, call.saksbehandlerId(), AuditOperasjon.UPDATE)
+                                }
 
-                        when (oppfrisk.isEmpty()) {
-                            // Hvis ingen opplysninger er endret kan vi kjøre synkront
-                            true -> {
-                                hendelseMediator.behandle(hendelse, messageContext(rekjøring.ident))
-                            }
-
-                            // Hvis opplysninger er endret må vi vente på at behovene løses
-                            false -> {
-                                val behandling = hentBehandling(personRepository, call.behandlingId)
-                                // TODO: Vi bør klare å vente på alle endringene
-                                val opplysning = behandling.opplysninger().finnOpplysning(oppfrisk.last())
-
-                                apiRepositoryPostgres.endreOpplysning(call.behandlingId, opplysning.opplysningstype.behovId) {
+                            when (oppfrisk.isEmpty()) {
+                                // Hvis ingen opplysninger er endret kan vi kjøre synkront
+                                true -> {
                                     hendelseMediator.behandle(hendelse, messageContext(rekjøring.ident))
                                 }
-                            }
-                        }
 
-                        call.respond(HttpStatusCode.Created)
+                                // Hvis opplysninger er endret må vi vente på at behovene løses
+                                false -> {
+                                    val behandling = hentBehandling(personRepository, call.behandlingId)
+                                    // TODO: Vi bør klare å vente på alle endringene
+                                    val opplysning = behandling.opplysninger().finnOpplysning(oppfrisk.last())
+
+                                    apiRepositoryPostgres.endreOpplysning(call.behandlingId, opplysning.opplysningstype.behovId) {
+                                        hendelseMediator.behandle(hendelse, messageContext(rekjøring.ident))
+                                    }
+                                }
+                            }
+
+                            call.respond(HttpStatusCode.Created)
+                        }
                     }
 
                     post("flytt") {
