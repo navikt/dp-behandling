@@ -209,6 +209,7 @@ class MigrerYtelseMottak(
             packet["manglendeOpplysninger"] = emptyList<Any>()
             packet["@event_name"] = "migrering_simulering_resultat"
             context.publish(packet.toJson())
+            sikkerlogg.info { "Migrering av sakId $sakId simulert ok : ${packet.toJson()}" }
             return@withLoggingContext
         }
 
