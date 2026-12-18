@@ -742,6 +742,48 @@ class GjenopptakTest {
     }
 
     @Test
+    fun `tre meldekort over terskel etter gjenopptak skal stanse`() {
+        nyttScenario {
+            inntektSiste12Mnd = 500000
+        }.test {
+            person.søkDagpenger(21.juni(2018))
+
+            behovsløsere.løsTilForslag()
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+
+            person.sendInnMeldekort(1)
+            meldekortBatch(markerFerdig = true)
+
+            person.opprettBehandling(22.juli(2018))
+            saksbehandler.leggTilOpplysning(oppholdINorge, false, "Er i utlandet", Gyldighetsperiode(22.juli(2018)))
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+
+            person.søkGjenopptak(23.august(2018), ønskerFraDato = 28.august(2018))
+            behovsløsere.løsTilForslag()
+            saksbehandler.leggTilOpplysning(oppholdINorge, true, "Tilbake fra utlandet", Gyldighetsperiode(23.august(2018)))
+            behovsløsere.løsTilForslag()
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+
+            person.sendInnMeldekort(6, timer = List(14) { 7 })
+            meldekortBatch(markerFerdig = true)
+            person.sendInnMeldekort(7, timer = List(14) { 7 })
+            meldekortBatch(markerFerdig = true)
+            person.sendInnMeldekort(8, timer = List(14) { 7 })
+            meldekortBatch(markerFerdig = false)
+
+            behandlingsresultatForslag {
+                rettighetsperioder.last().harRett shouldBe false
+            }
+        }
+    }
+
+    @Test
     fun `tester gjenopptak med kun én stønadsdag igjen`() {
         nyttScenario {
             inntektSiste12Mnd = 500000
