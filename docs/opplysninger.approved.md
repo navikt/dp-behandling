@@ -203,8 +203,6 @@ Dette er opplysninger som blir brukt av regelverket.
 |0194881f-9413-77ce-92ec-d29700f0424c|Oppfyller kravet til minsteinntekt|Boolsk|boolean|||Resultat
 ### § 10-4. Tre påfølgende meldeperioder uten tilstrekkelig tap av arbeidstid
 *Type:* Vilkår
-#### Avklaringer
-- JobbetOverTerskel - [Stans av dagpenger på grunn av arbeid](./avklaringer.approved.md#stans-av-dagpenger-på-grunn-av-arbeid)
 #### Avhenger på data fra
 - [§ 3-1. Søknadstidspunkt](#-3-1-søknadstidspunkt)
 #### Opplysninger
