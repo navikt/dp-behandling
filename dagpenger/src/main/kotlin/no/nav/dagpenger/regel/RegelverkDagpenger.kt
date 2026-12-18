@@ -214,7 +214,7 @@ private fun dagpengerAvgjørelse(opplysninger: LesbarOpplysninger): Avgjørelse 
         gjeldendePeriode.harRett -> Avgjørelse.Gjenopptak
 
         // Hadde ikke rett fra før, og har fortsatt ikke rett
-        opplysninger.kunEgne.har(skalGjenopptakVurderes) -> Avgjørelse.Avslag
+        opplysninger.kunEgne.erSann(skalGjenopptakVurderes) -> Avgjørelse.Avslag
 
         else -> Avgjørelse.Stans
     }

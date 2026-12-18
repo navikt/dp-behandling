@@ -185,6 +185,22 @@ internal class DagpengerAvgjørelseTest {
     }
 
     @Test
+    fun `stans når arvet avslag og gjenopptak er vurdert som ikke aktuelt`() {
+        // skalGjenopptakVurderes er utledet og finnes derfor også med verdi false
+        val forrige =
+            Opplysninger().apply {
+                leggTil(Faktum(harLøpendeRett, false, Gyldighetsperiode(1.januar(2024))))
+            }
+        val opplysninger =
+            Opplysninger.basertPå(forrige).apply {
+                leggTil(Faktum(harLøpendeRett, false, Gyldighetsperiode(1.mars(2024))))
+                leggTil(Faktum(skalGjenopptakVurderes, false, Gyldighetsperiode(1.mars(2024))))
+            }
+
+        RegelverkDagpenger.avgjørelse(opplysninger) shouldBe Avgjørelse.Stans
+    }
+
+    @Test
     fun `gjenopptak når arvet rett, gap, og ny rett`() {
         // Innvilget → periode uten rett → ny periode med rett (gap mellom) = Gjenopptak
         val forrige =

@@ -793,6 +793,41 @@ class GjenopptakTest {
     }
 
     @Test
+    fun `flytting av søknadsdato bakover skal vurdere gjenopptak fra ny prøvingsdato`() {
+        nyttScenario {
+            inntektSiste12Mnd = 500000
+        }.test {
+            person.søkDagpenger(21.juni(2018))
+            behovsløsere.løsTilForslag()
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+
+            person.sendInnMeldekort(1)
+            meldekortBatch(markerFerdig = true)
+
+            person.opprettBehandling(22.juli(2018))
+            saksbehandler.leggTilOpplysning(oppholdINorge, false, "Er i utlandet", Gyldighetsperiode(22.juli(2018)))
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+
+            person.søkGjenopptak(23.august(2018))
+            behovsløsere.løsTilForslag()
+
+            saksbehandler.leggTilOpplysning(Søknadstidspunkt.søknadsdato, 1.august(2018), "Flyttet bakover")
+            saksbehandler.leggTilOpplysning(Søknadstidspunkt.ønsketdato, 1.august(2018), "Flyttet bakover")
+            saksbehandler.leggTilOpplysning(oppholdINorge, true, "Tilbake fra utlandet", Gyldighetsperiode(1.august(2018)))
+            behovsløsere.løsTilForslag()
+
+            behandlingsresultatForslag {
+                rettighetsperioder.any { it.harRett && it.fraOgMed == 1.august(2018) } shouldBe true
+                opplysninger(Gjenopptak.skalGjenopptas).any { it.gyldigFraOgMed == 1.august(2018) } shouldBe true
+            }
+        }
+    }
+
+    @Test
     fun `tester gjenopptak med kun én stønadsdag igjen`() {
         nyttScenario {
             inntektSiste12Mnd = 500000
