@@ -7,6 +7,10 @@ import no.nav.dagpenger.opplysning.Gyldighetsperiode
 import no.nav.dagpenger.opplysning.verdier.Beløp
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag.dagpengegrunnlag
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag.grunnlag
+import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengeperiode.ordinærPeriode
+import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengeperiode.periodeFraMinsteinntekt
+import no.nav.dagpenger.regel.regelsett.fastsetting.Vanligarbeidstid.fastsattVanligArbeidstid
+import no.nav.dagpenger.regel.regelsett.fastsetting.VernepliktFastsetting.antallG
 import no.nav.dagpenger.regel.regelsett.fastsetting.VernepliktFastsetting.vernepliktGrunnlag
 import no.nav.dagpenger.regel.regelsett.vilkår.Minsteinntekt.inntektFraSkatt
 import no.nav.dagpenger.regel.regelsett.vilkår.Minsteinntekt.minsteinntekt
@@ -35,8 +39,6 @@ class VernepliktTest {
                 opplysninger(oppfyllerKravetTilVerneplikt).last().verdi.verdi shouldBe true
                 opplysning(vernepliktGrunnlag) { fra(søknadsdato) verdi Beløp(319197) }
                 opplysning(dagpengegrunnlag) { fra(søknadsdato) verdi Beløp(52490) }
-                opplysning(grunnlag) { fra(søknadsdato) verdi Beløp(319197) }
-                opplysninger(skalBrukeVerneplikt).last().verdi.verdi shouldBe true
             }
         }
     }
@@ -52,12 +54,33 @@ class VernepliktTest {
 
             behandlingsresultatForslag {
                 utfall shouldBe true
+                // Oppfyller begge vilkår
                 opplysninger(minsteinntekt).last().verdi.verdi shouldBe true
                 opplysninger(oppfyllerKravetTilVerneplikt).last().verdi.verdi shouldBe true
-                opplysning(vernepliktGrunnlag) { fra(søknadsdato) verdi Beløp(319197) }
-                opplysning(dagpengegrunnlag) { fra(søknadsdato) verdi Beløp(209961) }
-                opplysning(grunnlag) { fra(søknadsdato) verdi Beløp(319197) }
+
+                // Bruker velger verneplikt
                 opplysninger(skalBrukeVerneplikt).last().verdi.verdi shouldBe true
+
+                // Stønadsuker for minsteinntekt
+                opplysning(periodeFraMinsteinntekt) { fra(søknadsdato) verdi 52 }
+
+                // Faktisk antall stønadsuker som gis
+                opplysning(ordinærPeriode) { fra(søknadsdato) verdi 26 }
+
+                // Faktisk grunnlag s m gis
+                opplysning(grunnlag) { fra(søknadsdato) verdi Beløp(319197) }
+
+                // Faktisk fastsatt vanlig arbeidstid
+                opplysning(fastsattVanligArbeidstid) { fra(søknadsdato) verdi 37.5 }
+
+                // Antall G som gis som grunnlag for verneplikt
+                opplysning(antallG) { fra(søknadsdato) verdi 3.0 }
+
+                // Grunnlag som gis ved verneplikt (3G)
+                opplysning(vernepliktGrunnlag) { fra(søknadsdato) verdi Beløp(319197) }
+
+                // Grunnlag som gis ved ordinært grunnlag (3G)
+                opplysning(dagpengegrunnlag) { fra(søknadsdato) verdi Beløp(209961) }
             }
         }
     }
@@ -73,12 +96,33 @@ class VernepliktTest {
 
             behandlingsresultatForslag {
                 utfall shouldBe true
+                // Oppfyller begge vilkår
                 opplysninger(minsteinntekt).last().verdi.verdi shouldBe true
                 opplysninger(oppfyllerKravetTilVerneplikt).last().verdi.verdi shouldBe true
-                opplysning(vernepliktGrunnlag) { fra(søknadsdato) verdi Beløp(319197) }
-                opplysning(dagpengegrunnlag) { fra(søknadsdato) verdi Beløp(524904) }
-                opplysning(grunnlag) { fra(søknadsdato) verdi Beløp(524904) }
+
+                // Bruker velger verneplikt
                 opplysninger(skalBrukeVerneplikt).last().verdi.verdi shouldBe false
+
+                // Stønadsuker for minsteinntekt
+                opplysning(periodeFraMinsteinntekt) { fra(søknadsdato) verdi 104 }
+
+                // Faktisk antall stønadsuker som gis
+                opplysning(ordinærPeriode) { fra(søknadsdato) verdi 104 }
+
+                // Faktisk grunnlag sm gis
+                opplysning(grunnlag) { fra(søknadsdato) verdi Beløp(524904) }
+
+                // Faktisk fastsatt vanlig arbeidstid
+                opplysning(fastsattVanligArbeidstid) { fra(søknadsdato) verdi 37.5 }
+
+                // Antall G som gis som grunnlag for verneplikt
+                opplysning(antallG) { fra(søknadsdato) verdi 3.0 }
+
+                // Grunnlag som gis ved verneplikt (3G)
+                opplysning(vernepliktGrunnlag) { fra(søknadsdato) verdi Beløp(319197) }
+
+                // Grunnlag som gis ved ordinært grunnlag (3G)
+                opplysning(dagpengegrunnlag) { fra(søknadsdato) verdi Beløp(524904) }
             }
         }
     }
@@ -102,11 +146,33 @@ class VernepliktTest {
 
             behandlingsresultatForslag {
                 utfall shouldBe true
+                // Oppfyller begge vilkår
                 opplysninger(minsteinntekt).last().verdi.verdi shouldBe true
                 opplysninger(oppfyllerKravetTilVerneplikt).last().verdi.verdi shouldBe true
-                opplysning(vernepliktGrunnlag) { fra(søknadsdato) verdi Beløp(319197) }
-                opplysning(dagpengegrunnlag) { fra(søknadsdato) verdi Beløp(117829) }
+
+                // Bruker velger verneplikt
+                opplysninger(skalBrukeVerneplikt).last().verdi.verdi shouldBe true
+
+                // Stønadsuker for minsteinntekt
+                opplysning(periodeFraMinsteinntekt) { fra(søknadsdato) verdi 52 }
+
+                // Faktisk antall stønadsuker som gis
+                opplysning(ordinærPeriode) { fra(søknadsdato) verdi 26 }
+
+                // Faktisk grunnlag sm gis
                 opplysning(grunnlag) { fra(søknadsdato) verdi Beløp(319197) }
+
+                // Faktisk fastsatt vanlig arbeidstid
+                opplysning(fastsattVanligArbeidstid) { fra(søknadsdato) verdi 37.5 }
+
+                // Antall G som gis som grunnlag for verneplikt
+                opplysning(antallG) { fra(søknadsdato) verdi 3.0 }
+
+                // Grunnlag som gis ved verneplikt (3G)
+                opplysning(vernepliktGrunnlag) { fra(søknadsdato) verdi Beløp(319197) }
+
+                // Grunnlag som gis ved ordinært grunnlag (3G)
+                opplysning(dagpengegrunnlag) { fra(søknadsdato) verdi Beløp(117829) }
             }
         }
     }
@@ -148,7 +214,6 @@ class VernepliktTest {
                 opplysninger(skalBrukeVerneplikt).last().verdi.verdi shouldBe false
                 opplysning(vernepliktGrunnlag) { fra(søknadsdato) verdi Beløp(319197) }
                 opplysning(dagpengegrunnlag) { fra(søknadsdato) verdi Beløp(524904) }
-                opplysning(grunnlag) { fra(søknadsdato) verdi Beløp(524904) }
             }
         }
     }

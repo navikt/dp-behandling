@@ -494,7 +494,7 @@ Dette er opplysninger som blir brukt av regelverket.
 |0194881f-943d-77a7-969c-147999f15457|Antall stønadsdager|Heltall|int|| Dager|Resultat
 |0194881f-943d-77a7-969c-147999f15458|Stønadsuker når kravet til minste arbeidsinntekt ikke er oppfylt|Heltall|int|| Uker|Intern
 |0194881f-943d-77a7-969c-147999f15459|Antall stønadsuker (stønadsperiode)|Heltall|int|| Uker|Resultat
-|01a235df-a3f9-7d34-be3a-592f1e3d142c|Stønadsuker basert på minsteinntekt|Heltall|int|| Uker|Intern
+|01a235df-a3f9-7d34-be3a-592f1e3d142c|Stønadsuker basert på minsteinntekt|Heltall|int|| Uker|Resultat
 ### § 4-15. Antall stønadsuker (stønadsperiode)
 *Type:* Vilkår
 #### Opplysninger

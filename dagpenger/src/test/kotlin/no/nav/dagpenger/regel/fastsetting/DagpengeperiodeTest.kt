@@ -30,6 +30,7 @@ class DagpengeperiodeTest {
         Opplysninger.med(
             Faktum(Dagpengeperiode.ordinærPeriode, 52),
             Faktum(Dagpengeperiode.antallStønadsdager, 260),
+            Faktum(Dagpengeperiode.periodeFraMinsteinntekt, 52),
             Faktum(skalBrukeVerneplikt, true, Gyldighetsperiode(), kilde = vernepliktValgKilde),
         )
 }

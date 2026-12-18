@@ -1,4 +1,5 @@
 package no.nav.dagpenger.regel.regelsett.fastsetting
+
 import no.nav.dagpenger.opplysning.Forbrukstype
 import no.nav.dagpenger.opplysning.KvoteDefinisjon
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.aldriSynlig
@@ -80,7 +81,7 @@ object Dagpengeperiode {
             enhet = Enhet.Uker,
         )
 
-    private val periodeFraMinsteinntekt =
+    val periodeFraMinsteinntekt =
         heltall(
             PeriodeFraMinsteinntektId,
             "Stønadsuker basert på minsteinntekt",
@@ -95,9 +96,11 @@ object Dagpengeperiode {
             folketrygden.hjemmel(4, 15, "Antall stønadsuker (stønadsperiode)", "Periode"),
         ) {
             forutsetter(Porter.kravPåDagpenger)
+            // Skal bare vurderes første gang, men må kunne revurderes ved omgjøring.
+            // Løses med at det er mulig å "oppfriske" med sletting av opplysninger
             skalRevurderes {
                 val valgtAvSaksbehandler = it.kunEgne.finnNullableOpplysning(skalBrukeVerneplikt)?.kilde is Saksbehandlerkilde
-                it.mangler(ordinærPeriode) || it.mangler(antallStønadsdager) || valgtAvSaksbehandler
+                it.mangler(periodeFraMinsteinntekt) || it.mangler(ordinærPeriode) || it.mangler(antallStønadsdager) || valgtAvSaksbehandler
             }
 
             regel(kortPeriode) { oppslag(prøvingsdato) { 52 } }
@@ -124,7 +127,7 @@ object Dagpengeperiode {
             regel(dagerIUka) { oppslag(prøvingsdato) { 5 } }
             regel(antallStønadsdager) { multiplikasjon(ordinærPeriode, dagerIUka) }
 
-            ønsketResultat(ordinærPeriode, antallStønadsdager)
+            ønsketResultat(periodeFraMinsteinntekt, ordinærPeriode, antallStønadsdager)
 
             kvote(
                 KvoteDefinisjon(
