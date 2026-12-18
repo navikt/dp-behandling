@@ -556,10 +556,8 @@ class EksportTest {
             )
 
             behovsløsere.løsTilForslag()
-            saksbehandler.lukkAlleAvklaringer()
-            saksbehandler.godkjenn()
 
-            behandlingsresultatForslag(12) {
+            behandlingsresultat(6) {
                 førteTil shouldBe "Endring"
                 opplysning(Meldeplikt.oppfyllerMeldeplikt) {
                     fra(1.januar(2025)) verdi true

@@ -50,8 +50,6 @@ class TidsbegrensetBortfallTest {
             }
 
             person.avsluttArbeidssøkerperiode(person.fastsattMeldedato(2), 4.juli(2018).atStartOfDay())
-            saksbehandler.lukkAlleAvklaringer()
-            saksbehandler.godkjenn()
 
             behandlingsresultat(3) {
                 rettighetsperioder {
