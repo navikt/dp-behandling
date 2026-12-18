@@ -214,6 +214,8 @@ class Opplysninger private constructor(
 
     override fun <T : Any> finnAlle(opplysningstype: Opplysningstype<T>) = indeks.gjeldende(opplysningstype)
 
+    override fun <T : Any> finnAlleUavhengigAvDato(opplysningstype: Opplysningstype<T>) = finnAlle(opplysningstype)
+
     override fun forDato(gjelderFor: LocalDate): LesbarOpplysninger = OpplysningerView(this, gjelderFor = gjelderFor)
 
     override fun erEgen(opplysning: Opplysning<*>) = indeks.harEgen(opplysning)

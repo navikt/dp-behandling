@@ -76,6 +76,9 @@ class LesbarOpplysningerMedLogg(
     override fun <T : Any> finnAlle(opplysningstype: Opplysningstype<T>) =
         opplysninger.finnAlle(opplysningstype).also { oppslag.addAll(it) }
 
+    override fun <T : Any> finnAlleUavhengigAvDato(opplysningstype: Opplysningstype<T>) =
+        opplysninger.finnAlleUavhengigAvDato(opplysningstype).also { oppslag.addAll(it) }
+
     override fun erErstattet(opplysninger: List<Opplysning<*>>) = TODO("Not yet implemented")
 
     override fun erEgen(opplysning: Opplysning<*>) = opplysninger.erEgen(opplysning)

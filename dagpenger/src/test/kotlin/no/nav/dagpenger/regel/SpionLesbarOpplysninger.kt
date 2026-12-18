@@ -69,6 +69,8 @@ class SpionLesbarOpplysninger : LesbarOpplysninger {
         return emptyList()
     }
 
+    override fun <T : Any> finnAlleUavhengigAvDato(opplysningstype: Opplysningstype<T>): List<Opplysning<T>> = finnAlle(opplysningstype)
+
     override fun <T : Any> finnAlle(opplysningstype: Opplysningstype<T>): List<Opplysning<T>> {
         _brukedeTyper.add(opplysningstype)
         return emptyList()

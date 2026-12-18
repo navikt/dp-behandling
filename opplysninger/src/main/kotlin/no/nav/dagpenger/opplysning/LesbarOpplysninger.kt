@@ -38,6 +38,9 @@ interface LesbarOpplysninger {
 
     fun <T : Any> finnAlle(opplysningstype: Opplysningstype<T>): List<Opplysning<T>>
 
+    // Som finnAlle, men uten avgrensning til datoen viewet gjelder for
+    fun <T : Any> finnAlleUavhengigAvDato(opplysningstype: Opplysningstype<T>): List<Opplysning<T>>
+
     fun finnOpplysning(opplysningId: UUID): Opplysning<*>
 
     fun forDato(gjelderFor: LocalDate): LesbarOpplysninger
