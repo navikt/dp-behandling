@@ -44,6 +44,7 @@ import no.nav.dagpenger.regel.regelsett.vilkår.KravPåDagpenger.harLøpendeRett
 import no.nav.dagpenger.regel.regelsett.vilkår.Opphold
 import no.nav.dagpenger.regel.regelsett.vilkår.RegistrertArbeidssøker
 import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid
+import no.nav.dagpenger.regel.regelsett.vilkår.TreMeldePerioderUtentilstrekkeligTapAvArbeidstid.trePåfølgendePerioderUtenTilstrekkeligTap
 import no.nav.dagpenger.regel.regelsett.vilkår.Utdanning.deltakelseIArbeidsmarkedstiltak
 import no.nav.dagpenger.regel.regelsett.vilkår.Utdanning.godkjentUnntakForUtdanning
 import no.nav.dagpenger.regel.regelsett.vilkår.Utdanning.kravTilUtdanning
@@ -1057,6 +1058,85 @@ class BeregningTest {
                 }
                 // TODO: Burde det egentlig det?
                 førteTil shouldBe Avslag.toString()
+            }
+        }
+    }
+
+    @Test
+    fun `ny stans på 3 meldekort på rad etter gjenopptak starter ved første meldeperiode uten tapt arbeidstid`() {
+        nyttScenario {
+            inntektSiste12Mnd = 300000
+        }.test {
+            person.søkDagpenger(21.juni(2018))
+
+            behovsløsere.løsTilForslag()
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+
+            person.sendInnMeldekort(1)
+            meldekortBatch(markerFerdig = true)
+
+            // Første stans (2. juli)
+            person.sendInnMeldekort(2, timer = List(14) { 7 })
+            meldekortBatch(markerFerdig = true)
+            person.sendInnMeldekort(3, timer = List(14) { 7 })
+            meldekortBatch(markerFerdig = true)
+            val meldekortNr4 = person.sendInnMeldekort(4, timer = List(14) { 7 })
+            meldekortBatch(markerFerdig = false)
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            this.meldekortFerdig(MeldekortId(meldekortNr4.toString()))
+
+            behandlingsresultat(5) {
+                rettighetsperioder {
+                    fra(21.juni(2018)) til 1.juli(2018) harRett true
+                    fra(2.juli(2018)) harRett false
+                }
+            }
+
+            person.søkGjenopptak(13.august(2018))
+            behovsløsere.løsTilForslag()
+
+            saksbehandler.leggTilOpplysning(
+                trePåfølgendePerioderUtenTilstrekkeligTap,
+                true,
+                gyldighetsperiode = Gyldighetsperiode(13.august(2018)),
+            )
+            behovsløsere.løsTilForslag()
+
+            behandlingsresultatForslag {
+                rettighetsperioder {
+                    fra(21.juni(2018)) til 1.juli(2018) harRett true
+                    fra(2.juli(2018)) til 12.august(2018) harRett false
+                    fra(13.august(2018)) harRett true
+                }
+            }
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+
+            person.sendInnMeldekort(5)
+            meldekortBatch(markerFerdig = true)
+
+            // Andre stans (27. august)
+            person.sendInnMeldekort(6, timer = List(14) { 7 })
+            meldekortBatch(markerFerdig = true)
+            person.sendInnMeldekort(7, timer = List(14) { 7 })
+            meldekortBatch(markerFerdig = true)
+            val meldekortNr8 = person.sendInnMeldekort(8, timer = List(14) { 7 })
+            meldekortBatch(markerFerdig = false)
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            this.meldekortFerdig(MeldekortId(meldekortNr8.toString()))
+
+            behandlingsresultat {
+                rettighetsperioder {
+                    fra(21.juni(2018)) til 1.juli(2018) harRett true
+                    fra(2.juli(2018)) til 12.august(2018) harRett false
+                    fra(13.august(2018)) til 26.august(2018) harRett true
+                    fra(27.august(2018)) harRett false
+                }
             }
         }
     }
