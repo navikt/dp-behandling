@@ -261,7 +261,7 @@ graph RL
   GE["Ønsker å være registrert som arbeidssøker"] -->|"Utgangspunkt"| GD["Vurder rett fra og med"]
   GF["Oppfyller kravet til å være registrert som arbeidssøker"] -->|"Alle"| GC["Registrert som arbeidssøker"]
   GF["Oppfyller kravet til å være registrert som arbeidssøker"] -->|"Alle"| GE["Ønsker å være registrert som arbeidssøker"]
-  GG["Skal gjenopptak vurderes"] -->|"ErEtterArvetSannPeriode"| F["Prøvingsdato"]
+  GG["Skal gjenopptak vurderes"] -->|"ErEtterArvetSannPeriode"| GD["Vurder rett fra og med"]
   FA["Skal permittering vurderes"] -->|"Ekstern"| AS["søknadId"]
   CO["Skal permittert fra fiskeindustrien vurderes"] -->|"Ekstern"| AS["søknadId"]
   AH["Skal verneplikt vurderes"] -->|"ErSann"| GH["Bruker har oppgitt verneplikt i søknaden"]

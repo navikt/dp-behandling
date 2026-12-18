@@ -8,6 +8,7 @@ import no.nav.dagpenger.opplysning.Opplysningstype.Companion.boolsk
 import no.nav.dagpenger.opplysning.OverlappStrategi
 import no.nav.dagpenger.opplysning.dsl.fastsettelse
 import no.nav.dagpenger.opplysning.folketrygden
+import no.nav.dagpenger.opplysning.regel.GyldighetsperiodeStrategi
 import no.nav.dagpenger.opplysning.regel.enAv
 import no.nav.dagpenger.opplysning.regel.erEtterArvetSannPeriode
 import no.nav.dagpenger.opplysning.regel.erSann
@@ -33,6 +34,7 @@ import no.nav.dagpenger.regel.OpplysningsTyper.skalEtableringVurderesId
 import no.nav.dagpenger.regel.OpplysningsTyper.skalGjenopptakVurderesId
 import no.nav.dagpenger.regel.kravPåDagpenger
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.søknadIdOpplysningstype
+import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.tidligsteVurderingsdato
 import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.avtjentVerneplikt
 
 object Rettighetstype {
@@ -57,6 +59,8 @@ object Rettighetstype {
             skalGjenopptakVurderesId,
             "Skal gjenopptak vurderes",
             overlappStrategi = OverlappStrategi.KUN_SISTE,
+            // Alt fra tidligste vurderingsdato og utover skal prøves som gjenopptak, uavhengig av hvor prøvingsdato havner
+            gyldighetsperiode = GyldighetsperiodeStrategi.basertPå(tidligsteVurderingsdato),
         )
     val skalEksportVurderes = boolsk(skalEksportVurderesId, "Skal eksport vurderes")
 
@@ -74,7 +78,7 @@ object Rettighetstype {
             // Brukes for avslag
             regel(skalReellArbeidssøkerVurderes) { somUtgangspunkt(true) }
 
-            regel(skalGjenopptakVurderes) { erEtterArvetSannPeriode(Søknadstidspunkt.prøvingsdato, KravPåDagpenger.harLøpendeRett) }
+            regel(skalGjenopptakVurderes) { erEtterArvetSannPeriode(tidligsteVurderingsdato, KravPåDagpenger.harLøpendeRett) }
             regel(skalPermitteringVurderes) { innhentMed(søknadIdOpplysningstype) }
             regel(skalPermitteringFiskeforedlingVurderes) { innhentMed(søknadIdOpplysningstype) }
 
