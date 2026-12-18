@@ -238,6 +238,7 @@ internal object BarnetilleggSats {
             put(LocalDate.of(2024, 1, 1), BigDecimal(36))
             put(LocalDate.of(2025, 1, 1), BigDecimal(37))
             put(LocalDate.of(2026, 1, 1), BigDecimal(38))
+            put(LocalDate.of(2027, 1, 1), BigDecimal(39))
         }
 
     fun forDato(regelverksdato: LocalDate) = Beløp(satser.get(regelverksdato))

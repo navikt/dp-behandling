@@ -22,8 +22,9 @@ class BarnetilleggSatsTest {
         "2025-12-31, 37",
         "2026-01-01, 38",
         "2026-01-02, 38",
-        "2027-01-01, 38",
-        "+999999999-12-31, 38",
+        "2026-12-31, 38",
+        "2027-01-01, 39",
+        "+999999999-12-31, 39",
     )
     fun `skal returnere korrekt barnetillegg for alle grenseverdier`(
         dato: LocalDate,
