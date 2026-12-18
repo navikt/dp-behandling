@@ -5,19 +5,20 @@ import no.nav.dagpenger.opplysning.Opplysningstype
 import java.time.LocalDate
 
 /**
- * Sann når [betingelse] ikke er arvet som sann på [dato], men har vært arvet som sann i en periode som startet før [dato].
- * Bare arvede verdier telles, slik at resultatet ikke påvirkes av det denne behandlingen selv produserer.
+ * Sann når [betingelse] ikke er arvet som sann ved starten av [startpunkt], men har vært arvet som sann i en periode som startet før.
+ * Startpunktet er verdien til [startpunkt]. Bare arvede verdier telles,
+ * slik at resultatet ikke påvirkes av det denne behandlingen selv produserer.
  */
 class ErEtterArvetSannPeriode internal constructor(
     produserer: Opplysningstype<Boolean>,
-    private val dato: Opplysningstype<LocalDate>,
+    private val startpunkt: Opplysningstype<LocalDate>,
     private val betingelse: Opplysningstype<Boolean>,
-) : Regel<Boolean>(produserer, listOf(dato)) {
+) : Regel<Boolean>(produserer, listOf(startpunkt)) {
     override fun kjør(
         opplysninger: LesbarOpplysninger,
         prøvingsdato: LocalDate,
     ): Boolean {
-        val dato = opplysninger.finnOpplysning(dato).verdi
+        val dato = opplysninger.finnOpplysning(startpunkt).verdi
         val arvedeSanne =
             opplysninger
                 .finnAlleUavhengigAvDato(betingelse)
@@ -29,10 +30,10 @@ class ErEtterArvetSannPeriode internal constructor(
         return harHattPeriodeFør && !erDekket
     }
 
-    override fun toString() = "Sjekker om $dato er etter en arvet periode hvor $betingelse er sann"
+    override fun toString() = "Sjekker om $startpunkt starter etter en arvet periode hvor $betingelse er sann"
 }
 
 fun Opplysningstype<Boolean>.erEtterArvetSannPeriode(
-    dato: Opplysningstype<LocalDate>,
+    startpunkt: Opplysningstype<LocalDate>,
     betingelse: Opplysningstype<Boolean>,
-) = ErEtterArvetSannPeriode(this, dato, betingelse)
+) = ErEtterArvetSannPeriode(this, startpunkt, betingelse)

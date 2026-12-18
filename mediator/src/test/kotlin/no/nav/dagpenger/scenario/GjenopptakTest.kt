@@ -816,6 +816,7 @@ class GjenopptakTest {
             behovsløsere.løsTilForslag()
 
             saksbehandler.leggTilOpplysning(Søknadstidspunkt.søknadsdato, 1.august(2018), "Flyttet bakover")
+            saksbehandler.leggTilOpplysning(Søknadstidspunkt.tidligsteVurderingsdato, 1.august(2018), "Flyttet bakover")
             saksbehandler.leggTilOpplysning(Søknadstidspunkt.ønsketdato, 1.august(2018), "Flyttet bakover")
             saksbehandler.leggTilOpplysning(oppholdINorge, true, "Tilbake fra utlandet", Gyldighetsperiode(1.august(2018)))
             behovsløsere.løsTilForslag()
