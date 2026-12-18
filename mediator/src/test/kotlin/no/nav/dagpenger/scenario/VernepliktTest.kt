@@ -4,6 +4,10 @@ import io.kotest.matchers.shouldBe
 import no.nav.dagpenger.inntekt.v1.Inntekt
 import no.nav.dagpenger.mediator.juni
 import no.nav.dagpenger.opplysning.Gyldighetsperiode
+import no.nav.dagpenger.opplysning.verdier.Beløp
+import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag.dagpengegrunnlag
+import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag.grunnlag
+import no.nav.dagpenger.regel.regelsett.fastsetting.VernepliktFastsetting.vernepliktGrunnlag
 import no.nav.dagpenger.regel.regelsett.vilkår.Minsteinntekt.inntektFraSkatt
 import no.nav.dagpenger.regel.regelsett.vilkår.Minsteinntekt.minsteinntekt
 import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.oppfyllerKravetTilVerneplikt
@@ -29,6 +33,9 @@ class VernepliktTest {
                 utfall shouldBe true
                 opplysninger(minsteinntekt).last().verdi.verdi shouldBe false
                 opplysninger(oppfyllerKravetTilVerneplikt).last().verdi.verdi shouldBe true
+                opplysning(vernepliktGrunnlag) { fra(søknadsdato) verdi Beløp(319197) }
+                opplysning(dagpengegrunnlag) { fra(søknadsdato) verdi Beløp(52490) }
+                opplysning(grunnlag) { fra(søknadsdato) verdi Beløp(319197) }
                 opplysninger(skalBrukeVerneplikt).last().verdi.verdi shouldBe true
             }
         }
@@ -47,6 +54,9 @@ class VernepliktTest {
                 utfall shouldBe true
                 opplysninger(minsteinntekt).last().verdi.verdi shouldBe true
                 opplysninger(oppfyllerKravetTilVerneplikt).last().verdi.verdi shouldBe true
+                opplysning(vernepliktGrunnlag) { fra(søknadsdato) verdi Beløp(319197) }
+                opplysning(dagpengegrunnlag) { fra(søknadsdato) verdi Beløp(209961) }
+                opplysning(grunnlag) { fra(søknadsdato) verdi Beløp(319197) }
                 opplysninger(skalBrukeVerneplikt).last().verdi.verdi shouldBe true
             }
         }
@@ -65,6 +75,9 @@ class VernepliktTest {
                 utfall shouldBe true
                 opplysninger(minsteinntekt).last().verdi.verdi shouldBe true
                 opplysninger(oppfyllerKravetTilVerneplikt).last().verdi.verdi shouldBe true
+                opplysning(vernepliktGrunnlag) { fra(søknadsdato) verdi Beløp(319197) }
+                opplysning(dagpengegrunnlag) { fra(søknadsdato) verdi Beløp(524904) }
+                opplysning(grunnlag) { fra(søknadsdato) verdi Beløp(524904) }
                 opplysninger(skalBrukeVerneplikt).last().verdi.verdi shouldBe false
             }
         }
@@ -91,6 +104,9 @@ class VernepliktTest {
                 utfall shouldBe true
                 opplysninger(minsteinntekt).last().verdi.verdi shouldBe true
                 opplysninger(oppfyllerKravetTilVerneplikt).last().verdi.verdi shouldBe true
+                opplysning(vernepliktGrunnlag) { fra(søknadsdato) verdi Beløp(319197) }
+                opplysning(dagpengegrunnlag) { fra(søknadsdato) verdi Beløp(117829) }
+                opplysning(grunnlag) { fra(søknadsdato) verdi Beløp(319197) }
             }
         }
     }
@@ -130,6 +146,9 @@ class VernepliktTest {
                 opplysninger(minsteinntekt).last().verdi.verdi shouldBe true
                 opplysninger(oppfyllerKravetTilVerneplikt).last().verdi.verdi shouldBe false
                 opplysninger(skalBrukeVerneplikt).last().verdi.verdi shouldBe false
+                opplysning(vernepliktGrunnlag) { fra(søknadsdato) verdi Beløp(319197) }
+                opplysning(dagpengegrunnlag) { fra(søknadsdato) verdi Beløp(524904) }
+                opplysning(grunnlag) { fra(søknadsdato) verdi Beløp(524904) }
             }
         }
     }

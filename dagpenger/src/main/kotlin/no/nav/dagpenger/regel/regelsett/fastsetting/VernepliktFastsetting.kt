@@ -23,7 +23,7 @@ import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.skalBrukeVerneplikt
 object VernepliktFastsetting {
     private val antallG =
         desimaltall(AntallGVernepliktId, "Antall G som gis som grunnlag ved verneplikt", synlig = aldriSynlig, enhet = Enhet.G)
-    internal val vernepliktGrunnlag = beløp(VernepliktGrunnlagId, "Grunnlag som gis ved verneplikt")
+    val vernepliktGrunnlag = beløp(VernepliktGrunnlagId, "Grunnlag som gis ved verneplikt")
     val vernepliktPeriode = heltall(VernepliktPeriodeId, "Periode som gis ved verneplikt", enhet = Enhet.Uker)
     internal val vernepliktFastsattVanligArbeidstid =
         desimaltall(
