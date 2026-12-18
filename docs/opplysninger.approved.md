@@ -507,7 +507,6 @@ Dette er opplysninger som blir brukt av regelverket.
 - GjenopptakEtter12Uker - [Avbruddsperioden er 12 uker eller mer](./avklaringer.approved.md#avbruddsperioden-er-12-uker-eller-mer)
 #### Avhenger på data fra
 - [§ 0-0. Meldekortberegning](#-0-0-meldekortberegning)
-- [§ 0-0. Rettighetstype](#-0-0-rettighetstype)
 - [§ 3-1. Søknadstidspunkt](#-3-1-søknadstidspunkt)
 - [§ 4-11. Dagpengegrunnlag](#-4-11-dagpengegrunnlag)
 #### Opplysninger
