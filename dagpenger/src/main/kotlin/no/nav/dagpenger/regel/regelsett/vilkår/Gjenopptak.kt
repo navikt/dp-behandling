@@ -94,6 +94,8 @@ object Gjenopptak {
         vilkår(
             folketrygden.hjemmel(4, 16, "Gjenopptak av løpende stønadsperiode", "Gjenopptak"),
         ) {
+            skalVurderes { it.kunEgne.erSann(skalGjenopptakVurderes) }
+
             aktivNår(skalGjenopptakVurderes)
 
             // Sjekk at perioden har vært påstartet med forbruk
@@ -125,7 +127,7 @@ object Gjenopptak {
             regel(sisteDatoForKravTilGjenopptak) { leggTilUker(førsteAvbruddsdag, antallUker) }
             regel(harSøktInnenFrist) { førEllerLik(gjenopptaksdato, sisteDatoForKravTilGjenopptak) }
 
-            utfall(skalGjenopptas) { alle(harForbrukt, harGjenstående, harSøktInnenFrist, skalGjenopptakVurderes) }
+            utfall(skalGjenopptas) { alle(harForbrukt, harGjenstående, harSøktInnenFrist) }
 
             ønsketResultat(
                 terskelUkerNyttGrunnlag,
