@@ -89,6 +89,10 @@ internal class TestSaksbehandler2(
         )
     }
 
+    @Deprecated(
+        "Denne fases ut til fordel for omgjøring",
+        ReplaceWith("saksbehandler.omgjørBehandling(fraDato)"),
+    )
     fun lagBehandling(gjelder: LocalDate) {
         rapid.sendTestMessage(Meldingskatalog.opprettBehandling(testPerson.ident, gjelder), testPerson.ident)
     }
