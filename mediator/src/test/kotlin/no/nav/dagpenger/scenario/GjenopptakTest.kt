@@ -5,7 +5,6 @@ import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
-import io.kotest.matchers.shouldNotBe
 import no.nav.dagpenger.api.behandling.models.OpprinnelseDTO
 import no.nav.dagpenger.mediator.august
 import no.nav.dagpenger.mediator.juli
@@ -604,6 +603,7 @@ class GjenopptakTest {
                     fra(23.august(2018)) verdi true
                 }
                 opplysning(Rettighetstype.skalGjenopptakVurderes) {
+                    fra(21.juni(2018)) til 22.august(2018) verdi false
                     fra(23.august(2018)) verdi true
                 }
             }
@@ -745,7 +745,7 @@ class GjenopptakTest {
                 førteTil shouldBe "Endring"
 
                 // Retten til gjenopptak skal ikke være revurdert i beregningen, men beholdt fra innvilgelsen
-                opplysninger(Gjenopptak.skalGjenopptas).shouldForNone { it.opprinnelse shouldNotBe Periodestatus.Ny }
+                opplysninger(Gjenopptak.skalGjenopptas).shouldForNone { it.opprinnelse shouldBe Periodestatus.Ny }
             }
         }
     }

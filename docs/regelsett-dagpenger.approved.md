@@ -107,7 +107,6 @@ graph LR
   R1 -->|data| R9
   R32 -->|data| R9
   R2 -->|data| R9
-  R25 -->|data| R9
   R25 -->|skalVurderes| R9
   R4 -->|skalVurderes| R10
   R32 -->|data| R13
@@ -220,9 +219,9 @@ graph LR
   R2 -->|data| R41
   R25 -->|skalVurderes| R41
   R40 -->|påvirkerResultat| R41
-  linkStyle 0,1,2,3,4,5,6,10,11,12,15,16,17,18,19,23,24,25,28,31,38,39,40,41,44,46,47,52,57,59,60,66,67,74,78,85,89,90,92,93,94,95,99,100,101,104,105,107,108,114,115,116,117,118,119,120,121,124,126,129,134,139,140,141,145,146,150,151 stroke:#888888
-  linkStyle 7,13,20,26,29,32,34,35,42,43,45,48,51,53,54,58,61,62,64,68,69,70,75,76,79,80,86,91,96,102,103,106,109,110,111,122,123,125,127,128,130,131,135,136,142,147,152 stroke:#d6336c
-  linkStyle 8,9,14,21,22,27,30,33,36,37,49,50,55,56,63,65,71,72,73,77,81,82,83,84,87,88,97,98,112,113,132,133,137,138,143,144,148,149,153 stroke:#f08c00
+  linkStyle 0,1,2,3,4,5,6,10,11,12,15,16,17,18,19,23,24,25,28,31,38,39,40,43,45,46,51,56,58,59,65,66,73,77,84,88,89,91,92,93,94,98,99,100,103,104,106,107,113,114,115,116,117,118,119,120,123,125,128,133,138,139,140,144,145,149,150 stroke:#888888
+  linkStyle 7,13,20,26,29,32,34,35,41,42,44,47,50,52,53,57,60,61,63,67,68,69,74,75,78,79,85,90,95,101,102,105,108,109,110,121,122,124,126,127,129,130,134,135,141,146,151 stroke:#d6336c
+  linkStyle 8,9,14,21,22,27,30,33,36,37,48,49,54,55,62,64,70,71,72,76,80,81,82,83,86,87,96,97,111,112,131,132,136,137,142,143,147,148,152 stroke:#f08c00
 ```
 
 ## Tabell
@@ -238,7 +237,7 @@ graph LR
 | Eksport til EØS-land (Vilkår) | Rettighetstype (Fastsettelse) | Rettighetstype (Fastsettelse) | Rettighetstype (Fastsettelse) |
 | Etablering (Vilkår) | Rettighetstype (Fastsettelse) | Rettighetstype (Fastsettelse) | Rettighetstype (Fastsettelse) |
 | Fulle ytelser (Vilkår) | - | Minsteinntekt (Vilkår), Verneplikt (Vilkår) | Minsteinntekt (Vilkår), Verneplikt (Vilkår) |
-| Gjenopptak (Vilkår) | Dagpengegrunnlag (Fastsettelse), Meldekortberegning (Fastsettelse), Rettighetstype (Fastsettelse), Søknadstidspunkt (Fastsettelse) | Rettighetstype (Fastsettelse) | - |
+| Gjenopptak (Vilkår) | Dagpengegrunnlag (Fastsettelse), Meldekortberegning (Fastsettelse), Søknadstidspunkt (Fastsettelse) | Rettighetstype (Fastsettelse) | - |
 | Periode (Vilkår) | - | Periode (Fastsettelse) | - |
 | Krav på dagpenger (Vilkår) | - | - | - |
 | Medlemmets opplysningsplikt (Vilkår) | - | - | - |
