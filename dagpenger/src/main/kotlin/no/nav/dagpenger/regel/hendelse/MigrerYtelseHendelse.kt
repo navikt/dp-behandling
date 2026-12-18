@@ -125,14 +125,22 @@ class MigrerYtelseHendelse(
     }
 
     private fun leggTilFakta(opplysninger: Opplysninger) {
+        val prøvingsdato = tilleggsopplysninger.firstOrNull { it.opplysningstype == Søknadstidspunkt.prøvingsdato }?.verdi as? LocalDate
+        val fraOgMed = prøvingsdato ?: ytelse.migreringTidspunkt
+        val innvilgetPeriode = ytelse.innvilgetPeriode
+        val standardperiode = innvilgetPeriode.copy(fraOgMed = fraOgMed)
         val standardfakta =
             listOf(
-                Tilleggsopplysning(Søknadstidspunkt.søknadIdOpplysningstype, søknadId),
-                Tilleggsopplysning(SøknadInnsendtHendelse.fagsakIdOpplysningstype, ytelse.sakId),
-                Tilleggsopplysning(Rettighetstype.skalGjenopptakVurderes, false),
+                Tilleggsopplysning(
+                    Søknadstidspunkt.søknadIdOpplysningstype,
+                    søknadId,
+                    Gyldighetsperiode(fraOgMed),
+                ),
+                Tilleggsopplysning(SøknadInnsendtHendelse.fagsakIdOpplysningstype, ytelse.sakId, standardperiode),
+                Tilleggsopplysning(Rettighetstype.skalGjenopptakVurderes, false, standardperiode),
             )
         (standardfakta + tilleggsopplysninger)
-            .map { it.faktum(ytelse.innvilgetPeriode, kilde) }
+            .map { it.faktum(innvilgetPeriode, kilde) }
             .forEach { opplysninger.leggTil(it) }
     }
 

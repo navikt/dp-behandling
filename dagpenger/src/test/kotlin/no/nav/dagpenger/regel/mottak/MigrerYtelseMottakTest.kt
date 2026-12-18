@@ -5,6 +5,7 @@ import com.github.navikt.tbd_libs.rapids_and_rivers.test_support.TestRapid
 import com.github.navikt.tbd_libs.rapids_and_rivers_api.MessageContext
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
+import io.kotest.matchers.collections.shouldContain
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.mockk.every
@@ -365,6 +366,59 @@ class MigrerYtelseMottakTest {
             hendelse.captured.eksternId shouldBe MigreringId(migreringId)
             rapid.inspektør.size shouldBe 0
         }
+    }
+
+    @Test
+    fun `søknadId har åpen periode fra prøvingsdato eller migreringsdato`() {
+        val prøvingsdato = LocalDate.of(2025, 12, 1)
+        val migreringsdato = LocalDate.of(2026, 1, 5)
+        val innvilgetTilOgMed = migreringsdato.plusMonths(1)
+
+        fun periode(fakta: List<Tilleggsopplysning<*>>) =
+            hendelse(fakta, migreringsdato, innvilgetTilOgMed)
+                .lagFaktagrunnlag()
+                .finnOpplysning(Søknadstidspunkt.søknadIdOpplysningstype)
+                .gyldighetsperiode
+
+        periode(listOf(Tilleggsopplysning(Søknadstidspunkt.prøvingsdato, prøvingsdato))) shouldBe Gyldighetsperiode(prøvingsdato)
+        periode(emptyList()) shouldBe Gyldighetsperiode(migreringsdato)
+    }
+
+    @Test
+    fun `fagsakId og gjenopptaksvurdering gjelder fra prøvingsdato til innvilget sluttdato`() {
+        val prøvingsdato = LocalDate.of(2025, 12, 1)
+        val migreringsdato = LocalDate.of(2026, 1, 5)
+        val innvilgetTilOgMed = migreringsdato.plusMonths(1)
+        val fakta = listOf(Tilleggsopplysning(Søknadstidspunkt.prøvingsdato, prøvingsdato))
+
+        listOf(fakta to prøvingsdato, emptyList<Tilleggsopplysning<*>>() to migreringsdato).forEach { (tilleggsopplysninger, fraOgMed) ->
+            val opplysninger =
+                hendelse(tilleggsopplysninger, migreringsdato, innvilgetTilOgMed)
+                    .lagFaktagrunnlag()
+                    .forDato(fraOgMed)
+            val forventet = Gyldighetsperiode(fraOgMed, innvilgetTilOgMed)
+
+            opplysninger.finnOpplysning(SøknadInnsendtHendelse.fagsakIdOpplysningstype).gyldighetsperiode shouldBe forventet
+            opplysninger.finnOpplysning(Rettighetstype.skalGjenopptakVurderes).gyldighetsperiode shouldBe forventet
+        }
+    }
+
+    @Test
+    fun `simulering ber om ønsket arbeidstid når prøvingsdatoen er før migreringsdatoen`() {
+        val opplysninger =
+            lagFerdigFaktagrunnlag(LocalDate.of(1990, 1, 1))
+                .opplysninger
+                .filterNot { (type, _) -> type == ReellArbeidssøker.ønsketArbeidstid }
+                .map { (type, verdi) -> opplysning(type, jsonVerdi(verdi)) }
+
+        rapid.sendTestMessage(melding(opplysninger, migreringTidspunkt = "2026-01-19", simulering = true))
+
+        rapid.inspektør.size shouldBe 1
+        val svar = rapid.inspektør.message(0)
+        svar["@event_name"].asString() shouldBe "migrering_manglende_opplysninger"
+        svar["manglendeOpplysninger"].values().map { it["uuid"].asString() } shouldContain
+            ReellArbeidssøker.ønsketArbeidstid.id.uuid
+                .toString()
     }
 
     @Test
@@ -903,14 +957,6 @@ class MigrerYtelseMottakTest {
             val fakta = migrerteRåfakta(prøvingsdato, inntekt).map { normaliserPeriode(it) }
             val event = hendelse(fakta, migreringsdato = migreringsdato)
             val opplysninger = event.lagFaktagrunnlag()
-            // Hendelsen gir søknads-ID-en gyldighet fra migreringsdatoen. Testen isolerer satsberegningen fra dette.
-            opplysninger.leggTil(
-                Faktum(
-                    Søknadstidspunkt.søknadIdOpplysningstype,
-                    opplysninger.finnOpplysning(Søknadstidspunkt.søknadIdOpplysningstype).verdi,
-                    Gyldighetsperiode(historiskPrøvingsdato, migreringsdato.minusDays(1)),
-                ),
-            )
             val rehydrerteOpplysninger =
                 Opplysninger.rehydrer(
                     opplysninger.id,
@@ -1518,12 +1564,13 @@ class MigrerYtelseMottakTest {
     private fun hendelse(
         tilleggsopplysninger: List<Tilleggsopplysning<*>> = emptyList(),
         migreringsdato: LocalDate = LocalDate.of(2026, 1, 5),
+        innvilgetTilOgMed: LocalDate? = null,
     ) = MigrerYtelseHendelse(
         meldingsreferanseId = UUIDv7.ny(),
         ident = "12345678910",
         eksternId = MigreringId(migreringId),
         opprettet = LocalDateTime.now(),
-        ytelse = MigrertYtelse(migreringsdato, null, 13699879),
+        ytelse = MigrertYtelse(migreringsdato, innvilgetTilOgMed, 13699879),
         tilleggsopplysninger = tilleggsopplysninger,
     )
 
