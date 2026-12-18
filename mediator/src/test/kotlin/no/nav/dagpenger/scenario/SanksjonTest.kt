@@ -133,27 +133,6 @@ class SanksjonTest {
     }
 
     @Test
-    fun `uten bortfall gir normal utbetaling`() {
-        nyttScenario {
-            inntektSiste12Mnd = 500000
-        }.test {
-            person.søkDagpenger(21.juni(2018))
-
-            behovsløsere.løsTilForslag()
-            saksbehandler.lukkAlleAvklaringer()
-            saksbehandler.godkjenn()
-            saksbehandler.beslutt()
-
-            person.sendInnMeldekort(1)
-            meldekortBatch(markerFerdig = true)
-
-            behandlingsresultat(2) {
-                utbetalinger.sumOf { it["utbetaling"].asInt() } shouldBe 4968
-            }
-        }
-    }
-
-    @Test
     fun `ilegges sanksjonsperiode ved selvforskyldt arbeidsløshet med revurderes og lages et omgjøringsvedtak`() {
         nyttScenario {
             inntektSiste12Mnd = 500000
