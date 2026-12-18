@@ -49,6 +49,9 @@ internal class OpplysningerView(
     override fun <T : Any> finnAlle(opplysningstype: Opplysningstype<T>): List<Opplysning<T>> =
         source.finnAlleMedFiltre(opplysningstype, gjelderFor, bareEgne)
 
+    override fun <T : Any> finnAlleUavhengigAvDato(opplysningstype: Opplysningstype<T>): List<Opplysning<T>> =
+        source.finnAlleMedFiltre(opplysningstype, null, bareEgne)
+
     override fun forDato(gjelderFor: LocalDate): LesbarOpplysninger = OpplysningerView(source, gjelderFor, bareEgne)
 
     override fun erSann(opplysningstype: Opplysningstype<Boolean>): Boolean = har(opplysningstype) && finnOpplysning(opplysningstype).verdi

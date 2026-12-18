@@ -9,6 +9,7 @@ import no.nav.dagpenger.opplysning.OverlappStrategi
 import no.nav.dagpenger.opplysning.dsl.fastsettelse
 import no.nav.dagpenger.opplysning.folketrygden
 import no.nav.dagpenger.opplysning.regel.enAv
+import no.nav.dagpenger.opplysning.regel.erEtterArvetSannPeriode
 import no.nav.dagpenger.opplysning.regel.erSann
 import no.nav.dagpenger.opplysning.regel.ingenAv
 import no.nav.dagpenger.opplysning.regel.innhentMed
@@ -73,7 +74,7 @@ object Rettighetstype {
             // Brukes for avslag
             regel(skalReellArbeidssøkerVurderes) { somUtgangspunkt(true) }
 
-            regel(skalGjenopptakVurderes) { somUtgangspunkt(false) }
+            regel(skalGjenopptakVurderes) { erEtterArvetSannPeriode(Søknadstidspunkt.prøvingsdato, KravPåDagpenger.harLøpendeRett) }
             regel(skalPermitteringVurderes) { innhentMed(søknadIdOpplysningstype) }
             regel(skalPermitteringFiskeforedlingVurderes) { innhentMed(søknadIdOpplysningstype) }
 

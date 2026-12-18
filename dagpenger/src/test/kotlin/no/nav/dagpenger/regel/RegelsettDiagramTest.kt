@@ -206,6 +206,8 @@ class RegelsettDiagramTest {
             return emptyList()
         }
 
+        override fun <T : Any> finnAlleUavhengigAvDato(opplysningstype: Opplysningstype<T>): List<Opplysning<T>> = finnAlle(opplysningstype)
+
         override fun <T : Any> finnAlle(opplysningstype: Opplysningstype<T>): List<Opplysning<T>> {
             leste += opplysningstype
             return emptyList()
