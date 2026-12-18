@@ -24,7 +24,6 @@ import java.time.LocalDate
 import java.time.LocalDateTime
 import java.time.YearMonth
 import java.util.UUID
-import kotlin.jvm.java
 import kotlin.random.Random
 import no.nav.dagpenger.ferietillegg.Behov as FerietilleggBehov
 
@@ -196,6 +195,10 @@ internal class Mennesket(
 
     private fun JsonNode.erBehandlingsResultat() = this["@event_name"].asString() == "behandlingsresultat"
 
+    @Deprecated(
+        "Denne fases ut til fordel for omgjøring",
+        ReplaceWith("saksbehandler.omgjørBehandling(fraDato)"),
+    )
     fun opprettBehandling(fraDato: LocalDate) {
         rapid.sendTestMessage(
             JsonMessage
