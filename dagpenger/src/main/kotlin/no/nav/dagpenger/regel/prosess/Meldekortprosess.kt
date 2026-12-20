@@ -28,7 +28,13 @@ class Meldekortprosess : Forretningsprosess(RegelverkDagpenger) {
     override fun regelkjøring(opplysninger: Opplysninger): Regelkjøring {
         val meldeperiode = meldeperiode(opplysninger)
 
-        val rettighetsperioder = opplysninger.finnAlle(KravPåDagpenger.harLøpendeRett).filter { it.verdi }.map { it.gyldighetsperiode }
+        val løpendeRett = opplysninger.finnAlle(KravPåDagpenger.harLøpendeRett)
+        logger.info {
+            "Har '${KravPåDagpenger.harLøpendeRett.navn}' i ${løpendeRett.size} perioder: ${løpendeRett.joinToString {
+                "${it.gyldighetsperiode}: ${it.verdi}"
+            }}"
+        }
+        val rettighetsperioder = løpendeRett.filter { it.verdi }.map { it.gyldighetsperiode }
         val regelverksdato = rettighetsperioder.minOf { it.fraOgMed }
 
         val førsteMeldedagMedRett =
