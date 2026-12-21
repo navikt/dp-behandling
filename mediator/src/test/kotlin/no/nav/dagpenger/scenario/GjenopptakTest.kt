@@ -307,7 +307,7 @@ class GjenopptakTest {
         // TidslinjeBygger slår (med slåSammenLike=true) sammen de to like periodene til ÉN
         // kandidatperiode som starter på den opprinnelige datoen (21.juni), FØR
         // RettighetsperiodePlugin i det hele tatt ser kandidaten. Kandidaten treffer da
-        // BEHOLD_EKSISTERENDE sin dedup-regel (lik fraOgMed + lik verdi som eksisterende) og
+        // dedup-regelen i RettighetsperiodeUtleder (lik fraOgMed + lik verdi som eksisterende) og
         // forkastes i sin helhet - rettighetsperioden forblir uendret og fortsatt "Arvet" fra
         // innvilgelsen. Plugin sin egen kant-i-kant-sammenslåing (erTilstøtendeMedLikVerdi)
         // kommer med andre ord aldri i spill her, siden TidslinjeBygger allerede har slått

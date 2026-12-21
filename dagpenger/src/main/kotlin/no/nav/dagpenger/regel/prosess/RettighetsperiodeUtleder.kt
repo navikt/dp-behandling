@@ -2,7 +2,9 @@ package no.nav.dagpenger.regel.prosess
 
 import no.nav.dagpenger.opplysning.Gyldighetsperiode
 import no.nav.dagpenger.opplysning.Opplysning
+import no.nav.dagpenger.opplysning.PeriodisertVerdi
 import no.nav.dagpenger.opplysning.Tidslinje
+import java.time.LocalDate
 
 /**
  * Ny rettighetsperiode utledet fra kandidatperiodene, klar til å bli til en `Faktum` og lagt til
@@ -22,7 +24,6 @@ object RettighetsperiodeUtleder {
     fun utledNyeRettighetsperioder(
         eksisterende: List<Opplysning<Boolean>>,
         kandidatperioder: Tidslinje<Boolean>,
-        overskrivingsStrategi: PeriodeOverskrivingsStrategi,
     ): List<NyRettighetsperiode> {
         // Vi trenger siste eksisterende periode for å avgjøre om første kandidatperiode er kant-i-kant med den
         val sisteEksisterende =
@@ -35,9 +36,8 @@ object RettighetsperiodeUtleder {
                 val gyldighetsperiode = Gyldighetsperiode(periode.fraOgMed, periode.tilOgMed)
                 require(gyldighetsperiode.harStartdato) { "Rettighetsperioder kan ikke begynne fra LocalDate.MIN" }
 
-                // Ikke legg til perioder som har lik fra- og med eksisterende perioder med samme verdi
-                // Denne unngår at vi legger til en forkortet rettighetsperiode men lener oss på "uterstatning" logikk i opplysninger.
-                if (overskrivingsStrategi.skalIkkeLeggesTil(eksisterende, gyldighetsperiode, periode, kandidatperioder)) {
+                // Perioden er ikke ny hvis den allerede er arvet uendret
+                if (erAlleredeArvet(eksisterende, gyldighetsperiode, periode.verdi, kandidatperioder)) {
                     return@fold resultat to forrige
                 }
 
@@ -61,6 +61,27 @@ object RettighetsperiodeUtleder {
             }.first
     }
 
+    // En eksisterende periode som varer lenger enn kandidaten kan bare beholdes når en tilstøtende
+    // kandidat tar over resten. Ellers er resten uavklart, og da skal ikke gammel rett bli stående.
+    private fun erAlleredeArvet(
+        eksisterende: List<Opplysning<Boolean>>,
+        gyldighetsperiode: Gyldighetsperiode,
+        verdi: Boolean,
+        kandidater: List<PeriodisertVerdi<Boolean>>,
+    ): Boolean {
+        val etterfølges =
+            gyldighetsperiode.tilOgMed != LocalDate.MAX &&
+                kandidater.any { it.fraOgMed == gyldighetsperiode.tilOgMed.plusDays(1) }
+        return eksisterende.any {
+            it.verdi == verdi &&
+                it.gyldighetsperiode.fraOgMed == gyldighetsperiode.fraOgMed &&
+                (
+                    it.gyldighetsperiode.tilOgMed == gyldighetsperiode.tilOgMed ||
+                        (it.gyldighetsperiode.tilOgMed > gyldighetsperiode.tilOgMed && etterfølges)
+                )
+        }
+    }
+
     /**
      * Er `forrige` kant-i-kant med den nye, åpne perioden, og har samme verdi? Vi ser bevisst bare på
      * den ene forrige perioden - ikke alle eksisterende - slik at vi aldri hopper bakover forbi en
@@ -80,6 +101,8 @@ object RettighetsperiodeUtleder {
         verdi: Boolean,
     ): Boolean {
         if (forrige == null) return false
-        return forrige.verdi == verdi && forrige.gyldighetsperiode.tilstøter(gyldighetsperiode)
+        return forrige.verdi == verdi &&
+            forrige.gyldighetsperiode.tilstøter(gyldighetsperiode) &&
+            forrige.gyldighetsperiode.fraOgMed < gyldighetsperiode.fraOgMed
     }
 }

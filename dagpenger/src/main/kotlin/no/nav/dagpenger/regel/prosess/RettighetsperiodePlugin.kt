@@ -4,12 +4,10 @@ import io.github.oshai.kotlinlogging.KotlinLogging
 import io.opentelemetry.instrumentation.annotations.WithSpan
 import no.nav.dagpenger.aktivitetslogg.SpesifikkKontekst
 import no.nav.dagpenger.opplysning.Faktum
-import no.nav.dagpenger.opplysning.Gyldighetsperiode
 import no.nav.dagpenger.opplysning.LesbarOpplysninger
 import no.nav.dagpenger.opplysning.Opplysning
 import no.nav.dagpenger.opplysning.Opplysninger
 import no.nav.dagpenger.opplysning.Opplysningstype
-import no.nav.dagpenger.opplysning.PeriodisertVerdi
 import no.nav.dagpenger.opplysning.ProsessPlugin
 import no.nav.dagpenger.opplysning.Prosesskontekst
 import no.nav.dagpenger.opplysning.Regelverk
@@ -17,40 +15,9 @@ import no.nav.dagpenger.opplysning.TidslinjeBygger
 import no.nav.dagpenger.opplysning.Utledning
 import no.nav.dagpenger.regel.regelsett.vilkår.KravPåDagpenger
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt
-import java.time.LocalDate
-
-fun interface PeriodeOverskrivingsStrategi {
-    fun skalIkkeLeggesTil(
-        eksisterende: List<Opplysning<Boolean>>,
-        gyldighetsperiode: Gyldighetsperiode,
-        periode: PeriodisertVerdi<Boolean>,
-        kandidater: List<PeriodisertVerdi<Boolean>>,
-    ): Boolean
-
-    companion object {
-        val BEHOLD_EKSISTERENDE =
-            PeriodeOverskrivingsStrategi { eksisterende, gyldighetsperiode, periode, kandidater ->
-                // En eksisterende periode som varer lenger enn kandidaten kan bare beholdes når en tilstøtende
-                // kandidat tar over resten. Ellers er resten uavklart, og da skal ikke gammel rett bli stående.
-                val etterfølges =
-                    gyldighetsperiode.tilOgMed != LocalDate.MAX &&
-                        kandidater.any { it.fraOgMed == gyldighetsperiode.tilOgMed.plusDays(1) }
-                eksisterende.any {
-                    it.verdi == periode.verdi &&
-                        it.gyldighetsperiode.fraOgMed == gyldighetsperiode.fraOgMed &&
-                        (
-                            it.gyldighetsperiode.tilOgMed == gyldighetsperiode.tilOgMed ||
-                                (it.gyldighetsperiode.tilOgMed > gyldighetsperiode.tilOgMed && etterfølges)
-                        )
-                }
-            }
-        val OVERSKRIV_ALLTID = PeriodeOverskrivingsStrategi { _, _, _, _ -> false }
-    }
-}
 
 class RettighetsperiodePlugin(
     private val regelverk: Regelverk,
-    private val overskrivingsStrategi: PeriodeOverskrivingsStrategi = PeriodeOverskrivingsStrategi.BEHOLD_EKSISTERENDE,
     private val slåSammenLike: Boolean = true,
 ) : ProsessPlugin {
     @WithSpan("RettighetsperiodePlugin.regelkjøringFerdig")
@@ -73,7 +40,7 @@ class RettighetsperiodePlugin(
             }
 
         RettighetsperiodeUtleder
-            .utledNyeRettighetsperioder(eksisterende, kandidatperioder, overskrivingsStrategi)
+            .utledNyeRettighetsperioder(eksisterende, kandidatperioder)
             .forEach { nyPeriode ->
                 loggVilkårsvurdering(nyPeriode, krav, utfall, kontekst)
                 loggNyPeriode(nyPeriode, kontekst)
