@@ -136,7 +136,8 @@ class Person(
             behandlingkjeder
                 .filter { it.rot.regelverk == hendelse.forretningsprosess.regelverk.navn }
                 .filter { it.nesteSomKanBaseresPå != null }
-                .maxByOrNull { it.nesteSomKanBaseresPå!!.behandlingId }
+                // nesteSomKanBaseresPå er alltid Ferdig, så sistEndret er ferdigtidspunktet
+                .maxByOrNull { it.nesteSomKanBaseresPå!!.sistEndret }
 
         // Oppskrift for å opprette en behandling
         hendelse.leggTilKontekst(this)
