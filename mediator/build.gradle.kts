@@ -61,7 +61,7 @@ application {
 
 tasks.test {
     val erCI = System.getenv("CI")?.toBoolean() == true
-    val defaultParallelism = if (erCI) 1 else 8
+    val defaultParallelism = if (erCI) 4 else 8
     val parallelism = System.getenv("TEST_PARALLELISM")?.toInt() ?: defaultParallelism
     systemProperty("junit.jupiter.execution.parallel.enabled", "true")
     systemProperty("junit.jupiter.execution.parallel.mode.default", "concurrent")
