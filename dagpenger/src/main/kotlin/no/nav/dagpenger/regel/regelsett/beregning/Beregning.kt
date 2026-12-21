@@ -162,6 +162,7 @@ object Beregning {
             regel(arbeidsdag) { tomRegel }
             regel(arbeidstimer) { tomRegel }
             regel(meldt) { tomRegel }
+            regel(meldtITide) { tomRegel }
             regel(utbetalingForPeriode) { tomRegel }
             regel(utbetaling) { tomRegel }
             regel(forbruktEgenandel) { tomRegel }
@@ -180,7 +181,6 @@ object Beregning {
 
             regel(gjenståendeEgenandel) { tomRegel }
             regel(oppfyllerKravTilTaptArbeidstidIPerioden) { tomRegel }
-            regel(meldtITide) { tomRegel }
 
             regel(sumFva) { tomRegel }
             regel(sumArbeidstimer) { tomRegel }
