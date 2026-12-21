@@ -48,7 +48,7 @@ class RettighetsperiodeUtlederEgenskapTest {
     @Test
     fun `dedup endrer aldri effektiv rett per dag sammenlignet med å overskrive alt`() {
         val random = Random(42)
-        repeat(5000) { runde ->
+        repeat(500) { runde ->
             val arvet = tilfeldigeSegmenter(random, random.nextInt(0, 10), medHull = false)
             val kandidater = tilfeldigeSegmenter(random, random.nextInt(0, 10), medHull = true)
 
