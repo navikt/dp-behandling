@@ -131,6 +131,11 @@ class Regelverk(
             .filter { it.type == RegelsettType.Vilkår }
             .filter { it.påvirkerResultat(opplysninger) }
 
+    fun relevanteVilkår(
+        opplysninger: LesbarOpplysninger,
+        påDato: LocalDate,
+    ): List<Regelsett> = relevanteVilkår(opplysninger.forDato(påDato))
+
     fun relevanteFastsettelser(opplysninger: LesbarOpplysninger): List<Regelsett> =
         regelsett
             .filter { it.type == RegelsettType.Fastsettelse }

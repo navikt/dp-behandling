@@ -22,14 +22,25 @@ class TidslinjeBygger<T : Any>(
     fun lagPeriode(
         slåSammen: Boolean = true,
         evaluerVerdi: (Collection<Opplysning<T>>) -> T?,
+    ): Tidslinje<T> = lagPeriode(slåSammen, emptyList<PeriodisertVerdi<Unit>>()) { _, påDato -> evaluerVerdi(påDato) }
+
+    /**
+     * Fletter tidslinjene til opplysningene med en [krav]-tidslinje. Periodegrensene er grensene i begge,
+     * og evaluatoren får kravet som gjelder ved periodens start sammen med opplysningene som gjelder da.
+     */
+    fun <K> lagPeriode(
+        slåSammen: Boolean = true,
+        krav: Tidslinje<K>,
+        evaluerVerdi: (K?, Collection<Opplysning<T>>) -> T?,
     ): Tidslinje<T> {
         if (opplysninger.isEmpty()) return emptyList()
 
         val perioder: Sequence<PeriodisertVerdi<T>> =
-            skjæringsdatoer(opplysninger).zipWithNext().mapNotNull { (start, slutt) ->
+            skjæringsdatoer(krav).zipWithNext().mapNotNull { (start, slutt) ->
                 val sluttdato = if (slutt == MAX) MAX else slutt.minusDays(1)
 
-                val verdi = evaluerVerdi(verdierPåSkjæringsdato(start))
+                val kravPåDato = krav.firstOrNull { start in it.fraOgMed..it.tilOgMed }?.verdi
+                val verdi = evaluerVerdi(kravPåDato, verdierPåSkjæringsdato(start))
                 if (verdi == null) return@mapNotNull null
                 PeriodisertVerdi(start, sluttdato, verdi)
             }
@@ -44,13 +55,23 @@ class TidslinjeBygger<T : Any>(
     private fun verdierPåSkjæringsdato(start: LocalDate): List<Opplysning<T>> =
         sortertOpplysninger.filter { it.gyldighetsperiode.inneholder(start) }
 
-    private fun skjæringsdatoer(utfall: Collection<Opplysning<*>>): Sequence<LocalDate> =
-        utfall
-            .asSequence()
-            .flatMap { sequenceOf(it.gyldighetsperiode.fraOgMed, it.gyldighetsperiode.tilOgMed.nesteDag()) }
+    // Periodegrensene er der opplysninger eller krav begynner, og dagen etter de slutter
+    private fun skjæringsdatoer(krav: Tidslinje<*>): Sequence<LocalDate> {
+        val fraOpplysninger = opplysninger.asSequence().flatMap { it.gyldighetsperiode.grenser() }
+        val fraKrav = krav.asSequence().flatMap { grenser(it.fraOgMed, it.tilOgMed) }
+
+        return (fraOpplysninger + fraKrav)
             .distinct()
             .filterNot { it.isEqual(MIN) } // Fjerner MIN som er default verdi
             .sorted()
+    }
+
+    private fun Gyldighetsperiode.grenser() = grenser(fraOgMed, tilOgMed)
+
+    private fun grenser(
+        fraOgMed: LocalDate,
+        tilOgMed: LocalDate,
+    ) = sequenceOf(fraOgMed, tilOgMed.nesteDag())
 
     // Legg til en dag for emulere endExclusive som gjør zipWithNext enklere
     private fun LocalDate.nesteDag(): LocalDate = if (this.isEqual(MAX)) this else this.plusDays(1)
@@ -71,10 +92,5 @@ class TidslinjeBygger<T : Any>(
         }
 
         return resultat
-    }
-
-    companion object {
-        fun hvorAlleVilkårErOppfylt(): (Collection<Opplysning<Boolean>>) -> Boolean? =
-            { påDato -> påDato.isNotEmpty() && påDato.all { it.verdi } }
     }
 }
