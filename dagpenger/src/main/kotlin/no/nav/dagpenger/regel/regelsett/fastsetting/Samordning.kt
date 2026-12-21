@@ -279,7 +279,7 @@ object Samordning {
             }
 
             påvirkerResultat { opplysninger ->
-                opplysninger.finnAlle(skalSamordnes).any { it.verdi }
+                opplysninger.erSann(skalSamordnes)
             }
 
             ønsketResultat(skalSamordnes, utfallEtterSamordning)

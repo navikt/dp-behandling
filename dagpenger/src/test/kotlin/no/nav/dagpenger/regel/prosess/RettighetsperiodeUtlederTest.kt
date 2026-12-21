@@ -129,4 +129,38 @@ class RettighetsperiodeUtlederTest {
                 NyRettighetsperiode(Gyldighetsperiode(1.januar(2018)), true),
             )
     }
+
+    @Test
+    fun `BEHOLD_EKSISTERENDE beholder ikke en lengre eksisterende periode når resten er uavklart`() {
+        val eksisterende = eksisterende(true, Gyldighetsperiode(1.januar(2018)))
+        val kandidat = PeriodisertVerdi(1.januar(2018), 3.januar(2018), true)
+
+        val nye =
+            RettighetsperiodeUtleder.utledNyeRettighetsperioder(
+                eksisterende = listOf(eksisterende),
+                kandidatperioder = listOf(kandidat),
+                overskrivingsStrategi = PeriodeOverskrivingsStrategi.BEHOLD_EKSISTERENDE,
+            )
+
+        nye shouldBe listOf(NyRettighetsperiode(Gyldighetsperiode(1.januar(2018), 3.januar(2018)), true))
+    }
+
+    @Test
+    fun `BEHOLD_EKSISTERENDE beholder en lengre eksisterende periode når neste kandidat tar over resten`() {
+        val eksisterende = eksisterende(true, Gyldighetsperiode(1.januar(2018)))
+        val kandidater =
+            listOf(
+                PeriodisertVerdi(1.januar(2018), 3.januar(2018), true),
+                PeriodisertVerdi(4.januar(2018), verdi = false),
+            )
+
+        val nye =
+            RettighetsperiodeUtleder.utledNyeRettighetsperioder(
+                eksisterende = listOf(eksisterende),
+                kandidatperioder = kandidater,
+                overskrivingsStrategi = PeriodeOverskrivingsStrategi.BEHOLD_EKSISTERENDE,
+            )
+
+        nye shouldBe listOf(NyRettighetsperiode(Gyldighetsperiode(4.januar(2018)), false))
+    }
 }

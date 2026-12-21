@@ -95,8 +95,7 @@ class EksportTest {
             // Registert i vertslandet og dagpenger begynner å løpe
             behandlingsresultat(4) {
                 rettighetsperioder {
-                    fra(1.januar(2025)) til 31.januar(2025) harRett true
-                    fra(1.februar(2025)) harRett true
+                    fra(1.januar(2025)) harRett true
                 }
 
                 // Registrert innen fristen, gjenopptak skal arve gyldighetsperioden fra skalHaEksportFra (1.februar)
@@ -161,8 +160,7 @@ class EksportTest {
             // gjenopptak fra og med skalHaEksportFra, ikke fra registreringsdatoen.
             behandlingsresultat(4) {
                 rettighetsperioder {
-                    fra(1.januar(2025)) til 31.januar(2025) harRett true
-                    fra(1.februar(2025)) harRett true
+                    fra(1.januar(2025)) harRett true
                 }
 
                 opplysning(Eksport.eksportGjenopptakFraOgMed) {
@@ -333,8 +331,7 @@ class EksportTest {
 
             behandlingsresultat(4) {
                 rettighetsperioder {
-                    fra(1.januar(2025)) til 31.januar(2025) harRett true
-                    fra(1.februar(2025)) harRett true
+                    fra(1.januar(2025)) harRett true
                 }
             }
 
@@ -403,8 +400,7 @@ class EksportTest {
 
             behandlingsresultat(4) {
                 rettighetsperioder {
-                    fra(1.januar(2025)) til 31.januar(2025) harRett true
-                    fra(1.februar(2025)) harRett true
+                    fra(1.januar(2025)) harRett true
                 }
             }
 
@@ -427,7 +423,8 @@ class EksportTest {
             behandlingsresultatForslag {
                 førteTil shouldBe "Endring"
                 rettighetsperioder {
-                    fra(1.januar(2025)) til 31.januar(2025) harRett true
+                    fra(1.januar(2025)) til 30.januar(2025) harRett true
+                    fra(31.januar(2025)) til 31.januar(2025) harRett false
                     fra(1.februar(2025)) harRett true
                 }
             }
@@ -493,7 +490,8 @@ class EksportTest {
             behandlingsresultatForslag {
                 førteTil shouldBe "Endring"
                 rettighetsperioder {
-                    fra(1.januar(2025)) til 31.januar(2025) harRett true
+                    fra(1.januar(2025)) til 26.januar(2025) harRett true
+                    fra(27.januar(2025)) til 31.januar(2025) harRett false
                     fra(1.februar(2025)) harRett true
                 }
             }
@@ -574,7 +572,8 @@ class EksportTest {
                     fra(13.februar(2025)) verdi false
                 }
                 rettighetsperioder {
-                    fra(1.januar(2025)) til 31.januar(2025) harRett true
+                    fra(1.januar(2025)) til 26.januar(2025) harRett true
+                    fra(27.januar(2025)) til 31.januar(2025) harRett false
                     fra(1.februar(2025)) harRett true
                 }
             }
