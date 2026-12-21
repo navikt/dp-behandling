@@ -7,7 +7,7 @@ import no.nav.dagpenger.opplysning.regel.tomRegel
 import no.nav.dagpenger.regel.OpplysningsTyper.harLøpendeRettId
 
 object KravPåDagpenger {
-    val harLøpendeRett = boolsk(harLøpendeRettId, "Har løpende rett på dagpenger")
+    val harLøpendeRett = boolsk(harLøpendeRettId, "Har løpende rett til dagpenger")
 
     val regelsett =
         vilkår(

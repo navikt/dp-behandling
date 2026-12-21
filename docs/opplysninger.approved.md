@@ -67,7 +67,7 @@ Dette er opplysninger som blir brukt av regelverket.
 #### Opplysninger
 |UUID|Beskrivelse|Logisk datatype|Datatype|Behov|Enhet|Rolle|
 |---|---|---|---|---|---|---|
-|01990a09-0eab-7957-b88f-14484a50e194|Har løpende rett på dagpenger|Boolsk|boolean|||Resultat
+|01990a09-0eab-7957-b88f-14484a50e194|Har løpende rett til dagpenger|Boolsk|boolean|||Resultat
 ### § 0-0. Rettighetstype
 *Type:* Fastsettelse
 #### Avhenger på data fra
