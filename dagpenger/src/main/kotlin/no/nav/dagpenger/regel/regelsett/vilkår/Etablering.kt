@@ -62,6 +62,7 @@ object Etablering {
                 )
             }
 
-            påvirkerResultat { it.erSann(skalEtableringVurderes) && it.finnAlle(etableringGodkjent).any { godkjent -> godkjent.verdi } }
+            // Etablering har bare effekt når det er oppfylt; ikke oppfylt betyr at meldekortreglene gjelder som vanlig
+            påvirkerResultat { it.erSann(skalEtableringVurderes) && it.erSann(etableringGodkjent) }
         }
 }

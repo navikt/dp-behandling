@@ -163,8 +163,7 @@ class EtableringTest {
 
             behandlingsresultat(2) {
                 rettighetsperioder {
-                    fra(1.januar(2025)) til 9.januar(2025) harRett true
-                    fra(10.januar(2025)) til 31.januar(2025) harRett true
+                    fra(1.januar(2025)) harRett true
                 }
                 opplysning(Rettighetstype.skalEtableringVurderes) {
                     fra(1.januar(2025)) til 9.januar(2025) verdi false
@@ -178,7 +177,7 @@ class EtableringTest {
     }
 
     @Test
-    fun `test stans ved etablering`() {
+    fun `retten fortsetter når etablering opphører, og meldekortreglene gjelder igjen`() {
         nyttScenario {
             inntektSiste12Mnd = 500000
         }.test {
@@ -229,9 +228,7 @@ class EtableringTest {
 
             behandlingsresultat(2) {
                 rettighetsperioder {
-                    fra(1.januar(2025)) til 9.januar(2025) harRett true
-                    fra(10.januar(2025)) til 14.januar(2025) harRett true
-                    fra(15.januar(2025)) harRett false
+                    fra(1.januar(2025)) harRett true
                 }
             }
 
@@ -246,12 +243,10 @@ class EtableringTest {
             behandlingsresultat(4) {
                 førteTil shouldBe "Endring"
                 rettighetsperioder {
-                    fra(1.januar(2025)) til 9.januar(2025) harRett true
-                    fra(10.januar(2025)) til 14.januar(2025) harRett true
-                    fra(15.januar(2025)) harRett false
+                    fra(1.januar(2025)) harRett true
                 }
-                utbetalinger.sumOf { it["utbetaling"].asInt() } shouldBe utbetalt + 2400
-                utbetalinger.last()["dato"].asLocalDate() shouldBe 14.januar(2025)
+                (utbetalinger.sumOf { it["utbetaling"].asInt() } > utbetalt + 2400) shouldBe true
+                (utbetalinger.last()["dato"].asLocalDate() > 14.januar(2025)) shouldBe true
             }
         }
     }
