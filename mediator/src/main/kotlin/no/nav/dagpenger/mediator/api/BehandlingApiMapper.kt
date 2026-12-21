@@ -90,6 +90,7 @@ import no.nav.dagpenger.regel.regelsett.vilkår.ReellArbeidssøker.godkjentDelti
 import no.nav.dagpenger.regel.regelsett.vilkår.ReellArbeidssøker.godkjentLokalArbeidssøker
 import no.nav.dagpenger.regel.regelsett.vilkår.ReellArbeidssøker.kanJobbeDeltid
 import no.nav.dagpenger.regel.regelsett.vilkår.ReellArbeidssøker.kanJobbeHvorSomHelst
+import no.nav.dagpenger.regel.regelsett.vilkår.ReellArbeidssøker.kravTilArbeidssøker
 import no.nav.dagpenger.regel.regelsett.vilkår.ReellArbeidssøker.minimumVanligArbeidstid
 import no.nav.dagpenger.regel.regelsett.vilkår.ReellArbeidssøker.villigTilEthvertArbeid
 import no.nav.dagpenger.regel.regelsett.vilkår.ReellArbeidssøker.ønsketArbeidstid
@@ -317,6 +318,7 @@ internal val redigerbareOpplysninger =
                             // forskrift 4-10 Tre påfølgende meldeperioder uten tilstrekkelig tap av arbeidstid
                             trePåfølgendePerioderUtenTilstrekkeligTap,
                             // 4-5
+                            kravTilArbeidssøker,
                             ønsketArbeidstid,
                             minimumVanligArbeidstid,
                             kanJobbeDeltid,
