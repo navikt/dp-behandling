@@ -184,15 +184,16 @@ internal class TestSaksbehandler2(
         verdi: Any? = null,
         begrunnelse: String = "",
         gyldighetsperiode: Gyldighetsperiode? = null,
+        behandlingId: UUID = testPerson.behandlingId,
     ) {
-        val opplysning = testPerson.behandling.opplysninger.last { it.opplysningTypeId == opplysningstype.id.uuid }
+        val opplysning = testPerson.behandling(behandlingId).opplysninger.last { it.opplysningTypeId == opplysningstype.id.uuid }
         val meldingsreferanseId = UUIDv7.ny()
 
         hendelseMediator.behandle(
             EndreOpplysningHendelse(
                 meldingsreferanseId = meldingsreferanseId,
                 ident = testPerson.ident,
-                behandlingId = testPerson.behandlingId,
+                behandlingId = behandlingId,
                 opplysningId = opplysning.perioder.last().id,
                 verdi = verdi,
                 gyldighetsperiode = gyldighetsperiode,
