@@ -123,7 +123,7 @@ class PermitteringTest {
             saksbehandler.beslutt()
 
             behandlingsresultat(3) {
-                rettighetsperioder shouldHaveSize 2
+                rettighetsperioder shouldHaveSize 1
                 rettighetsperioder.forAll { it.harRett shouldBe true }
             }
         }

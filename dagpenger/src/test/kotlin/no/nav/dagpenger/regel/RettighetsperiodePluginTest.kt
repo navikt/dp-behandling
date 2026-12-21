@@ -142,4 +142,68 @@ class RettighetsperiodePluginTest {
         perioder shouldHaveSize 1
         perioder[0].gyldighetsperiode shouldBe Gyldighetsperiode(1.januar(2018))
     }
+
+    @Test
+    fun `vilkår som først blir relevant senere kreves ikke før det gjelder`() {
+        val flagg = Opplysningstype.boolsk(Opplysningstype.Id(UUIDv7.ny(), Boolsk), "flagg")
+        val eksport = Opplysningstype.boolsk(Opplysningstype.Id(UUIDv7.ny(), Boolsk), "eksport")
+        val regelverk =
+            Regelverk(
+                RegelverkType("Test"),
+                regelsett =
+                    arrayOf(
+                        vilkår("vilkår 2") { utfall(utfall2) { somUtgangspunkt(true) } },
+                        vilkår("eksport") {
+                            utfall(eksport) { somUtgangspunkt(true) }
+                            påvirkerResultat { it.erSann(flagg) }
+                        },
+                    ),
+            )
+        val opplysninger =
+            Opplysninger().apply {
+                leggTil(Faktum(utfall2, true, Gyldighetsperiode(1.januar(2018))))
+                leggTil(Faktum(flagg, true, Gyldighetsperiode(4.januar(2018))))
+                leggTil(Faktum(eksport, true, Gyldighetsperiode(4.januar(2018))))
+            }
+
+        RettighetsperiodePlugin(regelverk).regelkjøringFerdig(Prosesskontekst(opplysninger))
+
+        val perioder = opplysninger.finnAlle(harLøpendeRett)
+        perioder shouldHaveSize 1
+        perioder[0].gyldighetsperiode shouldBe Gyldighetsperiode(1.januar(2018))
+        perioder[0].verdi shouldBe true
+    }
+
+    @Test
+    fun `vilkår som slutter å gjelde senere kreves fortsatt før det slutter`() {
+        val flagg = Opplysningstype.boolsk(Opplysningstype.Id(UUIDv7.ny(), Boolsk), "flagg")
+        val meldeplikt = Opplysningstype.boolsk(Opplysningstype.Id(UUIDv7.ny(), Boolsk), "meldeplikt")
+        val regelverk =
+            Regelverk(
+                RegelverkType("Test"),
+                regelsett =
+                    arrayOf(
+                        vilkår("vilkår 2") { utfall(utfall2) { somUtgangspunkt(true) } },
+                        vilkår("meldeplikt") {
+                            utfall(meldeplikt) { somUtgangspunkt(false) }
+                            påvirkerResultat { !it.erSann(flagg) }
+                        },
+                    ),
+            )
+        val opplysninger =
+            Opplysninger().apply {
+                leggTil(Faktum(utfall2, true, Gyldighetsperiode(1.januar(2018))))
+                leggTil(Faktum(flagg, true, Gyldighetsperiode(4.januar(2018))))
+                leggTil(Faktum(meldeplikt, false, Gyldighetsperiode(1.januar(2018))))
+            }
+
+        RettighetsperiodePlugin(regelverk).regelkjøringFerdig(Prosesskontekst(opplysninger))
+
+        val perioder = opplysninger.finnAlle(harLøpendeRett)
+        perioder shouldHaveSize 2
+        perioder[0].gyldighetsperiode shouldBe Gyldighetsperiode(1.januar(2018), 3.januar(2018))
+        perioder[0].verdi shouldBe false
+        perioder[1].gyldighetsperiode shouldBe Gyldighetsperiode(4.januar(2018))
+        perioder[1].verdi shouldBe true
+    }
 }

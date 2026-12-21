@@ -37,7 +37,7 @@ object RettighetsperiodeUtleder {
 
                 // Ikke legg til perioder som har lik fra- og med eksisterende perioder med samme verdi
                 // Denne unngår at vi legger til en forkortet rettighetsperiode men lener oss på "uterstatning" logikk i opplysninger.
-                if (overskrivingsStrategi.skalIkkeLeggesTil(eksisterende, gyldighetsperiode, periode)) {
+                if (overskrivingsStrategi.skalIkkeLeggesTil(eksisterende, gyldighetsperiode, periode, kandidatperioder)) {
                     return@fold resultat to forrige
                 }
 

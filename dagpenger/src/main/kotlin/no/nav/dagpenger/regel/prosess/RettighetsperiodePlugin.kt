@@ -17,20 +17,34 @@ import no.nav.dagpenger.opplysning.TidslinjeBygger
 import no.nav.dagpenger.opplysning.Utledning
 import no.nav.dagpenger.regel.regelsett.vilkår.KravPåDagpenger
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt
+import java.time.LocalDate
 
 fun interface PeriodeOverskrivingsStrategi {
     fun skalIkkeLeggesTil(
         eksisterende: List<Opplysning<Boolean>>,
         gyldighetsperiode: Gyldighetsperiode,
         periode: PeriodisertVerdi<Boolean>,
+        kandidater: List<PeriodisertVerdi<Boolean>>,
     ): Boolean
 
     companion object {
         val BEHOLD_EKSISTERENDE =
-            PeriodeOverskrivingsStrategi { eksisterende, gyldighetsperiode, periode ->
-                eksisterende.any { it.gyldighetsperiode.fraOgMed == gyldighetsperiode.fraOgMed && it.verdi == periode.verdi }
+            PeriodeOverskrivingsStrategi { eksisterende, gyldighetsperiode, periode, kandidater ->
+                // En eksisterende periode som varer lenger enn kandidaten kan bare beholdes når en tilstøtende
+                // kandidat tar over resten. Ellers er resten uavklart, og da skal ikke gammel rett bli stående.
+                val etterfølges =
+                    gyldighetsperiode.tilOgMed != LocalDate.MAX &&
+                        kandidater.any { it.fraOgMed == gyldighetsperiode.tilOgMed.plusDays(1) }
+                eksisterende.any {
+                    it.verdi == periode.verdi &&
+                        it.gyldighetsperiode.fraOgMed == gyldighetsperiode.fraOgMed &&
+                        (
+                            it.gyldighetsperiode.tilOgMed == gyldighetsperiode.tilOgMed ||
+                                (it.gyldighetsperiode.tilOgMed > gyldighetsperiode.tilOgMed && etterfølges)
+                        )
+                }
             }
-        val OVERSKRIV_ALLTID = PeriodeOverskrivingsStrategi { _, _, _ -> false }
+        val OVERSKRIV_ALLTID = PeriodeOverskrivingsStrategi { _, _, _, _ -> false }
     }
 }
 
@@ -47,19 +61,21 @@ class RettighetsperiodePlugin(
 
         if (harSaksbehandlerKilde(egne)) return
 
-        val vilkår = regelverk.relevanteVilkår(opplysninger).mapNotNull { it.utfall }
-        val utfall = finnVurdertUtfall(opplysninger, vilkår)
+        val krav = Kravtidslinje.fra(regelverk, opplysninger)
+        val utfall = finnVurdertUtfall(opplysninger, krav.vilkår)
 
         fjernEgneRettighetsperioder(opplysninger, egne)
 
         val eksisterende = opplysninger.finnAlle(KravPåDagpenger.harLøpendeRett)
         val kandidatperioder =
-            TidslinjeBygger(utfall).lagPeriode(slåSammenLike) { påDato -> alleVilkårOppfylt(vilkår, påDato) }
+            TidslinjeBygger(utfall).lagPeriode(slåSammenLike, krav.perioder) { kravPåDato, påDato ->
+                kravPåDato?.erOppfylt(påDato)
+            }
 
         RettighetsperiodeUtleder
             .utledNyeRettighetsperioder(eksisterende, kandidatperioder, overskrivingsStrategi)
             .forEach { nyPeriode ->
-                loggVilkårsvurdering(vilkår, utfall, kontekst)
+                loggVilkårsvurdering(nyPeriode, krav, utfall, kontekst)
                 loggNyPeriode(nyPeriode, kontekst)
                 opplysninger.leggTil(
                     Faktum(
@@ -85,7 +101,7 @@ class RettighetsperiodePlugin(
 
     private fun finnVurdertUtfall(
         opplysninger: LesbarOpplysninger,
-        vilkår: List<Opplysningstype<Boolean>>,
+        vilkår: Set<Opplysningstype<Boolean>>,
     ): List<Opplysning<Boolean>> {
         val prøvingsdato = opplysninger.finnNullableOpplysning(Søknadstidspunkt.prøvingsdato)?.verdi
         return opplysninger
@@ -93,15 +109,6 @@ class RettighetsperiodePlugin(
             .filter { it.opplysningstype in vilkår }
             .filter { prøvingsdato == null || !it.gyldighetsperiode.tilOgMed.isBefore(prøvingsdato) }
             .filterIsInstance<Opplysning<Boolean>>()
-    }
-
-    private fun alleVilkårOppfylt(
-        vilkår: List<Opplysningstype<Boolean>>,
-        påDato: Collection<Opplysning<Boolean>>,
-    ): Boolean? {
-        val harVurdertAlle = påDato.map { it.opplysningstype }.containsAll(vilkår)
-        if (!harVurdertAlle) return null
-        return påDato.all { it.verdi }
     }
 
     // Vi bygger hele tidslinja av rettighetsperioder på nytt for hver regelkjøring, så gamle egne
@@ -129,12 +136,17 @@ class RettighetsperiodePlugin(
         logger.info { melding }
     }
 
+    // Loggen skal forklare perioden, så vi viser kravene og utfallene som gjaldt da perioden begynte
     private fun loggVilkårsvurdering(
-        vilkår: List<Opplysningstype<Boolean>>,
-        utfall: List<Opplysning<Boolean>>,
+        nyPeriode: NyRettighetsperiode,
+        krav: Kravtidslinje,
+        alleUtfall: List<Opplysning<Boolean>>,
         kontekst: Prosesskontekst,
     ) {
-        val vurderte = utfall.associateBy { it.opplysningstype }
+        val startdato = nyPeriode.gyldighetsperiode.fraOgMed
+        val vilkår = krav.kravPå(startdato)?.vilkår ?: emptySet()
+        val utfall = alleUtfall.filter { it.gyldighetsperiode.inneholder(startdato) }
+        val vurderte = utfall.filter { it.opplysningstype in vilkår }.associateBy { it.opplysningstype }
         val alleOppfylt = vurderte.size == vilkår.size && vurderte.values.all { it.verdi }
         val antallOppfylt = vurderte.values.count { it.verdi }
         val antallIkkeOppfylt = vurderte.values.count { !it.verdi }
