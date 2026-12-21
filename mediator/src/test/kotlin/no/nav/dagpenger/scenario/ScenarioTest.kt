@@ -11,15 +11,18 @@ import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.kotest.matchers.string.shouldContain
+import no.nav.dagpenger.mediator.desember
 import no.nav.dagpenger.mediator.januar
 import no.nav.dagpenger.mediator.juli
 import no.nav.dagpenger.mediator.juni
 import no.nav.dagpenger.mediator.mai
 import no.nav.dagpenger.mediator.mars
 import no.nav.dagpenger.mediator.november
+import no.nav.dagpenger.mediator.september
 import no.nav.dagpenger.opplysning.Avgjørelse.Endring
 import no.nav.dagpenger.opplysning.Gyldighetsperiode
 import no.nav.dagpenger.opplysning.verdier.Beløp
+import no.nav.dagpenger.opplysning.verdier.Periode
 import no.nav.dagpenger.regel.Avklaringspunkter.SøknadBehandletTidligere
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag.bruktBeregningsregel
@@ -1235,6 +1238,65 @@ class ScenarioTest {
                     fra(1.juli(2018)) harRett true
                 }
             }
+        }
+    }
+
+    @Test
+    fun `Først avslag, så stans via arbeidssøkerperidoer, så gjennopptak `() {
+        nyttScenario {
+            inntektSiste12Mnd = 5000
+        }.test {
+            // Bruker for først avslag på søknaden fra 14.september(2026)
+            person.søkDagpenger(14.september(2026))
+            behovsløsere.løsTilForslag()
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+
+            behandlingsresultat(1) {
+                rettighetsperioder {
+                    fra(14.september(2026)) harRett false
+                }
+            }
+
+            // Bruker sender søknad på nytt den 1.desember(2026) - denne ligger på vent
+            val søknadIdFørsteDesember = person.søkDagpenger(1.desember(2026))
+            behovsløsere.løsTilForslag()
+            val behandlingIdFørsteDesember = person.behandling
+
+            // Bruker forlater arbeidssøkerperioden den 15.desember(2026) ?
+            person.avsluttArbeidssøkerperiode(
+                person.fastsattMeldedato(1),
+                avsluttetTidspunkt = 15.desember(2026).atStartOfDay(),
+            )
+
+            behandlingsresultat(2) {
+                rettighetsperioder {
+                    fra(14.september(2026)) harRett false
+                }
+            }
+
+            // Og brukes sender søknad om gjennopptak den 15.desember(2026)
+            person.søkGjenopptak(15.desember(2026))
+            behovsløsere.løsTilForslag()
+            // Denne avbrytes fordi saksbehandler skal behandle søknaden fra 1.desember(2026)
+            saksbehandler.avbryt("Flere søknader")
+
+            // Saksbehandler endrer prøvingsdato for søknaden fra 1.desember(2026) til 8.desember(2026) og beslutter
+            saksbehandler.endreOpplysning(prøvingsdato, 8.desember(2026), behandlingId = behandlingIdFørsteDesember.behandlingId)
+            person.inntektSiste12Mnd = 500000
+            behovsløsere.løsTilForslag()
+            saksbehandler.lukkAlleAvklaringer(søknadIdFørsteDesember)
+            saksbehandler.godkjenn(søknadIdFørsteDesember)
+            saksbehandler.beslutt(søknadIdFørsteDesember)
+
+            behandlingsresultat(3) {
+                rettighetsperioder {
+                    fra(8.desember(2026)) harRett true
+                }
+            }
+
+            person.sendInnMeldekort(Periode(30.november(2026), 13.desember(2026)))
+            meldekortBatch(markerFerdig = true)
         }
     }
 }

@@ -104,7 +104,7 @@ internal class Mennesket(
         dato: LocalDate = LocalDate.now(),
         ønskerFraDato: LocalDate = dato,
         søknadId: UUID = søknader.ny(),
-    ) {
+    ): UUID {
         this.søknadsdato = dato
         ønsketdatoPerSøknad[søknadId] = ønskerFraDato
         this.meldesyklus = Meldesyklus(søknadsdato)
@@ -119,6 +119,7 @@ internal class Mennesket(
             ),
             ident,
         )
+        return søknadId
     }
 
     fun søkGjenopptak(
