@@ -227,7 +227,8 @@ class PermitteringTest {
                 "Permittering vurderes",
                 Gyldighetsperiode(11.juli(2018)),
             )
-            behovsløsere.løsTilForslag() shouldHaveSize 1
+            // Saksbehandler har allerede svart for hele perioden, så vi spør ikke bruker om permittering på nytt
+            behovsløsere.løsTilForslag() shouldHaveSize 0
 
             saksbehandler.lukkAlleAvklaringer() shouldHaveSize 1
             saksbehandler.godkjenn()
@@ -235,8 +236,13 @@ class PermitteringTest {
 
             behandlingsresultat(3) {
                 opplysninger(skalPermitteringVurderes) {
-                    // Problem: overskrevet for hele perioden med false fra søknadstidspunkt
-                    this.single().verdi.verdi shouldBe false
+                    this.map { it.verdi.verdi to it.gyldigFraOgMed } shouldBe
+                        listOf(
+                            false to 21.juni(2018),
+                            true to 3.juli(2018),
+                            false to 7.juli(2018),
+                            false to 11.juli(2018),
+                        )
                 }
                 opplysninger(oppfyllerKravetTilPermittering) {
                     this.last().verdi.verdi shouldBe true
@@ -248,10 +254,10 @@ class PermitteringTest {
 
             behandlingsresultat(4) {
                 with(opplysninger(forbruktPermittering)) {
-                    this.last().verdi.verdi shouldBe 0
+                    this.last().verdi.verdi shouldBe 4
                 }
                 with(opplysninger(gjenståendePermittering)) {
-                    this.last().verdi.verdi shouldBe 0
+                    this.last().verdi.verdi shouldBe 126
                 }
             }
         }
@@ -313,6 +319,12 @@ class PermitteringTest {
             saksbehandler.beslutt()
 
             behandlingsresultat(3) {
+                // Ja fra søknaden består frem til saksbehandler legger inn nei fra pausen
+                opplysninger(skalPermitteringVurderes) {
+                    this.map { it.verdi.verdi to it.gyldigFraOgMed } shouldBe
+                        listOf(true to 21.juni(2018), false to 2.juli(2018))
+                }
+
                 // Opplysningen skjules fra pausen starter, og beholdes i perioden hvor permittering ble vurdert
                 with(opplysninger(oppfyllerKravetTilPermittering)) {
                     this.last().verdi.verdi shouldBe true

@@ -5,6 +5,7 @@ import no.nav.dagpenger.opplysning.Opplysningsformål.Bruker
 import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.aldriSynlig
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.boolsk
+import no.nav.dagpenger.opplysning.OverlappStrategi
 import no.nav.dagpenger.opplysning.dsl.fastsettelse
 import no.nav.dagpenger.opplysning.folketrygden
 import no.nav.dagpenger.opplysning.regel.enAv
@@ -38,6 +39,7 @@ object Rettighetstype {
         boolsk(
             ErReellArbeidssøkerVurdertId,
             "Skal reell arbeidssøker vurderes",
+            overlappStrategi = OverlappStrategi.KUN_SISTE,
             synlig = { !kravPåDagpenger(it) || !it.erSann(skalReellArbeidssøkerVurderes) },
         )
 
@@ -47,15 +49,29 @@ object Rettighetstype {
         boolsk(LønnsgarantiId, beskrivelse = "Forskutterte lønnsgarantimidler i form av dagpenger", behovId = Lønnsgaranti)
 
     val skalPermitteringFiskeforedlingVurderes =
-        boolsk(PermittertFiskeforedlingId, "Skal permittert fra fiskeindustrien vurderes", Bruker, behovId = PermittertFiskeforedling)
-    val skalPermitteringVurderes = boolsk(PermittertId, "Skal permittering vurderes", Bruker, behovId = Permittert)
-    val skalVernepliktVurderes = boolsk(SkalVernepliktVurderesId, "Skal verneplikt vurderes")
-    val skalGjenopptakVurderes = boolsk(skalGjenopptakVurderesId, "Skal gjenopptak vurderes")
-    val skalEksportVurderes = boolsk(skalEksportVurderesId, "Skal eksport vurderes")
+        boolsk(
+            PermittertFiskeforedlingId,
+            "Skal permittert fra fiskeindustrien vurderes",
+            Bruker,
+            behovId = PermittertFiskeforedling,
+            overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
+        )
+    val skalPermitteringVurderes =
+        boolsk(
+            PermittertId,
+            "Skal permittering vurderes",
+            Bruker,
+            behovId = Permittert,
+            overlappStrategi = OverlappStrategi.BEVAR_HØYRE,
+        )
+    val skalVernepliktVurderes = boolsk(SkalVernepliktVurderesId, "Skal verneplikt vurderes", overlappStrategi = OverlappStrategi.KUN_SISTE)
+    val skalGjenopptakVurderes = boolsk(skalGjenopptakVurderesId, "Skal gjenopptak vurderes", overlappStrategi = OverlappStrategi.KUN_SISTE)
+    val skalEksportVurderes = boolsk(skalEksportVurderesId, "Skal eksport vurderes", overlappStrategi = OverlappStrategi.BEVAR_HØYRE)
 
     private val ordinær = boolsk(HarRettTilOrdinærId, "Ordinære dagpenger", synlig = aldriSynlig)
     private val ingenArbeid = boolsk(IngenArbeidId, "Har rett til ordinære dagpenger uten arbeidsforhold", synlig = aldriSynlig)
-    val skalEtableringVurderes = boolsk(skalEtableringVurderesId, "Skal etablering vurderes")
+    val skalEtableringVurderes =
+        boolsk(skalEtableringVurderesId, "Skal etablering vurderes", overlappStrategi = OverlappStrategi.BEVAR_HØYRE)
     private val rettighetstype = boolsk(RettighetstypeId, beskrivelse = "Rettighetstype", behovId = "Rettighetstype", synlig = aldriSynlig)
 
     val regelsett =
