@@ -58,7 +58,6 @@ Behandling endret tilstand til: TilGodkjenning
 Behandling endret tilstand til: TilBeslutning
 Behandling endret tilstand til: Ferdig
 melding: søknadsbehandling_ferdig
-Laget avklaring om UtmeldtArbeidssøker
 Laget avklaring om ManueltUtmeldt
 Opprettet ny behandling
 Behandling endret tilstand til: UnderBehandling
