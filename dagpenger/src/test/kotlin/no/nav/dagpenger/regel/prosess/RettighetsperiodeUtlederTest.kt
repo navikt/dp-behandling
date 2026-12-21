@@ -25,7 +25,6 @@ class RettighetsperiodeUtlederTest {
             RettighetsperiodeUtleder.utledNyeRettighetsperioder(
                 eksisterende = emptyList(),
                 kandidatperioder = emptyList(),
-                overskrivingsStrategi = PeriodeOverskrivingsStrategi.BEHOLD_EKSISTERENDE,
             )
 
         nye shouldBe emptyList()
@@ -39,7 +38,6 @@ class RettighetsperiodeUtlederTest {
             RettighetsperiodeUtleder.utledNyeRettighetsperioder(
                 eksisterende = emptyList(),
                 kandidatperioder = listOf(kandidat),
-                overskrivingsStrategi = PeriodeOverskrivingsStrategi.BEHOLD_EKSISTERENDE,
             )
 
         nye shouldBe listOf(NyRettighetsperiode(Gyldighetsperiode(1.januar(2018)), true))
@@ -54,7 +52,6 @@ class RettighetsperiodeUtlederTest {
             RettighetsperiodeUtleder.utledNyeRettighetsperioder(
                 eksisterende = listOf(eksisterende),
                 kandidatperioder = listOf(kandidat),
-                overskrivingsStrategi = PeriodeOverskrivingsStrategi.BEHOLD_EKSISTERENDE,
             )
 
         nye shouldBe listOf(NyRettighetsperiode(Gyldighetsperiode(1.januar(2018)), true))
@@ -69,29 +66,35 @@ class RettighetsperiodeUtlederTest {
             RettighetsperiodeUtleder.utledNyeRettighetsperioder(
                 eksisterende = listOf(eksisterende),
                 kandidatperioder = listOf(kandidat),
-                overskrivingsStrategi = PeriodeOverskrivingsStrategi.BEHOLD_EKSISTERENDE,
             )
 
         nye shouldBe listOf(NyRettighetsperiode(Gyldighetsperiode(11.januar(2018)), true))
     }
 
     @Test
-    fun `BEHOLD_EKSISTERENDE dropper kandidatperiode med samme fraOgMed og verdi som eksisterende`() {
-        val eksisterende = eksisterende(true, Gyldighetsperiode(1.januar(2018)))
-        val kandidat = PeriodisertVerdi(1.januar(2018), verdi = true)
+    fun `kandidatperiode rett før siste eksisterende periode med lik verdi slås ikke sammen bakover`() {
+        val eksisterende = eksisterende(true, Gyldighetsperiode(11.januar(2018)))
+        val kandidater =
+            listOf(
+                PeriodisertVerdi(1.januar(2018), 10.januar(2018), true),
+                PeriodisertVerdi(11.januar(2018), 20.januar(2018), false),
+            )
 
         val nye =
             RettighetsperiodeUtleder.utledNyeRettighetsperioder(
                 eksisterende = listOf(eksisterende),
-                kandidatperioder = listOf(kandidat),
-                overskrivingsStrategi = PeriodeOverskrivingsStrategi.BEHOLD_EKSISTERENDE,
+                kandidatperioder = kandidater,
             )
 
-        nye shouldBe emptyList()
+        nye shouldBe
+            listOf(
+                NyRettighetsperiode(Gyldighetsperiode(1.januar(2018), 10.januar(2018)), true),
+                NyRettighetsperiode(Gyldighetsperiode(11.januar(2018), 20.januar(2018)), false),
+            )
     }
 
     @Test
-    fun `OVERSKRIV_ALLTID legger til kandidatperiode selv om den har samme fraOgMed og verdi som eksisterende`() {
+    fun `dropper kandidatperiode med samme fraOgMed og verdi som eksisterende`() {
         val eksisterende = eksisterende(true, Gyldighetsperiode(1.januar(2018)))
         val kandidat = PeriodisertVerdi(1.januar(2018), verdi = true)
 
@@ -99,10 +102,9 @@ class RettighetsperiodeUtlederTest {
             RettighetsperiodeUtleder.utledNyeRettighetsperioder(
                 eksisterende = listOf(eksisterende),
                 kandidatperioder = listOf(kandidat),
-                overskrivingsStrategi = PeriodeOverskrivingsStrategi.OVERSKRIV_ALLTID,
             )
 
-        nye shouldBe listOf(NyRettighetsperiode(Gyldighetsperiode(1.januar(2018)), true))
+        nye shouldBe emptyList()
     }
 
     @Test
@@ -120,7 +122,6 @@ class RettighetsperiodeUtlederTest {
             RettighetsperiodeUtleder.utledNyeRettighetsperioder(
                 eksisterende = emptyList(),
                 kandidatperioder = kandidater,
-                overskrivingsStrategi = PeriodeOverskrivingsStrategi.BEHOLD_EKSISTERENDE,
             )
 
         nye shouldBe
@@ -131,7 +132,7 @@ class RettighetsperiodeUtlederTest {
     }
 
     @Test
-    fun `BEHOLD_EKSISTERENDE beholder ikke en lengre eksisterende periode når resten er uavklart`() {
+    fun `beholder ikke en lengre eksisterende periode når resten er uavklart`() {
         val eksisterende = eksisterende(true, Gyldighetsperiode(1.januar(2018)))
         val kandidat = PeriodisertVerdi(1.januar(2018), 3.januar(2018), true)
 
@@ -139,14 +140,13 @@ class RettighetsperiodeUtlederTest {
             RettighetsperiodeUtleder.utledNyeRettighetsperioder(
                 eksisterende = listOf(eksisterende),
                 kandidatperioder = listOf(kandidat),
-                overskrivingsStrategi = PeriodeOverskrivingsStrategi.BEHOLD_EKSISTERENDE,
             )
 
         nye shouldBe listOf(NyRettighetsperiode(Gyldighetsperiode(1.januar(2018), 3.januar(2018)), true))
     }
 
     @Test
-    fun `BEHOLD_EKSISTERENDE beholder en lengre eksisterende periode når neste kandidat tar over resten`() {
+    fun `beholder en lengre eksisterende periode når neste kandidat tar over resten`() {
         val eksisterende = eksisterende(true, Gyldighetsperiode(1.januar(2018)))
         val kandidater =
             listOf(
@@ -158,7 +158,6 @@ class RettighetsperiodeUtlederTest {
             RettighetsperiodeUtleder.utledNyeRettighetsperioder(
                 eksisterende = listOf(eksisterende),
                 kandidatperioder = kandidater,
-                overskrivingsStrategi = PeriodeOverskrivingsStrategi.BEHOLD_EKSISTERENDE,
             )
 
         nye shouldBe listOf(NyRettighetsperiode(Gyldighetsperiode(4.januar(2018)), false))

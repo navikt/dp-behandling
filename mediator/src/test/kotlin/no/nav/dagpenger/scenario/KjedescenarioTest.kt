@@ -332,7 +332,7 @@ class KjedescenarioTest {
         // vanlig måte. At periodene likevel forblir to atskilte (21.juni og 22.juni-MAX, begge true)
         // skyldes to ting i kombinasjon:
         // 1. Kandidatperiode 21.juni-21.juni matcher eksisterende (fraOgMed + verdi) og blir derfor
-        //    forkastet av BEHOLD_EKSISTERENDE-dedupen - "forrige" forblir den arvede 21.juni-MAX.
+        //    forkastet av dedupen i RettighetsperiodeUtleder - "forrige" forblir den arvede 21.juni-MAX.
         // 2. Kandidatperiode 22.juni-MAX blir IKKE slått sammen med "forrige" (21.juni-MAX), fordi
         //    Gyldighetsperiode.tilstøter() ikke klarer å avgjøre at to åpne (MAX) sluttdatoer ligger
         //    kant-i-kant - den krever at minst én side har en konkret sluttdato å regne "neste dag" fra.

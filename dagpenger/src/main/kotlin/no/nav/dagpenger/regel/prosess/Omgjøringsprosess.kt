@@ -16,7 +16,6 @@ import no.nav.dagpenger.opplysning.Prosesskontekst
 import no.nav.dagpenger.opplysning.regelkjøring.Prøvingsperiode
 import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.regel.RegelverkDagpenger
-import no.nav.dagpenger.regel.prosess.PeriodeOverskrivingsStrategi.Companion.OVERSKRIV_ALLTID
 import no.nav.dagpenger.regel.regelsett.beregning.Beregning
 import no.nav.dagpenger.regel.regelsett.prosessvilkår.OmgjøringUtenKlage.OmgjøringUtenKlageKontroll
 import no.nav.dagpenger.regel.regelsett.prosessvilkår.OmgjøringUtenKlageValg.SkalOmgjøringUtenKlageVurderesKontroll
@@ -30,7 +29,7 @@ class Omgjøringsprosess : Forretningsprosess(RegelverkDagpenger) {
     private val meldekortBeregningPlugin = MeldekortBeregningPlugin(regelverk.kvoter())
 
     init {
-        registrer(RettighetsperiodePlugin(this.regelverk, OVERSKRIV_ALLTID))
+        registrer(RettighetsperiodePlugin(this.regelverk))
         registrer(OmgjøringBeregningPlugin(meldekortBeregningPlugin))
     }
 
