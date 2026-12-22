@@ -6,6 +6,7 @@ import no.nav.dagpenger.opplysning.Maskering
 import no.nav.dagpenger.opplysning.Opplysning
 import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.ProsessPlugin
+import no.nav.dagpenger.opplysning.skjulPerioder
 import no.nav.dagpenger.regel.RegelverkDagpenger
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt
 import java.time.LocalDate
@@ -44,13 +45,7 @@ class SøknadMaskering(
         kilde: Maskering.Kilde,
     ): List<Opplysning<*>> {
         val nyeSøknader = nyeSøknader(type, kilde)
-        if (nyeSøknader.isEmpty()) return arvede
-
-        return arvede.flatMap { opplysning ->
-            opplysning.gyldighetsperiode.minus(nyeSøknader).map { periode ->
-                if (periode == opplysning.gyldighetsperiode) opplysning else opplysning.medGyldighetsperiode(periode)
-            }
-        }
+        return arvede.skjulPerioder(nyeSøknader)
     }
 
     // Den arvede prøvingsdatoen skjules der den nye tar over. Før den er utledet skjules den fra søknadens start, slik at den kan utledes.

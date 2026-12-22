@@ -10,7 +10,6 @@ import no.nav.dagpenger.opplysning.LesbarOpplysninger
 import no.nav.dagpenger.opplysning.LesbarOpplysninger.Filter.Egne
 import no.nav.dagpenger.opplysning.Opplysninger
 import no.nav.dagpenger.opplysning.Opplysninger.Companion.sisteEndring
-import no.nav.dagpenger.opplysning.Opplysningstype
 import no.nav.dagpenger.opplysning.ProsessPlugin
 import no.nav.dagpenger.opplysning.Prosesskontekst
 import no.nav.dagpenger.opplysning.regelkjøring.Prøvingsperiode
@@ -20,7 +19,6 @@ import no.nav.dagpenger.regel.regelsett.beregning.Beregning
 import no.nav.dagpenger.regel.regelsett.prosessvilkår.OmgjøringUtenKlage.OmgjøringUtenKlageKontroll
 import no.nav.dagpenger.regel.regelsett.prosessvilkår.OmgjøringUtenKlageValg.SkalOmgjøringUtenKlageVurderesKontroll
 import no.nav.dagpenger.regel.regelsett.vilkår.KravPåDagpenger
-import no.nav.dagpenger.regel.regelsett.vilkår.Minsteinntekt.minsteinntekt
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt
 import no.nav.dagpenger.regel.regelsett.vilkår.Utdanning
 import java.time.LocalDate
@@ -30,6 +28,7 @@ class Omgjøringsprosess : Forretningsprosess(RegelverkDagpenger) {
 
     init {
         registrer(RettighetsperiodePlugin(this.regelverk))
+        registrer(OmgjøringMaskeringPlugin())
         registrer(OmgjøringBeregningPlugin(meldekortBeregningPlugin))
     }
 
@@ -55,16 +54,6 @@ class Omgjøringsprosess : Forretningsprosess(RegelverkDagpenger) {
             forretningsprosess = this,
         )
     }
-
-    override fun kanOppfriske(
-        opplysninger: LesbarOpplysninger,
-        opplysningstype: Opplysningstype<*>,
-    ): Boolean =
-        regelverk.kanOppfriske(opplysningstype) ||
-            (
-                // Gjør det mulig å oppfriske vurderingen av minsteinntekt om den siste vurderingen er false (avslag)
-                opplysningstype == minsteinntekt && !opplysninger.finnAlle(minsteinntekt).last().verdi
-            )
 
     override fun kontrollpunkter() =
         listOf(OmgjøringUtenKlageKontroll, SkalOmgjøringUtenKlageVurderesKontroll, Utdanning.MeldekortMedUtdanningKontroll)

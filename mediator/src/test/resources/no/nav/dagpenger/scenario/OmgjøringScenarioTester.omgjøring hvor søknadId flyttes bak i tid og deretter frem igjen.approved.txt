@@ -34,6 +34,11 @@ melding: søknadsbehandling_ferdig
 Laget avklaring om SkalOmgjøringUtenKlageVurderes
 Opprettet ny behandling
 Behandling endret tilstand til: UnderBehandling
+Behov:
+- Fødselsdato
+Behov:
+- Inntekt
+- RegistrertSomArbeidssøker
 Behandling endret tilstand til: TilGodkjenning
 Behandling endret tilstand til: Redigert
 Behov:
