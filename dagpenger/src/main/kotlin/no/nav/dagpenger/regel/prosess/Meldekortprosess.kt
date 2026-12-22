@@ -36,20 +36,24 @@ class Meldekortprosess : Forretningsprosess(RegelverkDagpenger) {
         }
         val rettighetsperioder = løpendeRett.filter { it.verdi }.map { it.gyldighetsperiode }
         val regelverksdato = rettighetsperioder.minOf { it.fraOgMed }
+        val overlappendeRett = rettighetsperioder.filter { it.overlapper(meldeperiode) }
 
         val førsteMeldedagMedRett =
             maxOf(
-                rettighetsperioder.firstOrNull { it.overlapper(meldeperiode) }?.fraOgMed ?: meldeperiode.fraOgMed,
+                overlappendeRett.firstOrNull()?.fraOgMed ?: meldeperiode.fraOgMed,
                 meldeperiode.fraOgMed,
             )
+        // Retten kan ta slutt midt i meldeperioden. Da skal vi ikke vurdere dagene etter, for det kan åpne en avsluttet rett igjen.
+        val sisteMeldedagMedRett =
+            overlappendeRett.maxOfOrNull { it.tilOgMed }?.let { minOf(it, meldeperiode.tilOgMed) } ?: meldeperiode.tilOgMed
 
         logger.info {
-            "Meldeperiode: $meldeperiode, førsteMeldedagMedRett: $førsteMeldedagMedRett, tilOgMed: ${meldeperiode.tilOgMed}, innvilgelsesdato: $regelverksdato"
+            "Meldeperiode: $meldeperiode, førsteMeldedagMedRett: $førsteMeldedagMedRett, sisteMeldedagMedRett: $sisteMeldedagMedRett, innvilgelsesdato: $regelverksdato"
         }
 
         return Regelkjøring(
             regelverksdato = regelverksdato,
-            prøvingsperiode = Prøvingsperiode(start = førsteMeldedagMedRett, endInclusive = meldeperiode.tilOgMed),
+            prøvingsperiode = Prøvingsperiode(start = førsteMeldedagMedRett, endInclusive = sisteMeldedagMedRett),
             opplysninger = opplysninger,
             forretningsprosess = this,
         )
