@@ -21,5 +21,19 @@ interface Maskering {
         fun <T : Any> gjeldende(type: Opplysningstype<T>): List<Opplysning<T>>
 
         fun <T : Any> gjeldendeEgne(type: Opplysningstype<T>): List<Opplysning<T>>
+
+        /** Opplysninger arvet fra forrige behandling, før maskering. */
+        fun <T : Any> arvede(type: Opplysningstype<T>): List<Opplysning<T>>
+    }
+}
+
+/** Klipper bort de delene av arvede opplysninger som dekkes av [perioder]. */
+fun List<Opplysning<*>>.skjulPerioder(perioder: List<Gyldighetsperiode>): List<Opplysning<*>> {
+    if (perioder.isEmpty()) return this
+
+    return flatMap { opplysning ->
+        opplysning.gyldighetsperiode.minus(perioder).map { periode ->
+            if (periode == opplysning.gyldighetsperiode) opplysning else opplysning.medGyldighetsperiode(periode)
+        }
     }
 }

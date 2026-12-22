@@ -63,6 +63,7 @@ class OmgjøringScenarioTester {
             val søknadId = person.sisteSøknadId!!
 
             saksbehandler.omgjørBehandling(18.november(2026))
+            behovsløsere.løsTilForslag()
 
             saksbehandler.endreOpplysning(
                 søknadIdOpplysningstype,
@@ -543,6 +544,47 @@ class OmgjøringScenarioTester {
 
             // Omgjøring
             saksbehandler.omgjørBehandling(27.mai(2018))
+        }
+    }
+
+    @Test
+    fun `revurdering av avslag vurderer minsteinntekt på nytt`() {
+        val søknadsdato = 21.juni(2018)
+        nyttScenario {
+            inntektSiste12Mnd = 50000
+        }.test {
+            person.søkDagpenger(søknadsdato)
+            behovsløsere.løsTilForslag()
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            behandlingsresultat { rettighetsperioder { fra(søknadsdato) harRett false } }
+
+            person.inntektSiste12Mnd = 500000
+            saksbehandler.omgjørBehandling(søknadsdato)
+            behovsløsere.løsTilForslag()
+
+            behandlingsresultatForslag { rettighetsperioder.last().harRett shouldBe true }
+        }
+    }
+
+    @Test
+    fun `revurdering av innvilgelse med ny inntekt som er for lav gir avslag`() {
+        val søknadsdato = 21.juni(2018)
+        nyttScenario {
+            inntektSiste12Mnd = 500000
+        }.test {
+            person.søkDagpenger(søknadsdato)
+            behovsløsere.løsTilForslag()
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+
+            person.inntektSiste12Mnd = 50000
+            saksbehandler.omgjørBehandling(søknadsdato)
+            saksbehandler.rekjørBehandling(listOf(inntektFraSkatt))
+            behovsløsere.løsTilForslag()
+
+            behandlingsresultatForslag { rettighetsperioder.last().harRett shouldBe false }
         }
     }
 

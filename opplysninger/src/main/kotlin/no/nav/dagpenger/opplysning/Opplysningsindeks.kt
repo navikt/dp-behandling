@@ -132,6 +132,9 @@ internal class Opplysningsindeks(
             override fun <T : Any> gjeldende(type: Opplysningstype<T>) = this@Opplysningsindeks.gjeldende(type)
 
             override fun <T : Any> gjeldendeEgne(type: Opplysningstype<T>) = this@Opplysningsindeks.gjeldendeEgne(type)
+
+            @Suppress("UNCHECKED_CAST")
+            override fun <T : Any> arvede(type: Opplysningstype<T>) = arvedePerType[type].orEmpty() as List<Opplysning<T>>
         }
 
     private fun oppfriskAlleEgne() {
