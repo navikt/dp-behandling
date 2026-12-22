@@ -568,6 +568,29 @@ class OmgjøringScenarioTester {
     }
 
     @Test
+    fun `ny inntekt etter at avslaget er vurdert på nytt gir ny vurdering av minsteinntekt`() {
+        val søknadsdato = 21.juni(2018)
+        nyttScenario {
+            inntektSiste12Mnd = 50000
+        }.test {
+            person.søkDagpenger(søknadsdato)
+            behovsløsere.løsTilForslag()
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+
+            saksbehandler.omgjørBehandling(søknadsdato)
+            behovsløsere.løsTilForslag()
+            behandlingsresultatForslag { rettighetsperioder.last().harRett shouldBe false }
+
+            person.inntektSiste12Mnd = 500000
+            saksbehandler.rekjørBehandling(listOf(inntektFraSkatt))
+            behovsløsere.løsTilForslag()
+
+            behandlingsresultatForslag { rettighetsperioder.last().harRett shouldBe true }
+        }
+    }
+
+    @Test
     fun `revurdering av innvilgelse med ny inntekt som er for lav gir avslag`() {
         val søknadsdato = 21.juni(2018)
         nyttScenario {

@@ -100,9 +100,15 @@ abstract class Forretningsprosess(
     ): Map<Opplysningstype<out Any>, Regel<*>> =
         regelverk.regelsett
             .filter { it.skalKjøres(opplysningerPåPrøvingsdato) }
-            .filter { it.skalRevurderes(opplysningerPåPrøvingsdato) }
+            .filter { skalRevurderes(it, opplysningerPåPrøvingsdato) }
             .flatMap { it.regler(regelverksdato) }
             .associateBy { it.produserer }
+
+    // Prosesser kan kreve ny vurdering av et regelsett som regelsettet selv mener er ferdig vurdert
+    protected open fun skalRevurderes(
+        regelsett: Regelsett,
+        opplysninger: LesbarOpplysninger,
+    ) = regelsett.skalRevurderes(opplysninger)
 
     private companion object {
         private val logger = KotlinLogging.logger {}

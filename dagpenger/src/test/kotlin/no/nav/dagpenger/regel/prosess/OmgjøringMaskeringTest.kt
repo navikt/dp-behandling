@@ -8,7 +8,6 @@ import no.nav.dagpenger.opplysning.Gyldighetsperiode
 import no.nav.dagpenger.opplysning.Opplysninger
 import no.nav.dagpenger.regel.regelsett.vilkår.KravPåDagpenger.harLøpendeRett
 import no.nav.dagpenger.regel.regelsett.vilkår.Minsteinntekt.minsteinntekt
-import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.ønsketdato
 import org.junit.jupiter.api.Test
 import java.time.LocalDate
 
@@ -61,28 +60,5 @@ class OmgjøringMaskeringTest {
         behandling.maskér(AvslagMaskering(setOf(minsteinntekt)))
 
         behandling.minsteinntektPerioder() shouldBe listOf(1.januar(2025) to LocalDate.MAX)
-    }
-
-    @Test
-    fun `ny inntekt skjuler arvede vurderinger fra inntektens start`() {
-        val behandling = Opplysninger().baserPå(forrige())
-        behandling.maskér(NyInntektMaskering(inntekt = ønsketdato, vurderinger = setOf(minsteinntekt)))
-
-        behandling.minsteinntektPerioder() shouldBe listOf(1.januar(2025) to LocalDate.MAX)
-
-        behandling.leggTil(Faktum(ønsketdato, 10.januar(2025), Gyldighetsperiode(10.januar(2025))))
-
-        behandling.minsteinntektPerioder() shouldBe listOf(1.januar(2025) to 9.januar(2025))
-    }
-
-    @Test
-    fun `egen vurdering påvirkes ikke av ny inntekt`() {
-        val behandling = Opplysninger().baserPå(forrige())
-        behandling.maskér(NyInntektMaskering(inntekt = ønsketdato, vurderinger = setOf(minsteinntekt)))
-        behandling.leggTil(Faktum(ønsketdato, 10.januar(2025), Gyldighetsperiode(10.januar(2025))))
-
-        behandling.leggTil(Faktum(minsteinntekt, false, Gyldighetsperiode(10.januar(2025))))
-
-        behandling.minsteinntektPerioder() shouldBe listOf(1.januar(2025) to 9.januar(2025), 10.januar(2025) to LocalDate.MAX)
     }
 }
