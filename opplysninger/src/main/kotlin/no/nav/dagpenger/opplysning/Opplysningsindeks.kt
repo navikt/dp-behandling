@@ -24,6 +24,8 @@ internal class Opplysningsindeks(
     // Typer som er maskert av en aktiv-opplysning, slik at de løses opp på nytt når denne endres
     private val maskertAvAktiv = mutableMapOf<Opplysningstype<*>, MutableSet<Opplysningstype<*>>>()
 
+    private val maskeringer = mutableListOf<Maskering>()
+
     private val gjeldendePerType = mutableMapOf<Opplysningstype<*>, List<Opplysning<*>>>()
     private val gjeldendeEgnePerType = mutableMapOf<Opplysningstype<*>, List<Opplysning<*>>>()
 
@@ -74,6 +76,11 @@ internal class Opplysningsindeks(
 
     fun egneAvType(type: Opplysningstype<*>): List<Opplysning<*>> = egnePerType[type].orEmpty().toList()
 
+    fun installer(maskering: Maskering) {
+        maskeringer += maskering
+        (arvedePerType.keys + egnePerType.keys).filter(maskering::gjelderFor).forEach(::merkPåvirket)
+    }
+
     fun harEgen(opplysning: Opplysning<*>) = opplysning in egneOpplysninger
 
     fun leggTilEgen(opplysning: Opplysning<*>) {
@@ -111,8 +118,21 @@ internal class Opplysningsindeks(
 
     private fun oppfrisk(type: Opplysningstype<*>) {
         if (!påvirkedeTyper.remove(type)) return
-        settGjeldende(gjeldendePerType, type, arvedePerType[type].orEmpty() + egnePerType[type].orEmpty().kunSisteHvisKrevd(type))
+        settGjeldende(gjeldendePerType, type, arvedeEtterMaskering(type) + egnePerType[type].orEmpty().kunSisteHvisKrevd(type))
     }
+
+    private fun arvedeEtterMaskering(type: Opplysningstype<*>): List<Opplysning<*>> =
+        maskeringer.filter { it.gjelderFor(type) }.fold(arvedePerType[type].orEmpty()) { arvede, maskering ->
+            maskering.leserFra.forEach { maskertAvAktiv.getOrPut(it) { mutableSetOf() }.add(type) }
+            maskering.maskerArvede(type, arvede, kilde)
+        }
+
+    private val kilde =
+        object : Maskering.Kilde {
+            override fun <T : Any> gjeldende(type: Opplysningstype<T>) = this@Opplysningsindeks.gjeldende(type)
+
+            override fun <T : Any> gjeldendeEgne(type: Opplysningstype<T>) = this@Opplysningsindeks.gjeldendeEgne(type)
+        }
 
     private fun oppfriskAlleEgne() {
         while (påvirkedeEgneTyper.isNotEmpty()) oppfriskEgen(påvirkedeEgneTyper.first())

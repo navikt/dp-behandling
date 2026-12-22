@@ -7,10 +7,12 @@ import io.kotest.matchers.comparables.shouldBeGreaterThan
 import io.kotest.matchers.shouldBe
 import no.nav.dagpenger.api.behandling.models.OpprinnelseDTO
 import no.nav.dagpenger.mediator.august
+import no.nav.dagpenger.mediator.desember
 import no.nav.dagpenger.mediator.juli
 import no.nav.dagpenger.mediator.juni
 import no.nav.dagpenger.mediator.mai
 import no.nav.dagpenger.mediator.mars
+import no.nav.dagpenger.mediator.september
 import no.nav.dagpenger.opplysning.Gyldighetsperiode
 import no.nav.dagpenger.opplysning.verdier.Beløp
 import no.nav.dagpenger.opplysning.verdier.Inntekt
@@ -20,6 +22,7 @@ import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag.grunnlag
 import no.nav.dagpenger.regel.regelsett.fastsetting.DagpengenesStørrelse.dagsatsEtterSamordningMedBarnetillegg
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengeperiode.antallStønadsdager
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengeperiode.ordinærPeriode
+import no.nav.dagpenger.regel.regelsett.vilkår.Alderskrav
 import no.nav.dagpenger.regel.regelsett.vilkår.Gjenopptak
 import no.nav.dagpenger.regel.regelsett.vilkår.Gjenopptak.avbruddSkyldesArbeid
 import no.nav.dagpenger.regel.regelsett.vilkår.Gjenopptak.oppholdMedArbeidI12ukerEllerMer
@@ -29,10 +32,14 @@ import no.nav.dagpenger.regel.regelsett.vilkår.Opphold
 import no.nav.dagpenger.regel.regelsett.vilkår.Opphold.oppholdINorge
 import no.nav.dagpenger.regel.regelsett.vilkår.Opptjeningstid
 import no.nav.dagpenger.regel.regelsett.vilkår.ReellArbeidssøker
+import no.nav.dagpenger.regel.regelsett.vilkår.ReellArbeidssøker.kanJobbeHvorSomHelst
 import no.nav.dagpenger.regel.regelsett.vilkår.ReellArbeidssøker.ønsketArbeidstid
+import no.nav.dagpenger.regel.regelsett.vilkår.RegistrertArbeidssøker
 import no.nav.dagpenger.regel.regelsett.vilkår.Rettighetstype
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt
+import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid
 import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid.beregnetArbeidstid
+import no.nav.dagpenger.regel.regelsett.vilkår.Utestengning
 import no.nav.dagpenger.scenario.SimulertDagpengerSystem.Companion.nyttScenario
 import no.nav.dagpenger.scenario.assertions.Opplysningsperiode.Periodestatus
 import org.junit.jupiter.api.Test
@@ -751,6 +758,49 @@ class GjenopptakTest {
     }
 
     @Test
+    fun `meldekort etter gjenopptak ser ny beregnet arbeidstid fra gjenopptaket`() {
+        nyttScenario {
+            inntektSiste12Mnd = 500000
+        }.test {
+            person.søkDagpenger(21.juni(2018))
+            behovsløsere.løsTilForslag()
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+
+            person.sendInnMeldekort(1)
+            meldekortBatch(markerFerdig = true)
+
+            person.opprettBehandling(22.juli(2018))
+            saksbehandler.leggTilOpplysning(oppholdINorge, false, "Er i utlandet", Gyldighetsperiode(22.juli(2018)))
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+
+            person.søkGjenopptak(23.august(2018), ønskerFraDato = 28.august(2018))
+            behovsløsere.løsTilForslag()
+            saksbehandler.leggTilOpplysning(oppholdINorge, true, "Tilbake fra utlandet", Gyldighetsperiode(23.august(2018)))
+            saksbehandler.leggTilOpplysning(beregnetArbeidstid, 20.0, "Redusert stilling", Gyldighetsperiode(28.august(2018)))
+            behovsløsere.løsTilForslag()
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+
+            person.sendInnMeldekort(6)
+            meldekortBatch(markerFerdig = true)
+
+            behandlingsresultat(5) {
+                førteTil shouldBe "Endring"
+                opplysning(beregnetArbeidstid) {
+                    fra(21.juni(2018)) til 22.august(2018) verdi 37.5 opprinnelse Periodestatus.Arvet
+                    fra(23.august(2018)) til 27.august(2018) verdi 37.5 opprinnelse Periodestatus.Arvet
+                    fra(28.august(2018)) verdi 20.0 opprinnelse Periodestatus.Arvet
+                }
+            }
+        }
+    }
+
+    @Test
     fun `tre meldekort over terskel etter gjenopptak skal stanse`() {
         nyttScenario {
             inntektSiste12Mnd = 500000
@@ -865,6 +915,206 @@ class GjenopptakTest {
                     fra(23.august(2018)) verdi true
                 }
             }
+        }
+    }
+
+    @Test
+    fun `flytting av søknadId én dag bakover i gjenopptak etter stans på reell arbeidssøker beholder tidligere perioder`() {
+        nyttScenario {
+            inntektSiste12Mnd = 500000
+        }.test {
+            person.søkDagpenger(8.september(2026))
+            val førsteSøknadId = person.sisteSøknadId
+            behovsløsere.løsTilForslag()
+            saksbehandler.endreOpplysning(
+                Søknadstidspunkt.søknadIdOpplysningstype,
+                førsteSøknadId.toString(),
+                "Flytter første søknad bakover",
+                Gyldighetsperiode(7.september(2026)),
+            )
+            behovsløsere.løsTilForslag()
+            saksbehandler.leggTilOpplysning(
+                Søknadstidspunkt.ønsketdato,
+                7.september(2026),
+                "Flytter ønsket dato bakover",
+                Gyldighetsperiode(7.september(2026)),
+            )
+            behovsløsere.løsTilForslag()
+            saksbehandler.leggTilOpplysning(
+                RegistrertArbeidssøker.oppyllerKravTilRegistrertArbeidssøker,
+                true,
+                "Registrert som arbeidssøker fra 07.09",
+                Gyldighetsperiode(7.september(2026)),
+            )
+            behovsløsere.løsTilForslag()
+            saksbehandler.leggTilOpplysning(
+                Søknadstidspunkt.prøvingsdato,
+                7.september(2026),
+                "Flytter prøvingsdato bakover",
+                Gyldighetsperiode(7.september(2026)),
+            )
+            behovsløsere.løsTilForslag()
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+
+            person.sendInnMeldekort(1)
+            meldekortBatch(markerFerdig = true)
+
+            saksbehandler.omgjørBehandling(23.september(2026))
+            saksbehandler.leggTilOpplysning(
+                kanJobbeHvorSomHelst,
+                false,
+                "Kan ikke jobbe i hele Norge",
+                Gyldighetsperiode(23.september(2026)),
+            )
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+
+            val søknadId = person.søkGjenopptak(18.desember(2026))
+            behovsløsere.løsTilForslag()
+            saksbehandler.leggTilOpplysning(
+                kanJobbeHvorSomHelst,
+                true,
+                "Kan jobbe i hele Norge igjen",
+                Gyldighetsperiode(18.desember(2026)),
+            )
+            behovsløsere.løsTilForslag()
+
+            behandlingsresultatForslag {
+                with(opplysninger(Beregning.sisteGjenståendeDager)) { last().verdi.verdi shouldBe 510 }
+                opplysning(Gjenopptak.harGjenstående) { fra(18.desember(2026)) verdi true }
+                rettighetsperioder {
+                    fra(7.september(2026)) til 22.september(2026) harRett true
+                    fra(23.september(2026)) til 17.desember(2026) harRett false
+                    fra(18.desember(2026)) harRett true
+                }
+                opplysning(Søknadstidspunkt.prøvingsdato) {
+                    fra(7.september(2026)) til 17.desember(2026) verdi 7.september(2026)
+                    fra(18.desember(2026)) verdi 18.desember(2026)
+                }
+                opplysning(Alderskrav.kravTilAlder) {
+                    fra(7.september(2026)) til 17.desember(2026) verdi true
+                    fra(18.desember(2026)) verdi true
+                }
+                opplysning(Utestengning.oppfyllerKravetTilIkkeUtestengt) {
+                    fra(7.september(2026)) til 17.desember(2026) verdi true
+                    fra(18.desember(2026)) verdi true
+                }
+                opplysning(TapAvArbeidsinntektOgArbeidstid.kravTilTapAvArbeidsinntektOgArbeidstid) {
+                    fra(7.september(2026)) til 17.desember(2026) verdi true
+                    fra(18.desember(2026)) verdi true
+                }
+                opplysning(Opphold.oppfyllerKravetTilOpphold) {
+                    fra(7.september(2026)) til 17.desember(2026) verdi true
+                    fra(18.desember(2026)) verdi true
+                }
+                opplysning(ReellArbeidssøker.kravTilArbeidssøker) {
+                    fra(7.september(2026)) til 22.september(2026) verdi true
+                    fra(23.september(2026)) til 17.desember(2026) verdi false
+                    fra(18.desember(2026)) verdi true
+                }
+            }
+
+            saksbehandler.endreOpplysning(
+                Søknadstidspunkt.søknadIdOpplysningstype,
+                søknadId.toString(),
+                "Flytter én dag bakover",
+                Gyldighetsperiode(17.desember(2026)),
+            )
+            behovsløsere.løsTilForslag()
+
+            behandlingsresultatForslag {
+                with(opplysninger(Beregning.sisteGjenståendeDager)) { last().verdi.verdi shouldBe 510 }
+                opplysning(Gjenopptak.harGjenstående) { fra(18.desember(2026)) verdi true }
+                rettighetsperioder {
+                    fra(7.september(2026)) til 22.september(2026) harRett true
+                    fra(23.september(2026)) til 17.desember(2026) harRett false
+                    fra(18.desember(2026)) harRett true
+                }
+                opplysning(Søknadstidspunkt.prøvingsdato) {
+                    fra(7.september(2026)) til 17.desember(2026) verdi 7.september(2026)
+                    fra(18.desember(2026)) verdi 18.desember(2026)
+                }
+                opplysning(Alderskrav.kravTilAlder) {
+                    fra(7.september(2026)) til 17.desember(2026) verdi true
+                    fra(18.desember(2026)) verdi true
+                }
+                opplysning(Utestengning.oppfyllerKravetTilIkkeUtestengt) {
+                    fra(7.september(2026)) til 17.desember(2026) verdi true
+                    fra(18.desember(2026)) verdi true
+                }
+                opplysning(TapAvArbeidsinntektOgArbeidstid.kravTilTapAvArbeidsinntektOgArbeidstid) {
+                    fra(7.september(2026)) til 17.desember(2026) verdi true
+                    fra(18.desember(2026)) verdi true
+                }
+                opplysning(Opphold.oppfyllerKravetTilOpphold) {
+                    fra(7.september(2026)) til 16.desember(2026) verdi true
+                    fra(17.desember(2026)) verdi true
+                }
+                opplysning(ReellArbeidssøker.kravTilArbeidssøker) {
+                    fra(7.september(2026)) til 22.september(2026) verdi true
+                    fra(23.september(2026)) til 17.desember(2026) verdi false
+                    fra(18.desember(2026)) verdi true
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `gjenopptak etter flyttet ønsket dato henter ønsket dato for ny søknad`() {
+        nyttScenario {
+            inntektSiste12Mnd = 500000
+        }.test {
+            person.søkDagpenger(8.september(2026))
+            val førsteSøknadId = person.sisteSøknadId
+            behovsløsere.løsTilForslag()
+            saksbehandler.leggTilOpplysning(
+                Søknadstidspunkt.søknadIdOpplysningstype,
+                førsteSøknadId.toString(),
+                "Flytter første søknad bakover",
+                Gyldighetsperiode(7.september(2026)),
+            )
+            behovsløsere.løsTilForslag()
+            saksbehandler.leggTilOpplysning(
+                Søknadstidspunkt.ønsketdato,
+                7.september(2026),
+                "Flytter ønsket dato bakover",
+                Gyldighetsperiode(7.september(2026)),
+            )
+            behovsløsere.løsTilForslag()
+            saksbehandler.leggTilOpplysning(
+                RegistrertArbeidssøker.oppyllerKravTilRegistrertArbeidssøker,
+                true,
+                "Registrert som arbeidssøker fra 07.09",
+                Gyldighetsperiode(7.september(2026)),
+            )
+            behovsløsere.løsTilForslag()
+            saksbehandler.leggTilOpplysning(
+                Søknadstidspunkt.prøvingsdato,
+                7.september(2026),
+                "Flytter prøvingsdato bakover",
+                Gyldighetsperiode(7.september(2026)),
+            )
+            behovsløsere.løsTilForslag()
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+
+            saksbehandler.omgjørBehandling(23.september(2026))
+            saksbehandler.leggTilOpplysning(
+                kanJobbeHvorSomHelst,
+                false,
+                "Kan ikke jobbe i hele Norge",
+                Gyldighetsperiode(23.september(2026)),
+            )
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+
+            person.søkGjenopptak(18.desember(2026))
+            behovsløsere.løsTilForslag() shouldContain "ØnskerDagpengerFraDato"
         }
     }
 }

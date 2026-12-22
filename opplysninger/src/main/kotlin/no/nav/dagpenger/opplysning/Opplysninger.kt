@@ -228,6 +228,8 @@ class Opplysninger private constructor(
             Filter.Egne -> indeks.kunEgne
         }
 
+    fun maskér(maskering: Maskering) = indeks.installer(maskering)
+
     fun baserPå(tidligereOpplysninger: Opplysninger?) = Opplysninger(id, egne, tidligereOpplysninger)
 
     // Rådata slik de er lagt til, uten utflating. Det er dette som skal persisteres.

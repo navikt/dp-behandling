@@ -50,6 +50,14 @@ class Regelsett internal constructor(
         regler.flatMap { it.value.getAll() }.filterIsInstance<Ekstern<*>>().map { it.produserer }
     }
 
+    // Hvilke opplysninger dette regelsettet utleder direkte fra [grunnlag], uavhengig av regelverksdato
+    fun produsererAvhengigAv(grunnlag: Opplysningstype<*>): Set<Opplysningstype<*>> =
+        regler
+            .flatMap { it.value.getAll() }
+            .filter { grunnlag in it.avhengerAv }
+            .map { it.produserer }
+            .toSet()
+
     // Returnerer regler som er gyldige for en gitt dato
     fun regler(forDato: LocalDate = LocalDate.MIN) = regler.map { it.value.get(forDato) }.toList()
 

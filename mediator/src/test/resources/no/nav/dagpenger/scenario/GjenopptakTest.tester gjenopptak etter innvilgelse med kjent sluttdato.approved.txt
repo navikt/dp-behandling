@@ -52,11 +52,11 @@ Behandling endret tilstand til: UnderBehandling
 Behandling endret tilstand til: Ferdig
 Laget avklaring om GjenopptakBehandling
 Laget avklaring om HarTilleggsopplysninger
+Laget avklaring om BeregnetArbeidstid
 Opprettet ny behandling
 Behandling endret tilstand til: UnderBehandling
 melding: søknadsbehandling_opprettet
 Behov:
-- AndreØkonomiskeYtelser
 - BostedslandErNorge
 - HelseTilAlleTyperJobb
 - KanJobbeDeltid
@@ -74,6 +74,7 @@ Behov:
 Laget avklaring om HattLukkedeSakerSiste8Uker
 Laget avklaring om MuligGjenopptak
 Behov:
+- AndreØkonomiskeYtelser
 - BarnetilleggV2
 - ErUtestengt
 - Foreldrepenger

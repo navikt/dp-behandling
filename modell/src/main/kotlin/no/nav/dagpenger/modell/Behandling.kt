@@ -98,7 +98,10 @@ class Behandling private constructor(
     private val forretningsprosess = behandler.forretningsprosess
     val regelverk get() = forretningsprosess.regelverk.navn
     val opprettetAv get() = behandler.opprettetAv
-    val opplysninger: Opplysninger = gjeldendeOpplysninger.baserPå(tidligereOpplysninger)
+    val opplysninger: Opplysninger =
+        gjeldendeOpplysninger.baserPå(tidligereOpplysninger).also { opplysninger ->
+            forretningsprosess.maskeringer().forEach { opplysninger.maskér(it) }
+        }
 
     private val regelkjøring: Regelkjøring
         get() =
