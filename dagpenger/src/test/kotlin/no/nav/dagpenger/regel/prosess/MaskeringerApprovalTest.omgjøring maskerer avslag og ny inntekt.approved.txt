@@ -1,0 +1,334 @@
+AvslagMaskering
+Leser fra: []
+Maskerer 316 av 339 opplysninger:
+- 6 ganger grunnbeløp
+- 90% av grunnlag for dagpenger
+- Aldersgrense
+- Andel av dagsats med barnetillegg som overstiger maks andel av dagpengegrunnlaget
+- Andel av dagsats uten barnetillegg avkortet til maks andel av dagpengegrunnlaget
+- Antall G for krav til 12 mnd arbeidsinntekt
+- Antall G for krav til 36 mnd arbeidsinntekt
+- Antall G som gis som grunnlag ved verneplikt
+- Antall arbeidsdager per uke
+- Antall arbeidsdager per år
+- Antall barn som gir rett til barnetillegg
+- Antall bortfallsdager som er forbrukt
+- Antall bortfallsdager som gjenstår
+- Antall dager med sanksjon
+- Antall dager med sanksjon som er forbrukt
+- Antall dager med sanksjon som gjenstår
+- Antall dager med tidsbegrenset bortfall
+- Antall dager som er forbrukt
+- Antall dager som gjenstår
+- Antall dager som skal regnes med i hver uke
+- Antall dager som skal regnes som en uke ved permittering
+- Antall dagers frist for å registrere seg i vertsland
+- Antall dagsats for egenandel
+- Antall fritaksperiodedager som er forbrukt
+- Antall fritaksperiodedager som gjenstår
+- Antall gjenstående dager for å kunne gjenoppta
+- Antall stønadsdager
+- Antall stønadsuker
+- Antall stønadsuker (stønadsperiode)
+- Antall timer arbeidstiden skal samordnes mot
+- Antall uker med arbeid for nytt grunnlag
+- Antall uker med sanksjon
+- Antall uker med tidsbegrenset bortfall
+- Antall år i 36 måneder
+- Antas å føre til selvforsørgelse
+- Arbeidsdag
+- Arbeidsdag hvor bruker har vært permittert
+- Arbeidsgiverperiode I: arbeidsdager med lønnsplikt etter permitteringslønnsloven § 3
+- Arbeidsgivers rapporteringsfrist
+- Arbeidsinntekt er over kravet for siste 12 måneder
+- Arbeidsinntekt er over kravet for siste 36 måneder
+- Arbeidsinntekt siste 12 måneder
+- Arbeidsinntekt siste 36 måneder
+- Arbeidstidsreduksjonen er ikke brukt tidligere i en full stønadsperiode
+- Arbeidstimer på en arbeidsdag
+- Avbruddet har vart i 12 uker eller mer
+- Avbruddet skyldes arbeid
+- Avkortet inntektperiode 1
+- Avkortet inntektperiode 2
+- Avkortet inntektperiode 3
+- Avrundet dagsats uten barnetillegg før samordning
+- Avrundet maksimal mulig dagsats avgrenset til 90% av dagpengegrunnlaget
+- Avrundet ukessats med barnetillegg før samordning
+- Barn som gir tillegg
+- Barnetilleggets størrelse i kroner per dag for hvert barn
+- Beløp tilsvarende nedre terskel av G
+- Beregnet antall dager med sanksjon
+- Beregnet antall dager med tidsbegrenset bortfall
+- Beregningsperiode for dagpenger under permittering hos samme arbeidsgiver
+- Beregningsregel: Arbeidstid siste 12 måneder
+- Beregningsregel: Arbeidstid siste 36 måneder
+- Beregningsregel: Arbeidstid siste 6 måneder
+- Beregningsregel: Tapt arbeidstid
+- Bruker er medlem av folketrygden
+- Bruker er registrert etter fristen i vertsland
+- Bruker er registrert i vertsland
+- Bruker er registrert innen fristen i vertsland
+- Bruker er utestengt fra dagpenger
+- Bruker har valgt vernepliktsregler fremfor ordinære dagpengeregler
+- Bruker oppholder seg i Norge
+- Bruker skal ha eksport av dagpenger til EØS-land
+- Brukeren deltar i streik eller er omfattet av lock-out
+- Brukeren er ikke påvirket av streik eller lock-out
+- Brukeren er ledig ved samme bedrift eller arbeidsplass, og blir påvirket av utfallet
+- Brukt beregningsregel
+- Brutto arbeidsinntekt
+- Dag med sanksjon av dagpenger
+- Dag som fører til forbruk av dagpengeperiode
+- Dager med fritaksperiode under permittering
+- Dagpengegrunnlag
+- Dagsats med barnetillegg etter samordning og 90 % regel
+- Dagsats med barnetillegg før samordning
+- Dagsats uten barnetillegg før samordning
+- Dagsats uten barnetillegg samordnet
+- Dato bruker registrerte seg i vertsland
+- Dato eksport skal gjelde fra
+- Dato for gjenopptak av dagpenger
+- Dato permitteringen løper fra
+- Dato søker når maks alder
+- Deltar i arbeidsmarkedstiltak
+- Deltar i grunnskoleopplæring, videregående opplæring og opplæring i grunnleggende ferdigheter
+- Deltar i høyere utdanning
+- Deltar i høyere yrkesfaglig utdanning
+- Deltar i opplæring for innvandrere
+- Deltar på kurs mv
+- Det er godkjent at bruker kun søker arbeid lokalt
+- Det er godkjent at bruker kun søker deltidsarbeid
+- Egenandel
+- Er ilagt sanksjonsperiode ved selvforskyldt arbeidsløshet
+- Er ilagt tidsbegrenset bortfall av dagpenger
+- Et forvaltningsorgan kan omgjøre sitt eget vedtak uten at det er påklaget
+- Etterlønn beløp
+- Faktor for maksimalt mulig grunnlag
+- Faktor for utregning av dagsats etter dagpengegrunnlaget
+- Fastsatt arbeidstid per uke før tap
+- Fastsatt vanlig arbeidstid etter ordinær eller verneplikt
+- Fastsatt vanlig arbeidstid for verneplikt
+- Forbrukt egenandel
+- Foreldrepenger dagsats
+- Foreldrepenger etter lovens kapittel 14
+- Fristdato for å registrere seg i vertsland
+- Fødselsdato
+- Første måned av opptjeningsperiode
+- Første virkedag i avbruddsperiode
+- Garantilott fra Garantikassen for fiskere beløp
+- Gjennomsnittlig inntekt etter avkortning og oppjustering siste 36 måneder
+- Gjenstående egenandel
+- Godkjent næringsfaglig vurdering
+- Godkjent unntak for utdanning eller opplæring?
+- Grunnbeløp
+- Grunnbeløp for grunnlag
+- Grunnlag for verneplikt hvis kravet er oppfylt
+- Grunnlag fra valgt kilde
+- Grunnlag som gis ved verneplikt
+- Grunnlag ved ordinære dagpenger
+- Grunnlaget for verneplikt er høyere enn dagpengegrunnlaget
+- Har avkortet grunnlag
+- Har avkortet grunnlaget i periode 1
+- Har avkortet grunnlaget i periode 2
+- Har avkortet grunnlaget i periode 3
+- Har barnetillegg
+- Har fått nytt grunnlag etter opphold
+- Har gitt alle nødvendige opplysninger?
+- Har gitt fullstendige og riktige opplysninger
+- Har gjenstående periode av dagpenger
+- Har helsemessige begrensninger og kan ikke ta alle typer arbeid
+- Har ikke krav på lønn fra arbeidsgiver
+- Har meldt seg i tide
+- Har meldt seg via meldekort
+- Har periode igjen å gjenoppta
+- Har rett til ordinære dagpenger uten arbeidsforhold
+- Har samordnet
+- Har satt frem skriftlig søknad
+- Har startet forbruk av stønadsperiode
+- Har svart ja på spørsmål om utdanning eller opplæring
+- Har svart nei på spørsmål om utdanning eller opplæring
+- Har søkt innen fristen for gjenopptak
+- Holder tilbake opplysninger som er viktige for rettigheter eller plikter etter denne loven
+- Hvor mange prosent av G skal brukes som terskel ved samordning
+- Ikke selvforskyldt arbeidsledig
+- Ingen dager med sanksjon
+- Ingen dager med tidsbegrenset bortfall
+- Ingen egenandel
+- Innenfor fritaksperioden for tap av arbeidsinntekt
+- Inntekt etter avkortning og oppjustering siste 12 måneder
+- Inntekt siste 36 måneder
+- Inntektperiode 1
+- Inntektperiode 2
+- Inntektperiode 3
+- Inntektskrav for siste 12 måneder
+- Inntektskrav for siste 36 måneder
+- Inntektsopplysninger
+- Kort dagpengeperiode
+- Krav til prosentvis tap av arbeidstid
+- Krav til prosentvis tap av arbeidstid ved permittering fra fiskeindustrien
+- Kravet til antall uker før gjenopptak
+- Kravet til opphold i Norge er oppfylt
+- Lang dagpengeperiode
+- Lovfestet fritaksperiode under permittering
+- Lovpålagt rapporteringsfrist for A-ordningen
+- Maks antall perioder en kan ha påfølgende tap av arbeidstid
+- Maks lengde på opptjeningsperiode
+- Maksimal mulig dagsats avgrenset til 90% av dagpengegrunnlaget
+- Maksimal vanlig arbeidstid
+- Maksimalt mulig grunnlag avgrenset til 90% av dagpengegrunnlaget
+- Medlem har reduserte ytelser fra folketrygden (Samordning)
+- Meldedato
+- Meldeperiode
+- Minste mulige ukessats som som kan brukes
+- Mot bedre vitende har gitt uriktige opplysninger
+- Mottar etterlønn
+- Mottar garantilott fra Garantikassen for fiskere.
+- Mottar pensjon fra en offentlig tjenestepensjonsordning
+- Mottar redusert uførepensjon fra offentlig pensjonsordning
+- Mottar vartpenger
+- Mottar ventelønn
+- Ny arbeidstid per uke
+- Ny virksomhet
+- Nytt dagpengegrunnlag er høyere enn forrige grunnlag
+- Omsorgspenger dagsats
+- Omsorgspenger etter lovens kapittel 9
+- Oppfyller krav til ikke utestengt
+- Oppfyller krav til utdanning eller opplæring
+- Oppfyller kravene til tre meldeperioder uten tilstrekkelig tap av arbeidstid
+- Oppfyller kravet for gjenopptak av stønadsperiode
+- Oppfyller kravet på unntak for utdanning eller opplæring
+- Oppfyller kravet til alder
+- Oppfyller kravet til framsatt søknad
+- Oppfyller kravet til heltid- og deltidsarbeid
+- Oppfyller kravet til medlemskap
+- Oppfyller kravet til minsteinntekt
+- Oppfyller kravet til mobilitet
+- Oppfyller kravet til opphold i Norge eller unntak
+- Oppfyller kravet til permittering
+- Oppfyller kravet til permittering i fiskeindustrien
+- Oppfyller kravet til tapt arbeidstid i perioden
+- Oppfyller kravet til verneplikt
+- Oppfyller kravet til å ta ethvert arbeid
+- Oppfyller kravet til å være arbeidsfør
+- Oppfyller kravet til å være registrert som arbeidssøker
+- Oppfyller meldeplikt
+- Oppfyller unntak for opphold i Norge
+- Oppfyller vilkårene til etablering av egen virksomhet
+- Oppfyller vilkåret om eksport av dagpenger til EØS-land
+- Oppfyller vilkåret om tap av arbeidsinntekt og arbeidstid
+- Oppfyller vilkåret om tap av arbeidstid
+- Oppfyller vilkåret om å ikke motta andre fulle ytelser
+- Oppfyller vilkåret til tap av arbeidsinntekt
+- Oppgitt andre ytelser utenfor NAV i søknaden
+- Oppjustert inntekt
+- Opplæringspenger dagsats
+- Opplæringspenger etter lovens kapittel 9
+- Ordinære dagpenger
+- Ordinært krav til prosentvis tap av arbeidstid
+- Over 50 prosent eierandel i virksomheten
+- Over terskel for 12 måneder
+- Over terskel for 36 måneder
+- Penger som skal utbetales
+- Penger som skal utbetales for perioden
+- Pensjon fra en offentlig tjenestepensjonsordning beløp
+- Periode som gis ved permittering fra fiskeindustrien
+- Periode som gis ved verneplikt
+- Permitteringen er midlertidig driftsinnskrenkning eller driftsstans
+- Permitteringen fra fiskeindustrien er midlertidig driftsinnskrenkning eller driftsstans
+- Pleiepenger dagsats
+- Pleiepenger etter lovens kapittel 9
+- Prosentfaktor
+- Reell arbeidssøker
+- Registrert som arbeidssøker
+- Rettighetstype
+- Samordnet dagsats er større enn 0
+- Samordnet dagsats med barnetillegg
+- Samordnet dagsats uten barnetillegg
+- Samordnet fastsatt arbeidstid
+- Samordnet ukessats med ytelser utenfor folketrygden
+- Samordnet ukessats uten barnetillegg
+- Siste antall bortfallsdager som gjenstår
+- Siste antall dager med sanksjon som gjenstår
+- Siste antall dager som gjenstår
+- Siste antall fritaksperiodedager som gjenstår
+- Siste avsluttende kalendermåned
+- Siste dag med forbruk
+- Siste dag med forbruk av bortfall
+- Siste dag med forbruk av sanksjon
+- Siste dato for dagpenger under etablering
+- Siste forbruksdato
+- Siste forbruksdato av fritaksperiode
+- Siste mulige dag bruker kan oppfylle alderskrav
+- Siste mulige dato for gjenopptak
+- Skal eksport vurderes
+- Skal etablering vurderes
+- Skal gjenopptak vurderes
+- Skal grunnlaget beregnes på nytt etter avbrudd
+- Skal reell arbeidssøker vurderes
+- Skal samordnes med ytelser utenfor folketrygden
+- Skal vedtaket omgjøres etter forvaltningsloven § 35?
+- Skal verneplikt vurderes
+- Snittinntekt siste 36 måneder
+- Stønadsuker basert på minsteinntekt
+- Stønadsuker når kravet til minste arbeidsinntekt ikke er oppfylt
+- Stønadsuker ved siste 12 måneder
+- Stønadsuker ved siste 36 måneder
+- Sum andre ytelser
+- Sum av arbeidede timer
+- Sum av barnetillegg
+- Sum av fastsatt vanlig arbeidstid
+- Sum av ytelser utenfor folketrygden
+- Sum hvis Uføre ikke skal samordnes
+- Svangerskapspenger dagsats
+- Svangerskapspenger etter lovens kapittel 14
+- Sykepenger dagsats
+- Sykepenger etter lovens kapittel 8
+- Søknadstidspunkt
+- Tellende inntekt
+- Terskel for 12 måneder
+- Terskel for 36 måneder
+- Terskel for hvor mye arbeid som kan utføres samtidig med dagpenger
+- Terskelfaktor for 12 måneder
+- Terskelfaktor for 36 måneder
+- Tidligste dato for opphold på 12 uker eller mer
+- Tre ganger dagsats
+- Uavkortet grunnlag siste 12 mnd
+- Uavkortet grunnlag siste 36 mnd
+- Uavrundet grunnlag
+- Uføre dagsats
+- Uførebeløp som skal samordnes
+- Uførepensjon fra offentlig pensjonsordning beløp
+- Uføretrygd etter lovens kapittel 12
+- Uføretrygden er gitt med virkningstidspunkt i inneværende år eller innenfor de to siste kalenderår
+- Ukessats med barnetillegg etter samordning
+- Ukessats trukket ned for ytelser utenfor folketrygden
+- Utbetalt inntekt periode 1
+- Utbetalt inntekt periode 2
+- Utbetalt inntekt periode 3
+- Uten rimelig grunn unnlater å etterkomme pålegg som er gitt med hjemmel i denne loven
+- Utfall etter samordning
+- Vartpenger beløp
+- Ventelønn beløp
+- Villig til å jobbe minimum arbeidstid
+- a. Endringen ikke er til skade for noen som vedtaket retter seg mot eller direkte tilgodeser
+- b. underretning om vedtaket ikke er kommet fram til vedkommende og vedtaket heller ikke er offentlig kunngjort
+- c. vedtaket må anses ugyldig
+- Årsaken til permitteringen er godkjent
+- Årsaken til permitteringen fra fiskeindustrien er godkjent
+- Ønsker dagpenger ved framsatt søknad
+- Ønsker å være registrert som arbeidssøker
+
+NyInntektMaskering
+Leser fra: [Inntektsopplysninger]
+Maskerer 11 av 339 opplysninger:
+- Antall G for krav til 12 mnd arbeidsinntekt
+- Antall G for krav til 36 mnd arbeidsinntekt
+- Arbeidsinntekt er over kravet for siste 12 måneder
+- Arbeidsinntekt er over kravet for siste 36 måneder
+- Arbeidsinntekt siste 12 måneder
+- Arbeidsinntekt siste 36 måneder
+- Brutto arbeidsinntekt
+- Grunnbeløp
+- Inntektskrav for siste 12 måneder
+- Inntektskrav for siste 36 måneder
+- Oppfyller kravet til minsteinntekt

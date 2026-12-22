@@ -1,0 +1,24 @@
+SøknadMaskering
+Leser fra: [Prøvingsdato, søknadId]
+Maskerer 21 av 339 opplysninger:
+- Barn fra register/søknad/saksbehandler
+- Beregnet vanlig arbeidstid per uke før tap
+- Bostedsland er Norge
+- Bruker har oppgitt verneplikt i søknaden
+- Bruker oppgir selvforskyldt arbeidsløshet
+- Brukeren er under utdanning eller opplæring
+- Forskutterte lønnsgarantimidler i form av dagpenger
+- Har krav på lønn fra arbeidsgiver
+- Har rett til ordinære dagpenger gjennom arbeidsforhold
+- Kan jobbe heltid og deltid
+- Kan jobbe i hele Norge
+- Kan ta alle typer arbeid
+- Minimum vanlig arbeidstid
+- Prøvingsdato
+- Skal permittering vurderes
+- Skal permittert fra fiskeindustrien vurderes
+- Søknadsdato
+- Villig til å bytte yrke
+- Vurder rett fra og med
+- Ønsker dagpenger fra dato
+- Ønsket arbeidstid
