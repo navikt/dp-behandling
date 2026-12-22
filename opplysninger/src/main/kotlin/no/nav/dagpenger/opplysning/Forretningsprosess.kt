@@ -67,6 +67,8 @@ abstract class Forretningsprosess(
 
     fun registrer(handler: ProsessPlugin) = plugins.add(handler)
 
+    fun maskeringer(): List<Maskering> = plugins.flatMap { it.maskeringer() }
+
     override fun kjørMigreringer(kontekst: Prosesskontekst) {
         tracer.medSpan("forretningsprosess.kjørMigreringer", mapOf("prosess" to navn)) {
             try {
@@ -109,6 +111,9 @@ abstract class Forretningsprosess(
 }
 
 interface ProsessPlugin : Aktivitetskontekst {
+    /** Maskeringer som gjelder så lenge behandlingen kjører under denne prosessen. Utledes på nytt hver gang behandlingen lastes. */
+    fun maskeringer(): List<Maskering> = emptyList()
+
     fun underOpprettelse(kontekst: Prosesskontekst) {}
 
     fun etterRegelkjøring(kontekst: Prosesskontekst) {}
