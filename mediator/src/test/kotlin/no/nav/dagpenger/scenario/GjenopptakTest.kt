@@ -553,7 +553,6 @@ class GjenopptakTest {
             inntektSiste12Mnd = 500000
         }.test {
             person.søkDagpenger(21.juni(2018))
-
             behovsløsere.løsTilForslag()
 
             saksbehandler.leggTilOpplysning(
@@ -580,6 +579,15 @@ class GjenopptakTest {
             person.sendInnMeldekort(1)
             meldekortBatch(markerFerdig = true)
 
+            behandlingsresultat(2) {
+                val (ny, arvet) =
+                    opplysninger
+                        .flatMap { it["perioder"] }
+                        .partition { it["opprinnelse"].asString() == Periodestatus.Ny.toString() }
+                ny.size shouldBe 230
+                arvet.size shouldBe 235
+            }
+
             // Gjenoppta
             person.søkGjenopptak(23.august(2018))
             behovsløsere.løsTilForslag()
@@ -587,9 +595,10 @@ class GjenopptakTest {
             behandlingsresultatForslag {
                 with(opplysninger(Søknadstidspunkt.prøvingsdato)) {
                     this shouldHaveSize 2
+                    this[1].verdi.verdi shouldBe 23.august(2018).toString()
                 }
                 opplysning(oppholdINorge) {
-                    fra(21.juni(2018)) til 22.august(2018) verdi true
+                    fra(21.juni(2018)) til 25.juni(2018) verdi true
                     fra(23.august(2018)) verdi true
                 }
                 opplysning(Rettighetstype.skalGjenopptakVurderes) {
