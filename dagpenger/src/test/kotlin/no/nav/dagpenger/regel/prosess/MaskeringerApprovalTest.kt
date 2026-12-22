@@ -10,7 +10,7 @@ class MaskeringerApprovalTest {
     fun `søknadsopplysninger maskeres ved ny søknad`() = Approvals.verify(maskeringer(SøknadsopplysningerPlugin()))
 
     @Test
-    fun `omgjøring maskerer avslag og ny inntekt`() = Approvals.verify(maskeringer(OmgjøringMaskeringPlugin()))
+    fun `omgjøring maskerer avslag`() = Approvals.verify(maskeringer(OmgjøringMaskeringPlugin()))
 
     private fun maskeringer(plugin: ProsessPlugin): String {
         val alle = RegelverkDagpenger.produserer.sortedBy { it.navn }
