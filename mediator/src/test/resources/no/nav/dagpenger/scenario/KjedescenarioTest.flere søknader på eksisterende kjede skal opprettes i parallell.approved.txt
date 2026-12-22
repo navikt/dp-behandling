@@ -47,7 +47,6 @@ Behandling endret tilstand til: Ferdig
 melding: søknadsbehandling_ferdig
 Laget avklaring om GjenopptakBehandling
 Laget avklaring om HarTilleggsopplysninger
-Laget avklaring om BeregnetArbeidstid
 Opprettet ny behandling
 Behandling endret tilstand til: UnderBehandling
 melding: søknadsbehandling_opprettet
@@ -83,7 +82,6 @@ Behandling endret tilstand til: ForslagTilVedtak
 Behandling endret tilstand til: TilGodkjenning
 Laget avklaring om GjenopptakBehandling
 Laget avklaring om HarTilleggsopplysninger
-Laget avklaring om BeregnetArbeidstid
 Opprettet ny behandling
 Behandling endret tilstand til: UnderBehandling
 melding: søknadsbehandling_opprettet
@@ -119,7 +117,6 @@ Behandling endret tilstand til: ForslagTilVedtak
 Behandling endret tilstand til: TilGodkjenning
 Laget avklaring om GjenopptakBehandling
 Laget avklaring om HarTilleggsopplysninger
-Laget avklaring om BeregnetArbeidstid
 Opprettet ny behandling
 Behandling endret tilstand til: UnderBehandling
 melding: søknadsbehandling_opprettet

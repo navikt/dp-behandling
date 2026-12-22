@@ -1,6 +1,7 @@
 package no.nav.dagpenger.regel.prosess
 
 import io.kotest.matchers.collections.shouldContain
+import io.kotest.matchers.collections.shouldNotContain
 import io.kotest.matchers.shouldBe
 import no.nav.dagpenger.dato.januar
 import no.nav.dagpenger.opplysning.Faktum
@@ -90,7 +91,7 @@ class SøknadMaskeringTest {
         avhengigeAvSøknadId shouldContain Søknadstidspunkt.søknadsdato
         avhengigeAvSøknadId shouldContain Søknadstidspunkt.tidligsteVurderingsdato
         avhengigeAvSøknadId shouldContain ønsketdato
-        avhengigeAvSøknadId shouldContain TapAvArbeidsinntektOgArbeidstid.beregnetArbeidstid
+        avhengigeAvSøknadId shouldNotContain TapAvArbeidsinntektOgArbeidstid.beregnetArbeidstid
         avhengigeAvSøknadId shouldContain ReellArbeidssøker.minimumVanligArbeidstid
     }
 }

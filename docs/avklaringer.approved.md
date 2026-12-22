@@ -36,7 +36,7 @@ Barn må godkjennes om de skal gi barnetillegg. Sjekk hvilke barn som skal gi ba
 Sjekk om vanlig arbeidstid er korrekt og at det er brukt riktig beregningsregel. <br>Du må også sjekke om ny vanlig arbeidstid er korrekt.
 
 ### Tilknyttet regelsett
-- [§ 4-3. Tap av arbeidsinntekt og arbeidstid](./opplysninger.approved.md#-4-3-tap-av-arbeidsinntekt-og-arbeidstid)
+- [§ 4-3. Beregning av arbeidstid](./opplysninger.approved.md#-4-3-beregning-av-arbeidstid)
 ### Opplysninger avklaringen ser på
 - Beregnet vanlig arbeidstid per uke før tap
 
@@ -475,10 +475,7 @@ Søker har søkt om gjenopptak.
 Kun én beregningsregel kan være gyldig til enhver tid. <br>Velg en av "Arbeidstid siste 6 måneder", "Arbeidstid siste 12 måneder" eller "Arbeidstid siste 36 måneder".
 
 ### Tilknyttet regelsett
-- [§ 4-3. Tap av arbeidsinntekt og arbeidstid](./opplysninger.approved.md#-4-3-tap-av-arbeidsinntekt-og-arbeidstid)
-### Opplysninger avklaringen ser på
-- Beregnet vanlig arbeidstid per uke før tap
-
+- [§ 4-3. Beregning av arbeidstid](./opplysninger.approved.md#-4-3-beregning-av-arbeidstid)
 ---
 ## Bruker er utestengt
 - **Kode:** `Utestengt`
