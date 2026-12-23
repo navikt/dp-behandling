@@ -28,6 +28,7 @@ internal fun Behandling.VedtakOpplysninger.tilBehandlingsresultatDTO(ident: Stri
             behandlingskjedeId = behandlingskjedeId,
             behandletHendelse = behandlingAv.tilHendelseDTO(),
             rettighetsperioder = rettighetsperioder(),
+            rettighetsgrunnlag = rettighetsgrunnlag(),
             opplysninger =
                 opplysningSet.somOpplysningperiode { type, opplysninger ->
                     OpplysningerDTO(

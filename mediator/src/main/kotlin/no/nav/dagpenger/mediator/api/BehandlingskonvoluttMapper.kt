@@ -26,6 +26,7 @@ import no.nav.dagpenger.api.behandling.models.PeriodeVerdiDTO
 import no.nav.dagpenger.api.behandling.models.RegelDTO
 import no.nav.dagpenger.api.behandling.models.RegelsettMetaDTO
 import no.nav.dagpenger.api.behandling.models.RegelsettTypeDTO
+import no.nav.dagpenger.api.behandling.models.RettighetsgrunnlagDTO
 import no.nav.dagpenger.api.behandling.models.RettighetsperiodeDTO
 import no.nav.dagpenger.api.behandling.models.SaksbehandlerDTO
 import no.nav.dagpenger.api.behandling.models.TekstVerdiDTO
@@ -228,6 +229,16 @@ internal fun Behandling.VedtakOpplysninger.rettighetsperioder(): List<Rettighets
         )
     }
 }
+
+internal fun Behandling.VedtakOpplysninger.rettighetsgrunnlag(): List<RettighetsgrunnlagDTO> =
+    behandlingAv.forretningsprosess.regelverk.rettighetsgrunnlag(opplysninger).map {
+        RettighetsgrunnlagDTO(
+            grunnlag = it.grunnlag.navn,
+            fraOgMed = it.fraOgMed,
+            tilOgMed = it.tilOgMed.tilApiDato(),
+            opprinnelse = it.endret.tilOpprinnelseDTO(),
+        )
+    }
 
 internal fun Boolean.tilOpprinnelseDTO() =
     when (this) {

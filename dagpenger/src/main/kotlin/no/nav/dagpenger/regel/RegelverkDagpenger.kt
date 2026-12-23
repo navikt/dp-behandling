@@ -126,6 +126,7 @@ val RegelverkDagpenger =
         Vanligarbeidstid.regelsett,
         Verneplikt.regelsett,
         VernepliktFastsetting.regelsett,
+        rettighetsgrunnlagberegning = ::dagpengerRettighetsgrunnlag,
     )
 
 fun oppfyllerKravetTilMinsteinntektEllerVerneplikt(opplysninger: LesbarOpplysninger): Boolean =
