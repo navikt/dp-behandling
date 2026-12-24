@@ -4,6 +4,6 @@ plugins {
 }
 
 dependencies {
-    api("com.fasterxml.uuid:java-uuid-generator:5.2.0")
+    api("com.fasterxml.uuid:java-uuid-generator:5.2.1")
     testImplementation(libs.kotest.assertions.core)
 }
