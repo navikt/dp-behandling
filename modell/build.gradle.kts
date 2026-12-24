@@ -8,7 +8,7 @@ dependencies {
     implementation(project(":avklaring"))
     implementation(project(":uuid-v7"))
 
-    api("com.fasterxml.uuid:java-uuid-generator:5.2.0")
+    api("com.fasterxml.uuid:java-uuid-generator:5.2.1")
     api("no.nav.dagpenger:aktivitetslogg:20261211.52.ff3fc7")
 
     implementation(libs.kotlin.logging)
