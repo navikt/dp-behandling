@@ -46,6 +46,10 @@ fun interface Rettighetsperiodeberegning {
     fun rettighetsperioder(opplysninger: LesbarOpplysninger): List<Rettighetsperiode>
 }
 
+fun interface Rettighetsgrunnlagberegning {
+    fun rettighetsgrunnlag(opplysninger: LesbarOpplysninger): List<Rettighetsgrunnlagperiode>
+}
+
 fun interface Utbetalingsberegning {
     fun utbetalinger(opplysninger: LesbarOpplysninger): List<Utbetaling>
 }
@@ -85,6 +89,7 @@ class Regelverk(
     private val kanOppfriskes: (Opplysningstype<*>) -> Boolean = { false },
     private val opplysningMigrering: OpplysningMigrering = OpplysningMigreringer(),
     vararg regelsett: Regelsett,
+    private val rettighetsgrunnlagberegning: Rettighetsgrunnlagberegning = Rettighetsgrunnlagberegning { emptyList() },
 ) : OpplysningMigrering {
     private val produsent = regelsett.flatMap { rs -> rs.produserer.map { it to rs } }.toMap()
     val produserer = regelsett.flatMap { it.produserer }.toSet()
@@ -145,6 +150,8 @@ class Regelverk(
 
     fun rettighetsperioder(opplysninger: LesbarOpplysninger) = rettighetsperiodeberegning.rettighetsperioder(opplysninger)
 
+    fun rettighetsgrunnlag(opplysninger: LesbarOpplysninger) = rettighetsgrunnlagberegning.rettighetsgrunnlag(opplysninger)
+
     fun utbetalinger(opplysninger: LesbarOpplysninger) = utbetalingsberegning.utbetalinger(opplysninger)
 
     fun avgjørelse(opplysninger: LesbarOpplysninger) = avgjørelsesberegning.avgjørelse(opplysninger)
@@ -194,6 +201,25 @@ data class Rettighetsperiode(
 ) : Comparable<Rettighetsperiode> {
     override fun compareTo(other: Rettighetsperiode): Int = fraOgMed.compareTo(other.fraOgMed)
 }
+
+/**
+ * Hva retten bygger på. Hvilke grunnlag som finnes bestemmes av hvert enkelt regelverk,
+ * som implementerer dette grensesnittet (typisk som en enum).
+ */
+interface Rettighetsgrunnlag {
+    val navn: String
+}
+
+/**
+ * Perioden et rettighetsgrunnlag gjelder for. Grunnlagene har sine egne perioder, som ikke trenger å
+ * følge grensene til [Rettighetsperiode]: flere kan gjelde samtidig, og de kan starte og slutte midt i en rettighetsperiode.
+ */
+data class Rettighetsgrunnlagperiode(
+    val grunnlag: Rettighetsgrunnlag,
+    val fraOgMed: LocalDate,
+    val tilOgMed: LocalDate,
+    val endret: Boolean,
+)
 
 data class Utbetaling(
     val meldeperiode: String,

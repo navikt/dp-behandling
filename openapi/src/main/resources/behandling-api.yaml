@@ -1208,6 +1208,7 @@ components:
         - automatisk
         - ident
         - rettighetsperioder
+        - rettighetsgrunnlag
         - opprettet
         - sistEndret
       properties:
@@ -1234,6 +1235,10 @@ components:
           type: array
           items:
             $ref: '#/components/schemas/Rettighetsperiode'
+        rettighetsgrunnlag:
+          type: array
+          items:
+            $ref: '#/components/schemas/Rettighetsgrunnlag'
         opprettet:
           type: string
           format: date-time
@@ -2039,6 +2044,27 @@ components:
         harRett:
           description: Om brukeren har rett på dagpenger i denne perioden
           type: boolean
+        opprinnelse:
+          $ref: '#/components/schemas/Opprinnelse'
+
+    Rettighetsgrunnlag:
+      description: >
+        Perioden et rettighetsgrunnlag gjelder for. Periodene er uavhengige av rettighetsperiodene: flere grunnlag kan
+        gjelde samtidig, og de kan starte og slutte midt i en rettighetsperiode.
+      type: object
+      required:
+        - grunnlag
+        - fraOgMed
+      properties:
+        grunnlag:
+          description: Hva retten bygger på. Verdiene bestemmes av regelverket, f.eks. Ordinær, Verneplikt eller Utdanning for dagpenger
+          type: string
+        fraOgMed:
+          type: string
+          format: date
+        tilOgMed:
+          type: string
+          format: date
         opprinnelse:
           $ref: '#/components/schemas/Opprinnelse'
 

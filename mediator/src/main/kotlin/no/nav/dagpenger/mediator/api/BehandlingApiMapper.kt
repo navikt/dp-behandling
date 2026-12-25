@@ -149,6 +149,7 @@ internal fun Behandling.tilBehandlingDTO(): BehandlingDTO =
             behandlingskjedeId = behandlingskjedeId,
             behandletHendelse = behandler.tilHendelseDTO(),
             rettighetsperioder = behandlingsresultat.rettighetsperioder(),
+            rettighetsgrunnlag = behandlingsresultat.rettighetsgrunnlag(),
             kreverTotrinnskontroll = this.kreverTotrinnskontroll(),
             tilstand = tilstand().tilTilstandDTO(),
             avklaringer = this.avklaringer().map { it.tilAvklaringDTO() },
