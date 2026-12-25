@@ -12,6 +12,7 @@ import no.nav.dagpenger.opplysning.Ytelsestype
 import no.nav.dagpenger.regel.migrering.SisteForbruksdagMigrering
 import no.nav.dagpenger.regel.migrering.SisteGjenståendeDagerMigrering
 import no.nav.dagpenger.regel.regelsett.beregning.Beregning
+import no.nav.dagpenger.regel.regelsett.fastsetting.BeregnetArbeidstidFastsetting
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag
 import no.nav.dagpenger.regel.regelsett.fastsetting.Dagpengegrunnlag.grunnbeløpForDagpengeGrunnlag
 import no.nav.dagpenger.regel.regelsett.fastsetting.DagpengenesStørrelse
@@ -86,6 +87,7 @@ val RegelverkDagpenger =
         opplysningMigrering = regelverkDagpenger,
         Alderskrav.regelsett,
         Beregning.regelsett,
+        BeregnetArbeidstidFastsetting.regelsett,
         Dagpengegrunnlag.regelsett,
         DagpengenesStørrelse.regelsett,
         Dagpengeperiode.regelsett,

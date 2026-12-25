@@ -131,6 +131,18 @@ Dette er opplysninger som blir brukt av regelverket.
 |0194881f-9414-7823-8d29-0e25b7feb7ce|Lovpålagt rapporteringsfrist for A-ordningen|Dato|LocalDate|||Intern
 |0194881f-9414-7823-8d29-0e25b7feb7cf|Arbeidsgivers rapporteringsfrist|Dato|LocalDate|||Intern
 |0194881f-9414-7823-8d29-0e25b7feb7d0|Siste avsluttende kalendermåned|Dato|LocalDate|||Resultat
+### § 4-3. Beregning av arbeidstid
+*Type:* Fastsettelse
+#### Avklaringer
+- BeregnetArbeidstid - [Arbeidstid](./avklaringer.approved.md#arbeidstid)
+- TapAvArbeidsinntektOgArbeidstid - [Du må velge kun én beregningsregel for tap av arbeidsinntekt og arbeidstid](./avklaringer.approved.md#du-må-velge-kun-én-beregningsregel-for-tap-av-arbeidsinntekt-og-arbeidstid)
+#### Opplysninger
+|UUID|Beskrivelse|Logisk datatype|Datatype|Behov|Enhet|Rolle|
+|---|---|---|---|---|---|---|
+|0194881f-9435-72a8-b1ce-9575cbc2a764|Beregningsregel: Arbeidstid siste 6 måneder|Boolsk|boolean|||Resultat
+|0194881f-9435-72a8-b1ce-9575cbc2a765|Beregningsregel: Arbeidstid siste 12 måneder|Boolsk|boolean|||Resultat
+|0194881f-9435-72a8-b1ce-9575cbc2a766|Beregningsregel: Arbeidstid siste 36 måneder|Boolsk|boolean|||Resultat
+|0194881f-9435-72a8-b1ce-9575cbc2a767|Beregnet vanlig arbeidstid per uke før tap|Desimaltall|double|| Timer|Resultat
 ### § 21-3. Medlemmets opplysningsplikt
 *Type:* Vilkår
 #### Opplysninger
@@ -139,12 +151,10 @@ Dette er opplysninger som blir brukt av regelverket.
 |01a01e21-17ce-70c4-aac1-d25c30ecfac9|Har gitt alle nødvendige opplysninger?|Boolsk|boolean|||Resultat
 ### § 4-3. Tap av arbeidsinntekt og arbeidstid
 *Type:* Vilkår
-#### Avklaringer
-- TapAvArbeidsinntektOgArbeidstid - [Du må velge kun én beregningsregel for tap av arbeidsinntekt og arbeidstid](./avklaringer.approved.md#du-må-velge-kun-én-beregningsregel-for-tap-av-arbeidsinntekt-og-arbeidstid)
-- BeregnetArbeidstid - [Arbeidstid](./avklaringer.approved.md#arbeidstid)
 #### Avhenger på data fra
 - [§ 0-0. Rettighetstype](#-0-0-rettighetstype)
 - [§ 3-1. Søknadstidspunkt](#-3-1-søknadstidspunkt)
+- [§ 4-3. Beregning av arbeidstid](#-4-3-beregning-av-arbeidstid)
 - [§ 4-3. Fastsettelse av arbeidstid](#-4-3-fastsettelse-av-arbeidstid)
 - [§ 4-7. Dagpenger til permitterte](#-4-7-dagpenger-til-permitterte)
 - [§ 6-7. Permittering i fiskeforedlingsindustrien, sjømatindustrien og fiskeoljeindustrien](#-6-7-permittering-i-fiskeforedlingsindustrien,-sjømatindustrien-og-fiskeoljeindustrien)
@@ -157,10 +167,6 @@ Dette er opplysninger som blir brukt av regelverket.
 |0194881f-9435-72a8-b1ce-9575cbc2a761|Oppfyller vilkåret til tap av arbeidsinntekt|Boolsk|boolean|||Resultat
 |0194881f-9435-72a8-b1ce-9575cbc2a762|Krav til prosentvis tap av arbeidstid|Desimaltall|double|| Prosent|Intern
 |0194881f-9435-72a8-b1ce-9575cbc2a763|Beregningsregel: Tapt arbeidstid|Boolsk|boolean|||Intern
-|0194881f-9435-72a8-b1ce-9575cbc2a764|Beregningsregel: Arbeidstid siste 6 måneder|Boolsk|boolean|||Utgangspunkt
-|0194881f-9435-72a8-b1ce-9575cbc2a765|Beregningsregel: Arbeidstid siste 12 måneder|Boolsk|boolean|||Utgangspunkt
-|0194881f-9435-72a8-b1ce-9575cbc2a766|Beregningsregel: Arbeidstid siste 36 måneder|Boolsk|boolean|||Utgangspunkt
-|0194881f-9435-72a8-b1ce-9575cbc2a767|Beregnet vanlig arbeidstid per uke før tap|Desimaltall|double|| Timer|Utgangspunkt
 |0194881f-9435-72a8-b1ce-9575cbc2a768|Maksimal vanlig arbeidstid|Desimaltall|double|| Timer|Intern
 |0194881f-9435-72a8-b1ce-9575cbc2a76b|Ny arbeidstid per uke|Desimaltall|double|| Timer|Utgangspunkt
 |0194881f-9435-72a8-b1ce-9575cbc2a76c|Fastsatt vanlig arbeidstid etter ordinær eller verneplikt|Desimaltall|double|| Timer|Intern
@@ -599,7 +605,7 @@ Dette er opplysninger som blir brukt av regelverket.
 - Samordning - [Samordning](./avklaringer.approved.md#samordning)
 #### Avhenger på data fra
 - [§ 3-1. Søknadstidspunkt](#-3-1-søknadstidspunkt)
-- [§ 4-3. Tap av arbeidsinntekt og arbeidstid](#-4-3-tap-av-arbeidsinntekt-og-arbeidstid)
+- [§ 4-3. Beregning av arbeidstid](#-4-3-beregning-av-arbeidstid)
 - [§ 4-12. Dagpengenes størrelse](#-4-12-dagpengenes-størrelse)
 #### Opplysninger
 |UUID|Beskrivelse|Logisk datatype|Datatype|Behov|Enhet|Rolle|

@@ -678,8 +678,7 @@ class GjenopptakTest {
 
                 opplysning(beregnetArbeidstid) {
                     fra(18.mai(2027)) til 31.mai(2027) verdi 26.5 opprinnelse Periodestatus.Arvet
-                    fra(1.juni(2027)) til 17.juni(2027) verdi 37.5 opprinnelse Periodestatus.Arvet
-                    fra(18.juni(2027)) verdi 37.5 opprinnelse Periodestatus.Ny
+                    fra(1.juni(2027)) verdi 37.5 opprinnelse Periodestatus.Arvet
                 }
 
                 rettighetsperioder {
@@ -792,8 +791,7 @@ class GjenopptakTest {
             behandlingsresultat(5) {
                 førteTil shouldBe "Endring"
                 opplysning(beregnetArbeidstid) {
-                    fra(21.juni(2018)) til 22.august(2018) verdi 37.5 opprinnelse Periodestatus.Arvet
-                    fra(23.august(2018)) til 27.august(2018) verdi 37.5 opprinnelse Periodestatus.Arvet
+                    fra(21.juni(2018)) til 27.august(2018) verdi 37.5 opprinnelse Periodestatus.Arvet
                     fra(28.august(2018)) verdi 20.0 opprinnelse Periodestatus.Arvet
                 }
             }

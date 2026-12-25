@@ -1,13 +1,10 @@
 package no.nav.dagpenger.regel.regelsett.vilkår
 
-import no.nav.dagpenger.avklaring.Kontrollpunkt
-import no.nav.dagpenger.dato.november
 import no.nav.dagpenger.opplysning.Opplysningsformål
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.aldriSynlig
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.boolsk
 import no.nav.dagpenger.opplysning.Opplysningstype.Companion.desimaltall
 import no.nav.dagpenger.opplysning.OverlappStrategi
-import no.nav.dagpenger.opplysning.Saksbehandlerkilde
 import no.nav.dagpenger.opplysning.dsl.vilkår
 import no.nav.dagpenger.opplysning.folketrygden
 import no.nav.dagpenger.opplysning.regel.alle
@@ -19,8 +16,6 @@ import no.nav.dagpenger.opplysning.regel.oppslag
 import no.nav.dagpenger.opplysning.regel.prosentTerskel
 import no.nav.dagpenger.opplysning.regel.somUtgangspunkt
 import no.nav.dagpenger.opplysning.verdier.enhet.Enhet
-import no.nav.dagpenger.regel.Avklaringspunkter.BeregnetArbeidstid
-import no.nav.dagpenger.regel.Avklaringspunkter.TapAvArbeidstidBeregningsregel
 import no.nav.dagpenger.regel.Behov.AndreØkonomiskeYtelser
 import no.nav.dagpenger.regel.Behov.HarTaptArbeid
 import no.nav.dagpenger.regel.OpplysningsTyper.arbeidstidsreduksjonIkkeBruktTidligereId
@@ -164,14 +159,6 @@ object TapAvArbeidsinntektOgArbeidstid {
                 )
             }
 
-            // TODO: Dette bør bli en ENUM en gang i framtiden
-            regel(beregningsregel6mnd) { somUtgangspunkt(true, beregnetArbeidstid) }
-            regel(beregningsregel12mnd) { somUtgangspunkt(false, beregnetArbeidstid) }
-            regel(beregningsregel36mnd) { somUtgangspunkt(false, beregnetArbeidstid) }
-
-            // TODO: Bør hentes fra noe, f.eks. innbyggerflate
-            regel(beregnetArbeidstid) { somUtgangspunkt(37.5) }
-            regel(beregnetArbeidstid, gjelderFraOgMed = 1.november(2026)) { somUtgangspunkt(37.5, søknadIdOpplysningstype) }
             regel(arbeidstidsreduksjonIkkeBruktTidligere) { somUtgangspunkt(true) }
 
             // FVA fra verneplikt overstyrer ordinær FVA om verneplikt skal brukes
@@ -190,36 +177,9 @@ object TapAvArbeidsinntektOgArbeidstid {
                 alle(kravTilTapAvArbeidsinntekt, kravTilTaptArbeidstid, beregningsregel, arbeidstidsreduksjonIkkeBruktTidligere)
             }
 
-            avklaring(TapAvArbeidstidBeregningsregel)
-            avklaring(BeregnetArbeidstid)
-
             påvirkerResultat {
                 it.har(kravTilTapAvArbeidsinntektOgArbeidstid)
             }
         }
     }
-
-    val beregnetArbeidstidKontroll =
-        Kontrollpunkt(avklaringkode = BeregnetArbeidstid) { opplysninger ->
-            val erArbeidstidUtgangspunkt =
-                opplysninger.har(beregnetArbeidstid) &&
-                    opplysninger.finnOpplysning(beregnetArbeidstid).kilde !is Saksbehandlerkilde
-            val skalVernepliktBrukes =
-                opplysninger.har(skalBrukeVerneplikt) &&
-                    opplysninger.finnOpplysning(skalBrukeVerneplikt).verdi
-            erArbeidstidUtgangspunkt && !skalVernepliktBrukes
-        }
-
-    val TapArbeidstidBeregningsregelKontroll =
-        Kontrollpunkt(avklaringkode = TapAvArbeidstidBeregningsregel) { opplysninger ->
-            if (opplysninger.mangler(beregnetArbeidstid)) {
-                return@Kontrollpunkt false
-            }
-
-            listOf(
-                opplysninger.har(beregningsregel6mnd) && opplysninger.finnOpplysning(beregningsregel6mnd).verdi,
-                opplysninger.har(beregningsregel12mnd) && opplysninger.finnOpplysning(beregningsregel12mnd).verdi,
-                opplysninger.har(beregningsregel36mnd) && opplysninger.finnOpplysning(beregningsregel36mnd).verdi,
-            ).count { it } != 1
-        }
 }

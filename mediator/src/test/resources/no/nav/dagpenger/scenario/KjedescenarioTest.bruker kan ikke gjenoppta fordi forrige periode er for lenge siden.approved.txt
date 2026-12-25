@@ -47,7 +47,6 @@ Behandling endret tilstand til: Ferdig
 melding: søknadsbehandling_ferdig
 Laget avklaring om GjenopptakBehandling
 Laget avklaring om HarTilleggsopplysninger
-Laget avklaring om BeregnetArbeidstid
 Opprettet ny behandling
 Behandling endret tilstand til: UnderBehandling
 melding: søknadsbehandling_opprettet
@@ -82,7 +81,6 @@ Behov:
 Behandling endret tilstand til: ForslagTilVedtak
 Laget avklaring om BehandlingFlyttet
 Laget avklaring om HarTilleggsopplysninger
-Laget avklaring om BeregnetArbeidstid
 Behandling endret tilstand til: Avbrutt
 melding: behandling_avbrutt
 Opprettet ny behandling
@@ -99,6 +97,7 @@ Laget avklaring om EØSArbeid
 Laget avklaring om InntektNesteKalendermåned
 Laget avklaring om JobbetUtenforNorge
 Laget avklaring om SjekkPrøvingsdato
+Laget avklaring om BeregnetArbeidstid
 Behov:
 - OppgittAndreYtelserUtenforNav
 Behandling endret tilstand til: ForslagTilVedtak

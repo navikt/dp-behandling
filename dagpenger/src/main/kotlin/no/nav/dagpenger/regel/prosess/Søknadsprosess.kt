@@ -9,6 +9,8 @@ import no.nav.dagpenger.opplysning.regelkjøring.Enkeltdager
 import no.nav.dagpenger.opplysning.regelkjøring.Regelkjøring
 import no.nav.dagpenger.regel.RegelverkDagpenger
 import no.nav.dagpenger.regel.oppfyllerKravetTilMinsteinntektEllerVerneplikt
+import no.nav.dagpenger.regel.regelsett.fastsetting.BeregnetArbeidstidFastsetting.TapArbeidstidBeregningsregelKontroll
+import no.nav.dagpenger.regel.regelsett.fastsetting.BeregnetArbeidstidFastsetting.beregnetArbeidstidKontroll
 import no.nav.dagpenger.regel.regelsett.fastsetting.DagpengenesStørrelse.BarnetilleggKontroll
 import no.nav.dagpenger.regel.regelsett.fastsetting.NyttGrunnbeløpForGrunnlag
 import no.nav.dagpenger.regel.regelsett.fastsetting.SamordingUtenforFolketrygden.YtelserUtenforFolketrygdenKontroll
@@ -36,8 +38,6 @@ import no.nav.dagpenger.regel.regelsett.vilkår.RegistrertArbeidssøker.IkkeRegi
 import no.nav.dagpenger.regel.regelsett.vilkår.Rettighetstype.ManglerReellArbeidssøkerKontroll
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.SjekkPrøvingsdato
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt.VirkningstidspunktForLangtFremITid
-import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid.TapArbeidstidBeregningsregelKontroll
-import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid.beregnetArbeidstidKontroll
 import no.nav.dagpenger.regel.regelsett.vilkår.Utestengning.utestengtKontroll
 import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.BrukVernepliktKontroll
 import no.nav.dagpenger.regel.regelsett.vilkår.Verneplikt.VernepliktKontroll

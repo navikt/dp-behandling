@@ -10,10 +10,10 @@ Opplysningstype-UUID-er, faktaverdier og gyldighetsdatoer er beholdt.
 | 2 | Avsender → mottak | `migrering_startet` | 6 totalt (nye: 6) |
 | 2 | Mottak → avsender | `migrering_manglende_opplysninger` | 10 mangler |
 | 3 | Avsender → mottak | `migrering_startet` | 16 totalt (nye: 10) |
-| 3 | Mottak → avsender | `migrering_manglende_opplysninger` | 19 mangler |
-| 4 | Avsender → mottak | `migrering_startet` | 35 totalt (nye: 19) |
-| 4 | Mottak → avsender | `migrering_manglende_opplysninger` | 5 mangler |
-| 5 | Avsender → mottak | `migrering_startet` | 40 totalt (nye: 5) |
+| 3 | Mottak → avsender | `migrering_manglende_opplysninger` | 20 mangler |
+| 4 | Avsender → mottak | `migrering_startet` | 36 totalt (nye: 20) |
+| 4 | Mottak → avsender | `migrering_manglende_opplysninger` | 4 mangler |
+| 5 | Avsender → mottak | `migrering_startet` | 40 totalt (nye: 4) |
 
 ## Runde 1
 
@@ -502,6 +502,7 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
 | 0194881f-9435-72a8-b1ce-9575cbc2a764 | Beregningsregel: Arbeidstid siste 6 måneder |
 | 0194881f-9435-72a8-b1ce-9575cbc2a765 | Beregningsregel: Arbeidstid siste 12 måneder |
 | 0194881f-9435-72a8-b1ce-9575cbc2a766 | Beregningsregel: Arbeidstid siste 36 måneder |
+| 0194881f-9435-72a8-b1ce-9575cbc2a767 | Beregnet vanlig arbeidstid per uke før tap |
 | 0194881f-9441-7d1b-a06a-6727543a141e | Kan jobbe heltid og deltid |
 | 0194881f-9442-707b-a6ee-e96c06877bd9 | Kan jobbe i hele Norge |
 | 0194881f-9442-707b-a6ee-e96c06877bdc | Kan ta alle typer arbeid |
@@ -741,6 +742,9 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "uuid" : "0194881f-9435-72a8-b1ce-9575cbc2a766",
     "navn" : "Beregningsregel: Arbeidstid siste 36 måneder"
   }, {
+    "uuid" : "0194881f-9435-72a8-b1ce-9575cbc2a767",
+    "navn" : "Beregnet vanlig arbeidstid per uke før tap"
+  }, {
     "uuid" : "0194881f-9441-7d1b-a06a-6727543a141e",
     "navn" : "Kan jobbe heltid og deltid"
   }, {
@@ -792,6 +796,7 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
 | 0194881f-9435-72a8-b1ce-9575cbc2a764 | Beregningsregel: Arbeidstid siste 6 måneder | true | 2026-01-05 | Ingen sluttdato |
 | 0194881f-9435-72a8-b1ce-9575cbc2a765 | Beregningsregel: Arbeidstid siste 12 måneder | false | 2026-01-05 | Ingen sluttdato |
 | 0194881f-9435-72a8-b1ce-9575cbc2a766 | Beregningsregel: Arbeidstid siste 36 måneder | false | 2026-01-05 | Ingen sluttdato |
+| 0194881f-9435-72a8-b1ce-9575cbc2a767 | Beregnet vanlig arbeidstid per uke før tap | 37.5 | 2026-01-05 | Ingen sluttdato |
 | 0194881f-9441-7d1b-a06a-6727543a141e | Kan jobbe heltid og deltid | true | 2026-01-05 | Ingen sluttdato |
 | 0194881f-9442-707b-a6ee-e96c06877bd9 | Kan jobbe i hele Norge | true | 2026-01-05 | Ingen sluttdato |
 | 0194881f-9442-707b-a6ee-e96c06877bdc | Kan ta alle typer arbeid | true | 2026-01-05 | Ingen sluttdato |
@@ -1044,6 +1049,11 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "verdi" : false,
     "gyldigFraOgMed" : "2026-01-05"
   }, {
+    "uuid" : "0194881f-9435-72a8-b1ce-9575cbc2a767",
+    "navn" : "Beregnet vanlig arbeidstid per uke før tap",
+    "verdi" : 37.5,
+    "gyldigFraOgMed" : "2026-01-05"
+  }, {
     "uuid" : "0194881f-9441-7d1b-a06a-6727543a141e",
     "navn" : "Kan jobbe heltid og deltid",
     "verdi" : true,
@@ -1090,7 +1100,6 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
 | --- | --- |
 | 0194881f-9428-74d5-b160-f63a4c61a23b | Barn fra register/søknad/saksbehandler |
 | 0194881f-942e-7cb0-aa59-05ea449d88e0 | Oppgitt andre ytelser utenfor NAV i søknaden |
-| 0194881f-9435-72a8-b1ce-9575cbc2a767 | Beregnet vanlig arbeidstid per uke før tap |
 | 0194881f-943d-77a7-969c-147999f15456 | Antall stønadsuker |
 | 0194881f-943f-78d9-b874-00a4944c54ef | Egenandel |
 
@@ -1338,6 +1347,11 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "verdi" : false,
     "gyldigFraOgMed" : "2026-01-05"
   }, {
+    "uuid" : "0194881f-9435-72a8-b1ce-9575cbc2a767",
+    "navn" : "Beregnet vanlig arbeidstid per uke før tap",
+    "verdi" : 37.5,
+    "gyldigFraOgMed" : "2026-01-05"
+  }, {
     "uuid" : "0194881f-9441-7d1b-a06a-6727543a141e",
     "navn" : "Kan jobbe heltid og deltid",
     "verdi" : true,
@@ -1390,9 +1404,6 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "uuid" : "0194881f-942e-7cb0-aa59-05ea449d88e0",
     "navn" : "Oppgitt andre ytelser utenfor NAV i søknaden"
   }, {
-    "uuid" : "0194881f-9435-72a8-b1ce-9575cbc2a767",
-    "navn" : "Beregnet vanlig arbeidstid per uke før tap"
-  }, {
     "uuid" : "0194881f-943d-77a7-969c-147999f15456",
     "navn" : "Antall stønadsuker"
   }, {
@@ -1419,7 +1430,6 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
 | --- | --- | --- | --- | --- |
 | 0194881f-9428-74d5-b160-f63a4c61a23b | Barn fra register/søknad/saksbehandler | Strukturert verdi (se JSON) | 2026-01-05 | Ingen sluttdato |
 | 0194881f-942e-7cb0-aa59-05ea449d88e0 | Oppgitt andre ytelser utenfor NAV i søknaden | false | 2026-01-05 | Ingen sluttdato |
-| 0194881f-9435-72a8-b1ce-9575cbc2a767 | Beregnet vanlig arbeidstid per uke før tap | 37.5 | 2026-01-05 | Ingen sluttdato |
 | 0194881f-943d-77a7-969c-147999f15456 | Antall stønadsuker | 104 | 2026-01-05 | Ingen sluttdato |
 | 0194881f-943f-78d9-b874-00a4944c54ef | Egenandel | 3000 | 2026-01-05 | Ingen sluttdato |
 
@@ -1667,6 +1677,11 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "verdi" : false,
     "gyldigFraOgMed" : "2026-01-05"
   }, {
+    "uuid" : "0194881f-9435-72a8-b1ce-9575cbc2a767",
+    "navn" : "Beregnet vanlig arbeidstid per uke før tap",
+    "verdi" : 37.5,
+    "gyldigFraOgMed" : "2026-01-05"
+  }, {
     "uuid" : "0194881f-9441-7d1b-a06a-6727543a141e",
     "navn" : "Kan jobbe heltid og deltid",
     "verdi" : true,
@@ -1712,11 +1727,6 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "uuid" : "0194881f-942e-7cb0-aa59-05ea449d88e0",
     "navn" : "Oppgitt andre ytelser utenfor NAV i søknaden",
     "verdi" : false,
-    "gyldigFraOgMed" : "2026-01-05"
-  }, {
-    "uuid" : "0194881f-9435-72a8-b1ce-9575cbc2a767",
-    "navn" : "Beregnet vanlig arbeidstid per uke før tap",
-    "verdi" : 37.5,
     "gyldigFraOgMed" : "2026-01-05"
   }, {
     "uuid" : "0194881f-943d-77a7-969c-147999f15456",
