@@ -42,8 +42,13 @@ internal class FlyttBehandlingMottak(
         logger.info { "Mottok flytt_behandling" }
 
         val message = FlyttBehandlingMessage(packet)
-        withLoggingContext("behandlingId" to message.behandlingId.toString()) {
-            hendelseMottaker.behandle(message.hendelse, message, context)
+        val behandlingId = message.behandlingId.toString()
+        withLoggingContext("behandlingId" to behandlingId) {
+            if (behandlingId in setOf("01a25fcd-aa0b-76b1-b020-957fe4017235")) {
+                logger.warn { "Skipper behandlingId $behandlingId" }
+            } else {
+                hendelseMottaker.behandle(message.hendelse, message, context)
+            }
         }
     }
 
