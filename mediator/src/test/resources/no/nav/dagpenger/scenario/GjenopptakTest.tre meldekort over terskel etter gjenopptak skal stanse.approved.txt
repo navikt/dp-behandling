@@ -108,3 +108,40 @@ Laget avklaring om JobbetOverTerskel
 Opprettet ny behandling
 Behandling endret tilstand til: UnderBehandling
 Behandling endret tilstand til: ForslagTilVedtak
+Behandling endret tilstand til: TilGodkjenning
+Behandling endret tilstand til: Ferdig
+Laget avklaring om GjenopptakBehandling
+Laget avklaring om HarTilleggsopplysninger
+Laget avklaring om BeregnetArbeidstid
+Opprettet ny behandling
+Behandling endret tilstand til: UnderBehandling
+melding: søknadsbehandling_opprettet
+Behov:
+- BarnetilleggV2
+- HelseTilAlleTyperJobb
+- KanJobbeDeltid
+- KanJobbeHvorSomHelst
+- Lønnsgaranti
+- Ordinær
+- Permittert
+- PermittertFiskeforedling
+- RegistrertSomArbeidssøker
+- TarUtdanningEllerOpplæring
+- Verneplikt
+- VilligTilÅBytteYrke
+- ØnskerDagpengerFraDato
+- ØnsketArbeidstid
+Laget avklaring om HattLukkedeSakerSiste8Uker
+Laget avklaring om MuligGjenopptak
+Laget avklaring om GjenopptakEtter12Uker
+Behov:
+- AndreØkonomiskeYtelser
+- ErUtestengt
+- Foreldrepenger
+- Omsorgspenger
+- Opplæringspenger
+- Pleiepenger
+- Svangerskapspenger
+- Sykepenger
+- Uføre
+Behandling endret tilstand til: ForslagTilVedtak

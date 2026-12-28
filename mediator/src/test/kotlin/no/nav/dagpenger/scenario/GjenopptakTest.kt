@@ -8,10 +8,12 @@ import io.kotest.matchers.shouldBe
 import no.nav.dagpenger.api.behandling.models.OpprinnelseDTO
 import no.nav.dagpenger.mediator.august
 import no.nav.dagpenger.mediator.desember
+import no.nav.dagpenger.mediator.januar
 import no.nav.dagpenger.mediator.juli
 import no.nav.dagpenger.mediator.juni
 import no.nav.dagpenger.mediator.mai
 import no.nav.dagpenger.mediator.mars
+import no.nav.dagpenger.mediator.oktober
 import no.nav.dagpenger.mediator.september
 import no.nav.dagpenger.opplysning.Gyldighetsperiode
 import no.nav.dagpenger.opplysning.verdier.Beløp
@@ -39,6 +41,7 @@ import no.nav.dagpenger.regel.regelsett.vilkår.Rettighetstype
 import no.nav.dagpenger.regel.regelsett.vilkår.Søknadstidspunkt
 import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid
 import no.nav.dagpenger.regel.regelsett.vilkår.TapAvArbeidsinntektOgArbeidstid.beregnetArbeidstid
+import no.nav.dagpenger.regel.regelsett.vilkår.TreMeldePerioderUtentilstrekkeligTapAvArbeidstid
 import no.nav.dagpenger.regel.regelsett.vilkår.Utestengning
 import no.nav.dagpenger.scenario.SimulertDagpengerSystem.Companion.nyttScenario
 import no.nav.dagpenger.scenario.assertions.Opplysningsperiode.Periodestatus
@@ -833,9 +836,89 @@ class GjenopptakTest {
             meldekortBatch(markerFerdig = true)
             person.sendInnMeldekort(7, timer = List(14) { 7 })
             meldekortBatch(markerFerdig = true)
-            person.sendInnMeldekort(8, timer = List(14) { 7 })
+            val meldekortId = person.sendInnMeldekort(8, timer = List(14) { 7 })
             meldekortBatch(markerFerdig = false)
 
+            behandlingsresultatForslag {
+                rettighetsperioder.last().harRett shouldBe false
+            }
+
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn(meldekortId)
+
+            // Ny søknad skal nullstille vilkåret, selv om skalVurderes ikke lenger er oppfylt
+            person.søkGjenopptak(15.januar(2019))
+            behovsløsere.løsTilForslag()
+
+            behandlingsresultatForslag {
+                opplysning(TreMeldePerioderUtentilstrekkeligTapAvArbeidstid.trePåfølgendePerioderUtenTilstrekkeligTap) {
+                    fra(21.juni(2018)) til 22.august(2018) verdi true opprinnelse Periodestatus.Arvet
+                    fra(23.august(2018)) til 26.august(2018) verdi true opprinnelse Periodestatus.Arvet
+                    fra(27.august(2018)) til 14.januar(2019) verdi false opprinnelse Periodestatus.Arvet
+                    fra(15.januar(2019)) verdi true opprinnelse Periodestatus.Ny
+                }
+            }
+        }
+    }
+
+    @Test
+    fun `gjenopptak få dager etter stans på tre meldekort krever tre nye meldekort over terskel for ny stans`() {
+        nyttScenario {
+            inntektSiste12Mnd = 500000
+        }.test {
+            person.søkDagpenger(21.juni(2018))
+
+            behovsløsere.løsTilForslag()
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+
+            person.sendInnMeldekort(1)
+            meldekortBatch(markerFerdig = true)
+
+            person.opprettBehandling(22.juli(2018))
+            saksbehandler.leggTilOpplysning(oppholdINorge, false, "Er i utlandet", Gyldighetsperiode(22.juli(2018)))
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+
+            person.søkGjenopptak(23.august(2018), ønskerFraDato = 28.august(2018))
+            behovsløsere.løsTilForslag()
+            saksbehandler.leggTilOpplysning(oppholdINorge, true, "Tilbake fra utlandet", Gyldighetsperiode(23.august(2018)))
+            behovsløsere.løsTilForslag()
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+
+            person.sendInnMeldekort(6, timer = List(14) { 7 })
+            meldekortBatch(markerFerdig = true)
+            person.sendInnMeldekort(7, timer = List(14) { 7 })
+            meldekortBatch(markerFerdig = true)
+            person.sendInnMeldekort(8, timer = List(14) { 7 })
+            meldekortBatch(avklar = true)
+
+            // Gjenopptak få dager etter stansen
+            person.søkGjenopptak(8.oktober(2018))
+            behovsløsere.løsTilForslag()
+            saksbehandler.lukkAlleAvklaringer()
+            saksbehandler.godkjenn()
+            saksbehandler.beslutt()
+
+            // Tellingen starter på nytt: ett og to meldekort over terskel gir ikke stans
+            person.sendInnMeldekort(9, timer = List(14) { 7 })
+            meldekortBatch(markerFerdig = true)
+            behandlingsresultat {
+                rettighetsperioder.last().harRett shouldBe true
+            }
+
+            person.sendInnMeldekort(10, timer = List(14) { 7 })
+            meldekortBatch(markerFerdig = true)
+            behandlingsresultat {
+                rettighetsperioder.last().harRett shouldBe true
+            }
+
+            person.sendInnMeldekort(11, timer = List(14) { 7 })
+            meldekortBatch(markerFerdig = false)
             behandlingsresultatForslag {
                 rettighetsperioder.last().harRett shouldBe false
             }

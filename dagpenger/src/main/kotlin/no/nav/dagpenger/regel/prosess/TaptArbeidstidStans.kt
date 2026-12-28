@@ -2,10 +2,14 @@ package no.nav.dagpenger.regel.prosess
 import no.nav.dagpenger.aktivitetslogg.SpesifikkKontekst
 import no.nav.dagpenger.opplysning.Faktum
 import no.nav.dagpenger.opplysning.Gyldighetsperiode
+import no.nav.dagpenger.opplysning.LesbarOpplysninger
+import no.nav.dagpenger.opplysning.Opplysning
 import no.nav.dagpenger.opplysning.ProsessPlugin
 import no.nav.dagpenger.opplysning.Prosesskontekst
 import no.nav.dagpenger.regel.regelsett.beregning.Beregning
+import no.nav.dagpenger.regel.regelsett.vilkår.Gjenopptak
 import no.nav.dagpenger.regel.regelsett.vilkår.TreMeldePerioderUtentilstrekkeligTapAvArbeidstid.trePåfølgendePerioderUtenTilstrekkeligTap
+import java.time.LocalDate
 
 /**
  * Stans av dagpenger ved manglende tapt arbeidstid over flere meldeperioder.
@@ -19,10 +23,12 @@ class TaptArbeidstidStans : ProsessPlugin {
         kontekst.kontekst(this)
         val opplysninger = kontekst.opplysninger
 
+        val sisteGjenopptak = opplysninger.sisteGjenopptak()
         val påfølgendeUtenTapt =
             opplysninger
                 .finnAlle(Beregning.oppfyllerKravTilTaptArbeidstidIPerioden)
                 .sortedBy { it.gyldighetsperiode.fraOgMed }
+                .filter { it.tilhører(sisteGjenopptak) }
                 .takeLastWhile { !it.verdi }
 
         val maksAntallPerioder = opplysninger.finnOpplysning(Beregning.maksAntallPerioderMedIkkeTaptArbeidstid)
@@ -49,3 +55,19 @@ class TaptArbeidstidStans : ProsessPlugin {
 
     override fun toSpesifikkKontekst() = SpesifikkKontekst("TaptArbeidstidStans")
 }
+
+@JvmInline
+private value class SisteGjenopptak(
+    val fraOgMed: LocalDate?,
+)
+
+private fun LesbarOpplysninger.sisteGjenopptak() =
+    SisteGjenopptak(
+        finnAlle(Gjenopptak.skalGjenopptas)
+            .filter { it.verdi }
+            .maxOfOrNull { it.gyldighetsperiode.fraOgMed },
+    )
+
+// Perioder før et gjenopptak har allerede ført til stans, og teller ikke med i en ny telling
+private fun Opplysning<*>.tilhører(gjenopptak: SisteGjenopptak) =
+    gjenopptak.fraOgMed == null || gyldighetsperiode.tilOgMed >= gjenopptak.fraOgMed
