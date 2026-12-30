@@ -21,6 +21,7 @@ import no.nav.dagpenger.regel.regelsett.fastsetting.Egenandel
 import no.nav.dagpenger.regel.regelsett.fastsetting.PermitteringFastsetting
 import no.nav.dagpenger.regel.regelsett.fastsetting.PermitteringFraFiskeindustrienFastsetting
 import no.nav.dagpenger.regel.regelsett.fastsetting.SamordingUtenforFolketrygden
+import no.nav.dagpenger.regel.regelsett.fastsetting.SamordingUtenforFolketrygdenSøknad
 import no.nav.dagpenger.regel.regelsett.fastsetting.Samordning
 import no.nav.dagpenger.regel.regelsett.fastsetting.Sanksjonsperiode
 import no.nav.dagpenger.regel.regelsett.fastsetting.TidsbegrensetBortfall
@@ -111,6 +112,7 @@ val RegelverkDagpenger =
         RegistrertArbeidssøker.regelsett,
         Rettighetstype.regelsett,
         SamordingUtenforFolketrygden.regelsett,
+        SamordingUtenforFolketrygdenSøknad.regelsett,
         Samordning.regelsett,
         SamordningVilkår.regelsett,
         Sanksjonsperiode.regelsett,

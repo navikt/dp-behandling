@@ -31,6 +31,7 @@ Behov:
 - ErUtestengt
 - Foreldrepenger
 - Omsorgspenger
+- OppgittAndreYtelserUtenforNav
 - Opplæringspenger
 - Pleiepenger
 - Svangerskapspenger
@@ -40,7 +41,6 @@ Behov:
 Laget avklaring om SjekkPrøvingsdato
 Behov:
 - BarnetilleggV2
-- OppgittAndreYtelserUtenforNav
 Behandling endret tilstand til: ForslagTilVedtak
 Behandling endret tilstand til: Redigert
 Behandling endret tilstand til: ForslagTilVedtak

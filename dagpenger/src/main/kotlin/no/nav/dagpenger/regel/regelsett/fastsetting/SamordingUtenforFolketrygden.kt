@@ -9,7 +9,6 @@ import no.nav.dagpenger.opplysning.folketrygden
 import no.nav.dagpenger.opplysning.regel.divisjon
 import no.nav.dagpenger.opplysning.regel.enAv
 import no.nav.dagpenger.opplysning.regel.høyesteAv
-import no.nav.dagpenger.opplysning.regel.innhentes
 import no.nav.dagpenger.opplysning.regel.inntekt.sumAv
 import no.nav.dagpenger.opplysning.regel.minstAv
 import no.nav.dagpenger.opplysning.regel.multiplikasjon
@@ -170,8 +169,6 @@ object SamordingUtenforFolketrygden {
             ),
         ) {
             forutsetter(Porter.kravPåDagpenger)
-
-            regel(andreYtelser) { innhentes }
 
             regel(pensjonFraOffentligTjenestepensjonsordning) { somUtgangspunkt(false) }
             regel(mottarRedusertUførepensjon) { somUtgangspunkt(false) }

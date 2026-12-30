@@ -1,6 +1,6 @@
 AvslagMaskering
 Leser fra: []
-Maskerer 316 av 339 opplysninger:
+Maskerer 315 av 339 opplysninger:
 - 6 ganger grunnbeløp
 - 90% av grunnlag for dagpenger
 - Aldersgrense
@@ -219,7 +219,6 @@ Maskerer 316 av 339 opplysninger:
 - Oppfyller vilkåret om tap av arbeidstid
 - Oppfyller vilkåret om å ikke motta andre fulle ytelser
 - Oppfyller vilkåret til tap av arbeidsinntekt
-- Oppgitt andre ytelser utenfor NAV i søknaden
 - Oppjustert inntekt
 - Opplæringspenger dagsats
 - Opplæringspenger etter lovens kapittel 9

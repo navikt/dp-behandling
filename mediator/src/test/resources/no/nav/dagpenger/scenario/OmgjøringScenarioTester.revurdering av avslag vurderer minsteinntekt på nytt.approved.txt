@@ -41,6 +41,7 @@ Behov:
 - ErUtestengt
 - Foreldrepenger
 - Omsorgspenger
+- OppgittAndreYtelserUtenforNav
 - Opplæringspenger
 - Pleiepenger
 - Svangerskapspenger
@@ -49,5 +50,4 @@ Behov:
 - Uføre
 Behov:
 - BarnetilleggV2
-- OppgittAndreYtelserUtenforNav
 Behandling endret tilstand til: ForslagTilVedtak

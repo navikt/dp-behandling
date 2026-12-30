@@ -6,6 +6,7 @@ import com.github.navikt.tbd_libs.rapids_and_rivers_api.MessageContext
 import io.kotest.assertions.throwables.shouldThrow
 import io.kotest.assertions.withClue
 import io.kotest.matchers.collections.shouldContain
+import io.kotest.matchers.collections.shouldHaveSize
 import io.kotest.matchers.shouldBe
 import io.kotest.matchers.shouldNotBe
 import io.mockk.every
@@ -163,7 +164,7 @@ class MigrerYtelseMottakTest {
 
         val regelkjøringsrapport = event.forretningsprosess.regelkjøring(forhåndskjøring).evaluer()
 
-        regelkjøringsrapport.mangler.filterNot { it in Migreringsprosess.kvoterViSkalMigrere }.size shouldBe 1
+        regelkjøringsrapport.mangler.filterNot { it in Migreringsprosess.kvoterViSkalMigrere } shouldHaveSize 1
     }
 
     @Test
