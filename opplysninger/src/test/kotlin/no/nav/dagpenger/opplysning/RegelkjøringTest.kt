@@ -12,6 +12,7 @@ import no.nav.dagpenger.opplysning.Testprosess.Companion.lagTestprosess
 import no.nav.dagpenger.opplysning.dsl.vilkår
 import no.nav.dagpenger.opplysning.regel.Regel
 import no.nav.dagpenger.opplysning.regel.enAv
+import no.nav.dagpenger.opplysning.regel.innhentMed
 import no.nav.dagpenger.opplysning.regel.innhentes
 import no.nav.dagpenger.opplysning.regel.minstAv
 import no.nav.dagpenger.opplysning.regelkjøring.Prøvingsperiode
@@ -41,6 +42,28 @@ class RegelkjøringTest {
 
         opplysninger.finnOpplysning(b).verdi shouldBe true
         opplysninger.finnOpplysning(c).verdi shouldBe true
+    }
+
+    @Test
+    fun `eksisterende svar uten utledning spørres ikke på nytt når regelen får avhengighet`() {
+        val gammelt =
+            vilkår("regelsett") {
+                regel(a) { innhentes }
+                regel(b) { innhentes }
+                regel(c) { enAv(b) }
+            }
+        val opplysninger = Opplysninger.med(Faktum(a, true), Faktum(b, false))
+        lagTestprosess(1.mai, opplysninger, gammelt).evaluer()
+
+        val nytt =
+            vilkår("regelsett") {
+                regel(a) { innhentes }
+                regel(b) { innhentMed(a) }
+                regel(c) { enAv(b) }
+            }
+        val rapport = lagTestprosess(1.mai, opplysninger, nytt).evaluer()
+
+        rapport.mangler.shouldBeEmpty()
     }
 
     @Test
