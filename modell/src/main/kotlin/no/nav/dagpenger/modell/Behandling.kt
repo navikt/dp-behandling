@@ -558,7 +558,10 @@ class Behandling private constructor(
             hendelse.info("Mottok påminnelse om at behandlingen står fast")
             val rapport = behandling.regelkjøring.evaluer()
             if (rapport.erFerdig()) {
-                hendelse.logiskFeil("Behandlingen er ferdig men vi er fortsatt i ${this.type.name}")
+                // Behovet vi ventet på kan være borte etter en regelendring, og da kommer det aldri noe svar som setter i gang regelkjøringen
+                hendelse.info("Behandlingen har ingen åpne behov, kjører regler på nytt")
+                behandling.kjørRegler(hendelse)
+                return
             }
             hendelse.lagBehov(rapport.informasjonsbehov)
         }
