@@ -645,10 +645,10 @@ Dette er opplysninger som blir brukt av regelverket.
 - [§ 4-11. Dagpengegrunnlag](#-4-11-dagpengegrunnlag)
 - [§ 4-12. Dagpengenes størrelse](#-4-12-dagpengenes-størrelse)
 - [§ 4-25. Samordning med reduserte ytelser fra folketrygden, eller redusert avtalefestet pensjon](#-4-25-samordning-med-reduserte-ytelser-fra-folketrygden,-eller-redusert-avtalefestet-pensjon)
+- [§ 4-26. Samordning med ytelser utenfor folketrygden](#-4-26-samordning-med-ytelser-utenfor-folketrygden)
 #### Opplysninger
 |UUID|Beskrivelse|Logisk datatype|Datatype|Behov|Enhet|Rolle|
 |---|---|---|---|---|---|---|
-|0194881f-942e-7cb0-aa59-05ea449d88e0|Oppgitt andre ytelser utenfor NAV i søknaden|Boolsk|boolean|OppgittAndreYtelserUtenforNav||Ekstern
 |0194881f-942e-7cb0-aa59-05ea449d88e1|Mottar pensjon fra en offentlig tjenestepensjonsordning|Boolsk|boolean|||Utgangspunkt
 |0194881f-942e-7cb0-aa59-05ea449d88e2|Mottar redusert uførepensjon fra offentlig pensjonsordning|Boolsk|boolean|||Utgangspunkt
 |0194881f-942e-7cb0-aa59-05ea449d88e3|Mottar vartpenger|Boolsk|boolean|||Utgangspunkt
@@ -670,6 +670,14 @@ Dette er opplysninger som blir brukt av regelverket.
 |0194881f-942f-7bde-ab16-68ffd19e9a31|Ukessats trukket ned for ytelser utenfor folketrygden|Penger|Beløp|||Intern
 |0194881f-942f-7bde-ab16-68ffd19e9a32|Samordnet ukessats med ytelser utenfor folketrygden|Penger|Beløp|||Intern
 |0194881f-942f-7bde-ab16-68ffd19e9a33|Dagsats uten barnetillegg samordnet|Penger|Beløp|||Resultat
+### § 4-26. Samordning med ytelser utenfor folketrygden
+*Type:* Fastsettelse
+#### Avhenger på data fra
+- [§ 3-1. Søknadstidspunkt](#-3-1-søknadstidspunkt)
+#### Opplysninger
+|UUID|Beskrivelse|Logisk datatype|Datatype|Behov|Enhet|Rolle|
+|---|---|---|---|---|---|---|
+|0194881f-942e-7cb0-aa59-05ea449d88e0|Oppgitt andre ytelser utenfor NAV i søknaden|Boolsk|boolean|OppgittAndreYtelserUtenforNav||Resultat
 ### § 4-28. Utestengning
 *Type:* Vilkår
 #### Avklaringer

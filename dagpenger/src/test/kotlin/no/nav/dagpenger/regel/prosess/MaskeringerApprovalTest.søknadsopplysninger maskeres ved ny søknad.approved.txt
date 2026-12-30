@@ -1,6 +1,6 @@
 SøknadMaskering
 Leser fra: [Prøvingsdato, søknadId]
-Maskerer 21 av 339 opplysninger:
+Maskerer 22 av 339 opplysninger:
 - Barn fra register/søknad/saksbehandler
 - Beregnet vanlig arbeidstid per uke før tap
 - Bostedsland er Norge
@@ -14,6 +14,7 @@ Maskerer 21 av 339 opplysninger:
 - Kan jobbe i hele Norge
 - Kan ta alle typer arbeid
 - Minimum vanlig arbeidstid
+- Oppgitt andre ytelser utenfor NAV i søknaden
 - Prøvingsdato
 - Skal permittering vurderes
 - Skal permittert fra fiskeindustrien vurderes

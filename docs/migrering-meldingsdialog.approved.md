@@ -10,10 +10,10 @@ Opplysningstype-UUID-er, faktaverdier og gyldighetsdatoer er beholdt.
 | 2 | Avsender → mottak | `migrering_startet` | 6 totalt (nye: 6) |
 | 2 | Mottak → avsender | `migrering_manglende_opplysninger` | 10 mangler |
 | 3 | Avsender → mottak | `migrering_startet` | 16 totalt (nye: 10) |
-| 3 | Mottak → avsender | `migrering_manglende_opplysninger` | 19 mangler |
-| 4 | Avsender → mottak | `migrering_startet` | 35 totalt (nye: 19) |
-| 4 | Mottak → avsender | `migrering_manglende_opplysninger` | 5 mangler |
-| 5 | Avsender → mottak | `migrering_startet` | 40 totalt (nye: 5) |
+| 3 | Mottak → avsender | `migrering_manglende_opplysninger` | 20 mangler |
+| 4 | Avsender → mottak | `migrering_startet` | 36 totalt (nye: 20) |
+| 4 | Mottak → avsender | `migrering_manglende_opplysninger` | 4 mangler |
+| 5 | Avsender → mottak | `migrering_startet` | 40 totalt (nye: 4) |
 
 ## Runde 1
 
@@ -490,6 +490,7 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
 
 | Manglende UUID | Navn |
 | --- | --- |
+| 0194881f-942e-7cb0-aa59-05ea449d88e0 | Oppgitt andre ytelser utenfor NAV i søknaden |
 | 0194881f-9433-70e9-a85b-c246150c45cd | Sykepenger etter lovens kapittel 8 |
 | 0194881f-9433-70e9-a85b-c246150c45ce | Pleiepenger etter lovens kapittel 9 |
 | 0194881f-9433-70e9-a85b-c246150c45cf | Omsorgspenger etter lovens kapittel 9 |
@@ -705,6 +706,9 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "time" : "<time>"
   } ],
   "manglendeOpplysninger" : [ {
+    "uuid" : "0194881f-942e-7cb0-aa59-05ea449d88e0",
+    "navn" : "Oppgitt andre ytelser utenfor NAV i søknaden"
+  }, {
     "uuid" : "0194881f-9433-70e9-a85b-c246150c45cd",
     "navn" : "Sykepenger etter lovens kapittel 8"
   }, {
@@ -780,6 +784,7 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
 
 | UUID | Navn | Verdi | Fra og med | Til og med |
 | --- | --- | --- | --- | --- |
+| 0194881f-942e-7cb0-aa59-05ea449d88e0 | Oppgitt andre ytelser utenfor NAV i søknaden | false | 2026-01-05 | Ingen sluttdato |
 | 0194881f-9433-70e9-a85b-c246150c45cd | Sykepenger etter lovens kapittel 8 | false | 2026-01-05 | Ingen sluttdato |
 | 0194881f-9433-70e9-a85b-c246150c45ce | Pleiepenger etter lovens kapittel 9 | false | 2026-01-05 | Ingen sluttdato |
 | 0194881f-9433-70e9-a85b-c246150c45cf | Omsorgspenger etter lovens kapittel 9 | false | 2026-01-05 | Ingen sluttdato |
@@ -984,6 +989,11 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "verdi" : false,
     "gyldigFraOgMed" : "2026-01-05"
   }, {
+    "uuid" : "0194881f-942e-7cb0-aa59-05ea449d88e0",
+    "navn" : "Oppgitt andre ytelser utenfor NAV i søknaden",
+    "verdi" : false,
+    "gyldigFraOgMed" : "2026-01-05"
+  }, {
     "uuid" : "0194881f-9433-70e9-a85b-c246150c45cd",
     "navn" : "Sykepenger etter lovens kapittel 8",
     "verdi" : false,
@@ -1089,7 +1099,6 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
 | Manglende UUID | Navn |
 | --- | --- |
 | 0194881f-9428-74d5-b160-f63a4c61a23b | Barn fra register/søknad/saksbehandler |
-| 0194881f-942e-7cb0-aa59-05ea449d88e0 | Oppgitt andre ytelser utenfor NAV i søknaden |
 | 0194881f-9435-72a8-b1ce-9575cbc2a767 | Beregnet vanlig arbeidstid per uke før tap |
 | 0194881f-943d-77a7-969c-147999f15456 | Antall stønadsuker |
 | 0194881f-943f-78d9-b874-00a4944c54ef | Egenandel |
@@ -1278,6 +1287,11 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "verdi" : false,
     "gyldigFraOgMed" : "2026-01-05"
   }, {
+    "uuid" : "0194881f-942e-7cb0-aa59-05ea449d88e0",
+    "navn" : "Oppgitt andre ytelser utenfor NAV i søknaden",
+    "verdi" : false,
+    "gyldigFraOgMed" : "2026-01-05"
+  }, {
     "uuid" : "0194881f-9433-70e9-a85b-c246150c45cd",
     "navn" : "Sykepenger etter lovens kapittel 8",
     "verdi" : false,
@@ -1387,9 +1401,6 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "uuid" : "0194881f-9428-74d5-b160-f63a4c61a23b",
     "navn" : "Barn fra register/søknad/saksbehandler"
   }, {
-    "uuid" : "0194881f-942e-7cb0-aa59-05ea449d88e0",
-    "navn" : "Oppgitt andre ytelser utenfor NAV i søknaden"
-  }, {
     "uuid" : "0194881f-9435-72a8-b1ce-9575cbc2a767",
     "navn" : "Beregnet vanlig arbeidstid per uke før tap"
   }, {
@@ -1418,7 +1429,6 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
 | UUID | Navn | Verdi | Fra og med | Til og med |
 | --- | --- | --- | --- | --- |
 | 0194881f-9428-74d5-b160-f63a4c61a23b | Barn fra register/søknad/saksbehandler | Strukturert verdi (se JSON) | 2026-01-05 | Ingen sluttdato |
-| 0194881f-942e-7cb0-aa59-05ea449d88e0 | Oppgitt andre ytelser utenfor NAV i søknaden | false | 2026-01-05 | Ingen sluttdato |
 | 0194881f-9435-72a8-b1ce-9575cbc2a767 | Beregnet vanlig arbeidstid per uke før tap | 37.5 | 2026-01-05 | Ingen sluttdato |
 | 0194881f-943d-77a7-969c-147999f15456 | Antall stønadsuker | 104 | 2026-01-05 | Ingen sluttdato |
 | 0194881f-943f-78d9-b874-00a4944c54ef | Egenandel | 3000 | 2026-01-05 | Ingen sluttdato |
@@ -1607,6 +1617,11 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "verdi" : false,
     "gyldigFraOgMed" : "2026-01-05"
   }, {
+    "uuid" : "0194881f-942e-7cb0-aa59-05ea449d88e0",
+    "navn" : "Oppgitt andre ytelser utenfor NAV i søknaden",
+    "verdi" : false,
+    "gyldigFraOgMed" : "2026-01-05"
+  }, {
     "uuid" : "0194881f-9433-70e9-a85b-c246150c45cd",
     "navn" : "Sykepenger etter lovens kapittel 8",
     "verdi" : false,
@@ -1707,11 +1722,6 @@ Nye fakta i denne runden (JSON-meldingen inneholder også tidligere sendte fakta
     "verdi" : {
       "barn" : [ ]
     },
-    "gyldigFraOgMed" : "2026-01-05"
-  }, {
-    "uuid" : "0194881f-942e-7cb0-aa59-05ea449d88e0",
-    "navn" : "Oppgitt andre ytelser utenfor NAV i søknaden",
-    "verdi" : false,
     "gyldigFraOgMed" : "2026-01-05"
   }, {
     "uuid" : "0194881f-9435-72a8-b1ce-9575cbc2a767",

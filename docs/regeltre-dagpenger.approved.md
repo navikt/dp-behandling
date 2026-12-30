@@ -303,6 +303,7 @@ graph RL
   HB["Skal samordnes med ytelser utenfor folketrygden"] -->|"EnAv"| HG["Mottar ventelønn"]
   HB["Skal samordnes med ytelser utenfor folketrygden"] -->|"EnAv"| HH["Mottar etterlønn"]
   HB["Skal samordnes med ytelser utenfor folketrygden"] -->|"EnAv"| HI["Mottar garantilott fra Garantikassen for fiskere."]
+  HC["Oppgitt andre ytelser utenfor NAV i søknaden"] -->|"Ekstern"| AS["søknadId"]
   HJ["Sykepenger etter lovens kapittel 8"] -->|"Ekstern"| F["Prøvingsdato"]
   HK["Pleiepenger etter lovens kapittel 9"] -->|"Ekstern"| F["Prøvingsdato"]
   HL["Omsorgspenger etter lovens kapittel 9"] -->|"Ekstern"| F["Prøvingsdato"]
